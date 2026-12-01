@@ -71,7 +71,7 @@ self-check alone does not prove the host has reconnected to the new launcher.
 ## Optional Companions
 
 [smedc-companion-skills](https://github.com/YinXiaoyu-1998/smedc-companion-skills) maintains
-`smedc-business-analysis`, `smedc-delivery-ledger` and independent Meituan workflows. Install only
+企业全景驾驶舱 (`smedc-business-analysis`), delivery ledger (`smedc-delivery-ledger`) and independent Meituan workflows. Install only
 requested companions. A core Skill-only refresh leaves companions in place. The [general upgrade procedure](skills/smedc-mcp/references/upgrade-cleanup.md) refreshes installed companions and updates existing tasks. Companions
 use this core Skill's approved launcher pin while owning their business workflows.
 
