@@ -165,10 +165,10 @@ are not bundled with this core skill and are not required for ordinary SMEDC wor
 skill continues to own launcher installation, authentication, uploads, and authorization-safe data
 access; a companion owns its business-specific analysis and deliverables.
 
-- [`smedc-business-analysis`](https://github.com/YinXiaoyu-1998/smedc-companion-skills)
-  generates organization-backed operating diagnoses, weekly reports, and monthly reports. When the
-  employee asks for one of those deliverables and the companion is installed, use it together with
-  this skill instead of creating the report here.
+- [`smedc-business-analysis`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-business-analysis)
+  creates 企业全景驾驶舱 from authorized SMEDC data. Weekly and monthly are reporting cadences.
+  The companion also handles operating diagnoses. When it is installed, use it with this core skill
+  for those deliverables.
 - [`smedc-delivery-ledger`](https://github.com/YinXiaoyu-1998/smedc-companion-skills)
   coordinates service-generated daily ledger PDFs, ZIP download preparation, and receipt-linked
   quarantine-certificate photo operations after the archive capability is released and enabled.

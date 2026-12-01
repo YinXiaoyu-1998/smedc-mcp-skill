@@ -6,7 +6,7 @@ or moving to another computer. This core skill owns official launcher installati
 owns selected workflow dependencies, host scheduling, execution and migration.
 
 Core setup may introduce three independent options: daily Meituan ingestion, Meituan/Dianping
-review operations, and natural-week business reports. Report each installed/not-installed/blocked
+review operations, and 企业全景驾驶舱 on a natural-week schedule. Report each installed/not-installed/blocked
 state. Do not silently install business dependencies or create tasks during basic setup, login or
 ordinary queries. A selected workflow request authorizes its required dependency installation;
 follow its complete-subtree comparison and recovery procedure, preserving newer local changes.
@@ -94,6 +94,13 @@ require the companion's source-bound preview, complete paged receipt import/read
 assignment handoff and host readback. Do not replace or pause existing tasks during development
 or package installation. Unknown external results remain blocked for reconciliation, never replayed
 because a task ID or computer changed.
+
+The weekly 企业全景驾驶舱 can use authorized in-store order history when the service and companion
+support the same trend windows. Before downloading, verify an active `download` grant for
+`in_store_orders` at the frozen stores and the account's current read permissions. Use the existing
+per-action eligibility check for planned history. The current workflow can start with the regular
+business and dishes permissions if order history is unavailable. Follow the companion for
+coverage and range planning.
 
 New workflow in-store uploads explicitly declare `settled_only` only with the compatible released
 contract. Old published clients remain on their documented compatibility path until explicit cutover;
