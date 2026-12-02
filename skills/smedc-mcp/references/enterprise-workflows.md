@@ -11,8 +11,7 @@ state. Do not silently install business dependencies or create tasks during basi
 ordinary queries. A selected workflow request authorizes its required dependency installation;
 follow its complete-subtree comparison and recovery procedure, preserving newer local changes.
 
-First establish official authentication. Without an account, direct the administrator to the
-operator for provisioning; users sign in and set passwords on the official page. Never ask for
+First establish official authentication. For a new organization or an employee joining an existing one, use the [onboarding guide](tenant-onboarding.md#服务入口). The employee completes registration or sign-in on the official page. Never ask for
 passwords in chat or create accounts/roles through a workaround. Current admin is required for
 workflow configuration, installation and runs; business content still needs its own grants.
 
@@ -23,7 +22,7 @@ then verify live service capability and current administrator authorization befo
 If capability is unavailable, report that service gap. Do not substitute `latest`, raw JSON-RPC
 or a separate credentialed HTTP client.
 
-Scheduled `combo_sales` uploads require a matching deployed service, launcher 0.23.0 or newer, and workflow package 1.0.12 or newer. For a task using a standing `dishes` grant to upload combo sales, upgrade the existing host task in place to workflow package 1.0.14 or newer and verify its package pin and central registration. Hosts pinned to 1.0.12 or 1.0.13 look for an explicit `combo_sales` grant.
+Scheduled `combo_sales` uploads require a matching deployed service and the launcher compatibility declared by the selected workflow package. The upload binding was introduced in workflow package 1.0.12. For a task using a standing `dishes` grant to upload combo sales, upgrade the existing host task in place to workflow package 1.0.14 or newer and verify its package pin and central registration. Hosts pinned to 1.0.12 or 1.0.13 look for an explicit `combo_sales` grant.
 
 In 自动任务 → 每日美团入库, select 套餐销售统计 in the collection scope. For a new standing upload grant, select 菜品销售 (`dishes`) for the intended stores. An existing combo-only grant still covers just combo sales at its granted stores. Employee reads require the corresponding same-store `dishes` permission and clearance. Submit each verified single-day original with a workflow upload binding and check for `published`.
 

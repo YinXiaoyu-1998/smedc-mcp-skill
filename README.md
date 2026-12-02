@@ -19,17 +19,18 @@ infrastructure or execute business reports.
 | Launcher upgrade and cleanup | [Upgrade procedure](skills/smedc-mcp/references/upgrade-cleanup.md) |
 | Enterprise onboarding | [Admin UI entry](skills/smedc-mcp/references/tenant-onboarding.md) |
 | Permissions and controlled management | [Business authorization](skills/smedc-mcp/references/business-authorization.md) |
+| Employee and department lookup | [Employee and business directories](skills/smedc-mcp/references/employee-directory.md) |
+| SKU updates, departments and deletions | [Dish catalog batch writes](skills/smedc-mcp/references/dish-catalog.md) |
+| Headquarters workbooks, combo sales and store mappings | [Combo catalog and sales](skills/smedc-mcp/references/combo-sales.md) |
+| Upload status, recovery and Job history | [Import receipts and Job history](skills/smedc-mcp/references/job-history.md) |
+| Configure or recover the three optional scheduled workflows | [Enterprise workflows](skills/smedc-mcp/references/enterprise-workflows.md) |
+| Fill an inspection sheet or maintain a template | [Inspection questionnaires](skills/smedc-mcp/SKILL.md#inspection-questionnaires) |
 | Cost-card directory and local CSV analysis | [Cost cards](skills/smedc-mcp/references/cost-cards.md) |
 | Complete in-store snapshots within declared scope | [In-store orders](skills/smedc-mcp/references/in-store-orders.md) |
 | Complete takeaway snapshots across all platforms | [Takeaway orders](skills/smedc-mcp/references/takeaway-orders.md) |
 | Platform review facts and identity | [Store reviews](skills/smedc-mcp/references/store-reviews.md) |
 | Service-generated daily PDF archives | [Ledger tools](skills/smedc-mcp/references/ledger-pdf-tools.md) |
 | DeepSeek Harness client configuration | [dsh wiring](skills/smedc-mcp/references/dsh-compat.md) |
-
-Published, independently verified launcher `0.26.0` supports canonical `in_store_orders` and
-`takeaway_orders` and is the approved exact installation pin. Historical `0.14.0` used
-`settled_orders`. Confirm the matching service migration before operating on the new name.
-Order status remains independent of dataset identity.
 
 Package publication, service deployment, tenant activation and client acceptance are separate.
 Current service evidence belongs to the [service repository's readiness record](https://github.com/YinXiaoyu-1998/SME_DATA_CENTER/blob/main/docs/implementation/staging-readiness.md).
