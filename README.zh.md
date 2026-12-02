@@ -17,16 +17,18 @@
 | Launcher 升级与清理 | [升级流程](skills/smedc-mcp/references/upgrade-cleanup.md) |
 | 企业入驻 | [管理员 UI 入口](skills/smedc-mcp/references/tenant-onboarding.md) |
 | 业务权限与受控管理 | [业务授权](skills/smedc-mcp/references/business-authorization.md) |
+| 查询人员和部门 | [员工与业务目录](skills/smedc-mcp/references/employee-directory.md) |
+| 按 SKU 更新菜品、归属部门或删除目录行 | [菜品目录批量维护](skills/smedc-mcp/references/dish-catalog.md) |
+| 导入总部套餐、查询实际子菜销售与门店映射 | [套餐组成与销售](skills/smedc-mcp/references/combo-sales.md) |
+| 确认上传结果、恢复中断操作与查询任务历史 | [导入回执与任务历史](skills/smedc-mcp/references/job-history.md) |
+| 配置或恢复三项可选定时任务 | [企业工作流](skills/smedc-mcp/references/enterprise-workflows.md) |
+| 填报巡检卷或维护模板 | [巡检工具与权限](skills/smedc-mcp/SKILL.md#inspection-questionnaires) |
 | 成本卡目录与本地 CSV 分析 | [成本卡](skills/smedc-mcp/references/cost-cards.md) |
 | 店内订单声明范围内的完整快照 | [店内订单指导](skills/smedc-mcp/references/in-store-orders.md) |
 | 平台外卖全部平台的完整快照 | [外卖订单指导](skills/smedc-mcp/references/takeaway-orders.md) |
 | 平台评价事实与身份 | [门店评价](skills/smedc-mcp/references/store-reviews.md) |
 | 服务端每日 PDF 台账 | [台账工具](skills/smedc-mcp/references/ledger-pdf-tools.md) |
 | DeepSeek Harness 配置 | [dsh 接入](skills/smedc-mcp/references/dsh-compat.md) |
-
-已发布并独立核验的 `0.26.0` 支持 `in_store_orders` 与 `takeaway_orders`。
-批准安装 pin 为 `0.26.0`；历史版本使用旧名 `settled_orders`。订单状态与数据集身份分开，
-相关操作仍需核对匹配的服务迁移和当前授权。
 
 包发布、服务部署、租户激活和客户端验收分别取证。
 服务状态统一见[服务仓库的核验记录](https://github.com/YinXiaoyu-1998/SME_DATA_CENTER/blob/main/docs/implementation/staging-readiness.md)，
