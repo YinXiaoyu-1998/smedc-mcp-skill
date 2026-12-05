@@ -61,8 +61,10 @@ the selected channels, sending identities, stores and recipients before confirma
 saved settings. With both channels disabled, the verified HTML report stays on the assigned host.
 
 For 企业微信 delivery, verify support in the connected launcher, service and installed workflow
-package. The published 0.26.0 launcher predates the WeCom write contract. Follow the approved
-release checks above when an upgrade is required. Preserve existing settings on older clients.
+package. The WeCom contract targets launcher 0.28.0 and workflow package 1.0.18. Consult the core
+Skill’s approved release pin before installing a launcher. If the installed combination lacks these
+fields, report the version gap. On compatible versions, read the weekly detail’s `wecomDiscovery`
+and `configuration.wecomDelivery`. Preserve `configuration.delivery` when editing the WeCom channel.
 
 Use the assigned host to discover the chosen bot’s reachable conversations. Present the bot name,
 conversation names, types and discovery time. Bind the confirmed selection to that bot and the
