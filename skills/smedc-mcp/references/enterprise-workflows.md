@@ -70,9 +70,11 @@ Use the assigned host to discover the chosen bot’s reachable conversations. Pr
 conversation names, types and discovery time. Bind the confirmed selection to that bot and the
 returned conversation identities. When candidates are missing or stale, follow the companion
 installation or update procedure to refresh them. Recheck the selection when switching bots.
-The host owns the bot secret and the WeCom connection. Send only the selected identities through
-SMEDC. The ongoing external-action authorization must cover the selected bot, recipients and stores.
+The host owns the bot secret and the WeCom connection. Candidate registration carries the bot and
+reachable conversation metadata. The standing authorization must cover the selected bot, recipients and stores.
 Consult the companion workflow for channel-specific readiness, attachment delivery and recovery.
+
+### Run recovery and migration
 
 Cold recovery must discover previous actions before deciding what remains. On a compatible
 service, `get_workflow_status` with the original `workflowId` and `runId` also returns
