@@ -113,7 +113,8 @@ and any existing task definitions before reporting success.
 
 ## Optional Enterprise Workflows
 
-For first-time setup, optional automatic tasks, paused workflow recovery or another computer, read
+For first-time setup, optional automatic tasks, weekly report delivery settings (email or WeCom),
+paused workflow recovery or another computer, read
 [enterprise workflow setup and release checks](references/enterprise-workflows.md). Introduce the
 three independently selectable workflows and report their status; basic SMEDC installation does
 not silently install them or create tasks. The companion owns their versioned runtime and complete

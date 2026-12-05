@@ -53,6 +53,25 @@ Configuration changes use `prepare_enterprise_workflow_change` and `save_enterpr
 server previews plus expected configuration/integration/control versions. Read the matching schemas.
 The companion owns the bounded installation, lease, action, recovery and migration recipes.
 
+### Weekly report delivery settings
+
+Read the selected business enterprise’s weekly workflow detail and standing authorizations.
+Use the official settings entry or the existing prepare/confirm/save tools. Show the administrator
+the selected channels, sending identities, stores and recipients before confirmation. Read back the
+saved settings. With both channels disabled, the verified HTML report stays on the assigned host.
+
+For 企业微信 delivery, verify support in the connected launcher, service and installed workflow
+package. The published 0.26.0 launcher predates the WeCom write contract. Follow the approved
+release checks above when an upgrade is required. Preserve existing settings on older clients.
+
+Use the assigned host to discover the chosen bot’s reachable conversations. Present the bot name,
+conversation names, types and discovery time. Bind the confirmed selection to that bot and the
+returned conversation identities. When candidates are missing or stale, follow the companion
+installation or update procedure to refresh them. Recheck the selection when switching bots.
+The host owns the bot secret and the WeCom connection. Send only the selected identities through
+SMEDC. The ongoing external-action authorization must cover the selected bot, recipients and stores.
+Consult the companion workflow for channel-specific readiness, attachment delivery and recovery.
+
 Cold recovery must discover previous actions before deciding what remains. On a compatible
 service, `get_workflow_status` with the original `workflowId` and `runId` also returns
 `runActionRefs` (actionId/runId/state/updatedAt for all action states) and
