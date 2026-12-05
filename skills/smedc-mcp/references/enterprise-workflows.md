@@ -16,7 +16,7 @@ passwords in chat or create accounts/roles through a workaround. Current admin i
 workflow configuration, installation and runs; business content still needs its own grants.
 
 The versioned workflow feature requires the companion manifest's compatible launcher/service.
-Launcher `0.26.0` is published, independently verified and approved for installation, including
+Launcher `0.28.0` is published, independently verified and approved for installation, including
 workflow tools and explicit order scope. Install it through this core skill's exact-pin procedure;
 then verify live service capability and current administrator authorization before workflow setup.
 If capability is unavailable, report that service gap. Do not substitute `latest`, raw JSON-RPC
@@ -33,7 +33,7 @@ package revision, including resume; never report `1.0.0` to bypass an incompatib
 
 Choose the configuration query according to the
 [core release boundary](../SKILL.md#business-permission-tools-and-release-boundary).
-Use the approved launcher `0.26.0` with the matching service:
+Use the approved launcher `0.28.0` with the matching service:
 
 - Call `query_enterprise_workflows { query: { mode: "list" } }` to verify live capability/version and
   retrieve the authenticated enterprise catalog and official settings entry. The list branch accepts
@@ -61,7 +61,7 @@ the selected channels, sending identities, stores and recipients before confirma
 saved settings. With both channels disabled, the verified HTML report stays on the assigned host.
 
 For 企业微信 delivery, verify support in the connected launcher, service and installed workflow
-package. The WeCom contract targets launcher 0.28.0 and workflow package 1.0.18. Consult the core
+package. Weekly WeCom delivery requires launcher 0.28.0 or later and workflow package 1.0.18 or later. Consult the core
 Skill’s approved release pin before installing a launcher. If the installed combination lacks these
 fields, report the version gap. On compatible versions, read the weekly detail’s `wecomDiscovery`
 and `configuration.wecomDelivery`. Preserve `configuration.delivery` when editing the WeCom channel.
@@ -89,7 +89,7 @@ remain non-replayable after local state loss. Durable action history may outlive
 detail, but it does not authorize resuming an expired or finished run.
 
 This inventory is an additive server response on the existing strict input contract;
-the approved launcher `0.26.0` forwards it without a new tool or transport. Verify the
+the approved launcher `0.28.0` forwards it without a new tool or transport. Verify the
 matching service response before relying on it. It carries no original files, review bodies,
 report content or credentials, and does not grant ordinary business reads.
 
