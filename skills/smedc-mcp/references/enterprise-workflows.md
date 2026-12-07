@@ -16,13 +16,13 @@ passwords in chat or create accounts/roles through a workaround. Current admin i
 workflow configuration, installation and runs; business content still needs its own grants.
 
 The versioned workflow feature requires the companion manifest's compatible launcher/service.
-Launcher `0.28.0` is published, independently verified and approved for installation, including
+Launcher `0.29.0` is published, independently verified and approved for installation, including
 workflow tools and explicit order scope. Install it through this core skill's exact-pin procedure;
 then verify live service capability and current administrator authorization before workflow setup.
 If capability is unavailable, report that service gap. Do not substitute `latest`, raw JSON-RPC
 or a separate credentialed HTTP client.
 
-Configuration-only workflow capability 1.1.0 requires launcher 0.29.0 and workflow package 1.0.19 or a compatible newer patch. Check the approved installation pin and deployed capability before use. If the service requires a newer launcher than the approved release, report the version gap. Existing accounts keep their ordinary data permissions.
+Configuration-only workflow capability 1.1.0 requires launcher 0.29.0 and workflow package 1.0.19 or a compatible newer patch. Check the approved installation pin and deployed capability before use. If the assigned installation is older, update the existing host tasks and recheck their recorded versions and readiness. Existing accounts keep their ordinary data permissions.
 
 In 自动任务 → 每日美团入库, select the stores and datasets to collect, including 套餐销售统计 when needed. Submit each verified single-day original with its workflow upload binding and check for `published`. Employee reads of combo sales require the corresponding same-store `dishes` permission and clearance.
 
@@ -88,7 +88,7 @@ remain non-replayable after local state loss. Durable action history may outlive
 detail, but it does not authorize resuming an expired or finished run.
 
 This inventory is an additive server response on the existing strict input contract;
-the approved launcher `0.28.0` forwards it without a new tool or transport. Verify the
+the approved launcher `0.29.0` forwards it without a new tool or transport. Verify the
 matching service response before relying on it. It carries no original files, review bodies,
 report content or credentials, and does not grant ordinary business reads.
 
