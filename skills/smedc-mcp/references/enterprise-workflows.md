@@ -22,18 +22,17 @@ then verify live service capability and current administrator authorization befo
 If capability is unavailable, report that service gap. Do not substitute `latest`, raw JSON-RPC
 or a separate credentialed HTTP client.
 
-Scheduled `combo_sales` uploads require a matching deployed service and the launcher compatibility declared by the selected workflow package. The upload binding was introduced in workflow package 1.0.12. For a task using a standing `dishes` grant to upload combo sales, upgrade the existing host task in place to workflow package 1.0.14 or newer and verify its package pin and central registration. Hosts pinned to 1.0.12 or 1.0.13 look for an explicit `combo_sales` grant.
+Configuration-only workflow capability 1.1.0 requires launcher 0.29.0 and workflow package 1.0.19 or a compatible newer patch. Check the approved installation pin and deployed capability before use. If the service requires a newer launcher than the approved release, report the version gap. Existing accounts keep their ordinary data permissions.
 
-In 自动任务 → 每日美团入库, select 套餐销售统计 in the collection scope. For a new standing upload grant, select 菜品销售 (`dishes`) for the intended stores. An existing combo-only grant still covers just combo sales at its granted stores. Employee reads require the corresponding same-store `dishes` permission and clearance. Submit each verified single-day original with a workflow upload binding and check for `published`.
+In 自动任务 → 每日美团入库, select the stores and datasets to collect, including 套餐销售统计 when needed. Submit each verified single-day original with its workflow upload binding and check for `published`. Employee reads of combo sales require the corresponding same-store `dishes` permission and clearance.
 
-The service capability version and companion package revision are separate. The v1 service
-supports stable `1.0.x` workflow packages; other minor/major lines and prereleases require a
-compatibility update. Register the actual package version. Each run remains pinned to its exact
-package revision, including resume; never report `1.0.0` to bypass an incompatibility response.
+For review operations, draft emails cover the collection stores and enabled channels. The publication switch and selected stores control automatic replies independently.
+
+Register the actual workflow package version. Runs started on configuration-only packages retain their exact pin. An upgraded host can recover earlier v1 snapshots after reconciling their original action inventory and receipts.
 
 Choose the configuration query according to the
 [core release boundary](../SKILL.md#business-permission-tools-and-release-boundary).
-Use the approved launcher `0.28.0` with the matching service:
+Use a compatible approved launcher with the matching service:
 
 - Call `query_enterprise_workflows { query: { mode: "list" } }` to verify live capability/version and
   retrieve the authenticated enterprise catalog and official settings entry. The list branch accepts
@@ -45,7 +44,7 @@ Use the approved launcher `0.28.0` with the matching service:
 Use `get_workflow_status` to inspect installation, run and migration state.
 
 Verify live capability through the list response. Open the returned “自动任务” entry, reuse existing
-settings, and let the user inspect precise store mappings, recipients, standing authorizations, named
+settings, and let the user inspect precise store mappings, recipients, publishing stores, named
 groups and changes. Saving a paused draft or migration must not activate execution or a new order-scope
 requirement.
 
@@ -55,13 +54,13 @@ The companion owns the bounded installation, lease, action, recovery and migrati
 
 ### Weekly report delivery settings
 
-Read the selected business enterprise’s weekly workflow detail and standing authorizations.
+Read the selected business enterprise’s weekly workflow detail.
 Use the official settings entry or the existing prepare/confirm/save tools. Show the administrator
 the selected channels, sending identities, stores and recipients before confirmation. Read back the
 saved settings. With both channels disabled, the verified HTML report stays on the assigned host.
 
 For 企业微信 delivery, verify support in the connected launcher, service and installed workflow
-package. Weekly WeCom delivery requires launcher 0.28.0 or later and workflow package 1.0.18 or later. Consult the core
+package. Consult the core
 Skill’s approved release pin before installing a launcher. If the installed combination lacks these
 fields, report the version gap. On compatible versions, read the weekly detail’s `wecomDiscovery`
 and `configuration.wecomDelivery`. Preserve `configuration.delivery` when editing the WeCom channel.
@@ -71,7 +70,7 @@ conversation names, types and discovery time. Bind the confirmed selection to th
 returned conversation identities. When candidates are missing or stale, follow the companion
 installation or update procedure to refresh them. Recheck the selection when switching bots.
 The host owns the bot secret and the WeCom connection. Candidate registration carries the bot and
-reachable conversation metadata. The standing authorization must cover the selected bot, recipients and stores.
+reachable conversation metadata. The saved delivery configuration identifies the selected bot and conversations.
 Consult the companion workflow for channel-specific readiness, attachment delivery and recovery.
 
 ### Run recovery and migration
@@ -109,7 +108,7 @@ Meituan login does not block basic SMEDC. Lack of Gmail does not block local rep
 Preparation checks and first real-run verification are separate; do not send test mail or publish
 customer replies merely to test setup. Scheduled runs do not update their own package.
 
-A replacement computer reads existing central enterprise/store/mail/group/authorization settings
+A replacement computer reads existing central enterprise, store, delivery and group settings
 and confirmed receipts; only its local login, browser/mail connection, workspace and host task are
 new. It does not re-onboard the enterprise. Old-machine takeover and private three-task migration
 require the companion's source-bound preview, complete paged receipt import/readback, explicit
@@ -118,8 +117,7 @@ or package installation. Unknown external results remain blocked for reconciliat
 because a task ID or computer changed.
 
 The weekly 企业全景驾驶舱 can use authorized in-store order history when the service and companion
-support the same trend windows. Before downloading, verify an active `download` grant for
-`in_store_orders` at the frozen stores and the account's current read permissions. Use the existing
+support the same trend windows. Before downloading, verify the frozen stores and the account's current read permissions for `in_store_orders`. Use the existing
 per-action eligibility check for planned history. The current workflow can start with the regular
 business and dishes permissions if order history is unavailable. Follow the companion for
 coverage and range planning.

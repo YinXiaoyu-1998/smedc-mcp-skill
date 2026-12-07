@@ -118,8 +118,7 @@ paused workflow recovery or another computer, read
 [enterprise workflow setup and release checks](references/enterprise-workflows.md). Introduce the
 three independently selectable workflows and report their status; basic SMEDC installation does
 not silently install them or create tasks. The companion owns their versioned runtime and complete
-private migration. The approved `0.28.0` launcher includes the workflow contract; verify live
-service capability and current authorization before setup or execution. Installation does not
+private migration. Match the approved launcher and workflow package to the live service capability before setup or execution. Capability 1.1.0 uses the saved business configuration and current account permissions for each action. Installation does not
 activate workflows or migrate existing tasks.
 
 ## Inspection Questionnaires
