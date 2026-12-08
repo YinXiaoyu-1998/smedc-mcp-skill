@@ -16,7 +16,7 @@ passwords in chat or create accounts/roles through a workaround. Current admin i
 workflow configuration, installation and runs; business content still needs its own grants.
 
 The versioned workflow feature requires the companion manifest's compatible launcher/service.
-Launcher `0.29.0` is published, independently verified and approved for installation, including
+The pinned launcher supports
 workflow tools and explicit order scope. Install it through this core skill's exact-pin procedure;
 then verify live service capability and current administrator authorization before workflow setup.
 If capability is unavailable, report that service gap. Do not substitute `latest`, raw JSON-RPC
@@ -88,7 +88,7 @@ remain non-replayable after local state loss. Durable action history may outlive
 detail, but it does not authorize resuming an expired or finished run.
 
 This inventory is an additive server response on the existing strict input contract;
-the approved launcher `0.29.0` forwards it without a new tool or transport. Verify the
+the approved launcher forwards it without a new tool or transport. Verify the
 matching service response before relying on it. It carries no original files, review bodies,
 report content or credentials, and does not grant ordinary business reads.
 

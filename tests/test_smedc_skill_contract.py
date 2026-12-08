@@ -90,7 +90,7 @@ class SmedcSkillContractTests(unittest.TestCase):
     def test_published_cost_card_workflow_is_directory_and_local_csv_only(self) -> None:
         self.assertIn("references/cost-cards.md", self.skill_text)
         guide = read(SKILL_ROOT / "references" / "cost-cards.md")
-        for contract in ["Launcher `0.29.0` is published and independently verified", "matching service rollout", "35", "38",
+        for contract in ["matching service rollout", "35", "38",
                          "query_structured_dataset", "download_cost_cards", "costCardIds",
                          "sourceDocumentId", "jobRef", "revision", "finally",
                          "matched_product_name", "24 hours", "100", "32 KiB"]:
@@ -124,8 +124,7 @@ class SmedcSkillContractTests(unittest.TestCase):
     def test_in_store_orders_require_release_and_current_authorization_with_parameter_safe_examples(self) -> None:
         self.assertIn("references/in-store-orders.md", self.skill_text)
         guide = read(SKILL_ROOT / "references" / "in-store-orders.md")
-        for contract in ["published, independently verified launcher `0.29.0`", "approved installation pin",
-                         "`0.29.0`", "matching", "no grants", "finally", "31 columns", "结账方式JSON"]:
+        for contract in ["matching", "no grants", "finally", "31 columns", "结账方式JSON"]:
             with self.subTest(contract=contract):
                 self.assertIn(contract, guide)
         examples = [(name, json.loads(payload)) for name, payload in re.findall(
@@ -154,14 +153,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertFalse((SKILL_ROOT / "references" / "settled-orders.md").exists())
 
     def test_every_active_launcher_reference_uses_the_exact_pin(self) -> None:
-        active = {
-            "Skill approved package": self.skill_text.split("\n## ", 1)[0],
-            "Skill update pin": section(self.update_guide, "Continue Within The Requested Scope"),
-            "README release status": self.readme_text.split("\n## ", 1)[0],
-            "README.zh release status": self.readme_zh_text.split("\n## ", 1)[0],
-            "README install": section(self.readme_text, "Official Launcher"),
-            "README.zh install": section(self.readme_zh_text, "正式 Launcher"),
-        }
+        pin, = re.findall(r"^  launcher-package: (smedc-mcp-launcher@\d+\.\d+\.\d+)$", self.skill_text, re.M)
         helper = SKILL_ROOT / "scripts" / "launcher-config.mjs"
         def run(field):
             return subprocess.check_output(["node", str(helper), field], text=True).strip()
@@ -169,13 +161,18 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertEqual({"command": run("command"), "args": ["serve"],
                           "env": {"SMEDC_BASE_URL": "https://api.smedatacenter.xyz"}}, config)
         self.assertTrue(Path(config["command"]).is_absolute())
-        self.assertEqual("smedc-mcp-launcher@0.29.0", run("package"))
+        self.assertEqual(pin, run("package"))
         self.assertEqual(Path(run("prefix")), Path(config["command"]).parents[2])
-        for label, content in active.items():
-            with self.subTest(section=label):
-                versions = launcher_versions(content)
-                self.assertTrue(versions, f"No launcher references in {label}")
-                self.assertEqual({"0.29.0"}, set(versions))
+        for document in (self.readme_text, self.readme_zh_text, self.skill_text.split("---", 2)[2]):
+            self.assertFalse(launcher_versions(document), "Active installation docs should use the metadata pin")
+
+    def test_lifecycle_tasks_link_to_real_sections(self) -> None:
+        anchors = {heading.lower().replace(" ", "-")
+                   for heading in re.findall(r"^## ([\w -]+)$", self.skill_text, re.M)}
+        links = dict(re.findall(r"\[([^\]]+)\]\(#([\w-]+)\)", self.skill_text))
+        for task in ("Install", "Sign in", "Configure host", "Remove or uninstall"):
+            with self.subTest(task=task):
+                self.assertIn(links.get(task), anchors)
 
     def test_install_guidance_uses_current_repository_and_skill_name(self) -> None:
         for document, install_heading, update_heading, launcher_heading in [
@@ -196,9 +193,9 @@ class SmedcSkillContractTests(unittest.TestCase):
         for path in sorted(SKILL_ROOT.rglob("*")):
             if path.suffix in {".md", ".yaml"}:
                 with self.subTest(path=path.relative_to(SKILL_ROOT)):
-                    self.assertTrue(set(launcher_versions(read(path))) <= {"0.29.0", "..."})
+                    body = read(path).split("---", 2)[2] if path.name == "SKILL.md" else read(path)
+                    self.assertFalse(set(launcher_versions(body)) - {"..."}, path)
         reference = read(SKILL_ROOT / "references" / "ledger-pdf-tools.md")
-        self.assertIn("0.29.0 is published and independently verified", reference)
         self.assertNotIn("once published", reference)
         self.assertIn("service archive delivery", reference)
         self.assertIn("references/ledger-pdf-tools.md", self.skill_text)

@@ -28,24 +28,25 @@ service-operations runbook.
 
 Use the exact launcher pinned in this Skill’s metadata. A general upgrade refreshes the official Skill before resolving that pin.
 
+[Install](#official-install-or-update) · [Sign in](#device-code-login-flow) · [Configure host](#configure-the-invoking-agent) · [Remove or uninstall](#removal-and-complete-uninstall)
+
 ## Business Permission Tools And Release Boundary
 
-Launcher `0.29.0` is published, independently verified, and approved for installation. The
-following current business-permission contract requires the matching service rollout and enabled
+The current business-permission contract requires the matching service rollout and enabled
 organization authorization. Organizations start enabled. Suspended reads require operator attention. Follow
 [business permissions and controlled management](references/business-authorization.md) when
 those tools are available. Permission checks always happen on the service; cached identity is
 not a permission card and does not authorize content.
 
-Launcher 0.29.0 exposes 51 tools and supports the consolidated downloads, import receipts and
+The pinned launcher supports the consolidated downloads, import receipts and
 inspection-photo workflows. Verify that the connected service exposes the matching input branches.
-After an authorized upgrade, reload the MCP host and verify the 51 tools and required branches
+After an authorized upgrade, reload the MCP host and verify the required tools and input branches
 through its native connection. If the branch is missing or the launcher and
 service disagree, report the capability or version gap to the operator.
 
 ## Employee And Business Directories (Published Launcher, Service Gated)
 
-The employee and business directory tools are included in the published launcher 0.29.0
+The employee and business directory tools are included in the pinned launcher
 and require the matching service rollout.
 Use [employee and business directories](references/employee-directory.md) only after the connected
 launcher discovers the tools and the operator has confirmed the matching service is available.
@@ -55,18 +56,16 @@ Account permission calls also use the account field declared by the connected re
 
 For cost-card original uploads, directory lookup, same-name disambiguation, local CSV
 analysis, archive/restore and cleanup, read [cost cards](references/cost-cards.md).
-Launcher `0.29.0` is published and independently verified, including cost-card tools.
 Verify the matching service rollout and explicit tenant category configuration before use;
 package installation or tool discovery alone does not establish readiness.
 
 ## Store Reviews (Published Launcher, Service Gated)
 
 For structured platform review synchronization and authorized history queries, read
-[store reviews](references/store-reviews.md). Launcher `0.29.0` is published, independently
-verified and approved for installation. Confirm the matching service release and explicit tenant
+[store reviews](references/store-reviews.md). Confirm the matching service release and explicit tenant
 configuration before use. The reference owns enterprise selection, atomic batches,
 null/omission, pure ratings and verified published reply semantics; it does not authorize platform
-reply publication or change companion approval rules. Published launcher `0.29.0` includes the
+reply publication or change companion approval rules. The pinned launcher includes the
 platform reply-status extension (`replyStatus` / `replyStatuses`) and optional platform identity
 (`feedbackId`); use them only after confirming the
 matching service rollout and tenant configuration. Local draft/approval labels are not service states.
@@ -182,7 +181,7 @@ flows, or business conclusions into this base skill. Keep the core boundary belo
 
 ## Tool Discovery
 
-Use the invoking host’s native stdio connection and the schemas of its discovered tools. If a required branch is missing, check the entry and launcher self-check, reconnect and verify the actual service capability. A newer recommendation is a reason to refresh the official pin during an authorized update.
+Use the invoking host’s native stdio connection and the schemas of its discovered tools. If a required branch is missing, check the entry and launcher self-check, reconnect and verify the actual service capability. Use the host integration for protocol operations; do not hand-craft JSON-RPC or debug the launcher transport. When self-check returns `server.recommendedUpdateAvailable: true`, tell the employee an upgrade is recommended. If authorized, refresh the official Skill first and install only its approved pin.
 
 `list_structured_datasets` lists readable datasets and field capabilities. Check upload support separately in `upload_structured_dataset`. For example, raw `delivery_ledger` reads are disabled while original receipt uploads are supported. Use `upsert_dish_catalog` for catalog writes. Upload source files unchanged.
 
@@ -190,7 +189,7 @@ Use the invoking host’s native stdio connection and the schemas of its discove
 
 For evidence, structured data and quarantine originals, resolve an unknown role with
 `smedc_get_current_user` before reading any local file. Only an active admin may submit these
-uploads. Report `UPLOAD_ADMIN_REQUIRED` as a final denial. Inspection photo attachment
+uploads. Clearance governs reads: even at level 3, an employee must stop before reading the original or attempting these uploads. Report `UPLOAD_ADMIN_REQUIRED` as a final denial. Inspection photo attachment
 uses the exact store fill permission instead. Evidence requires explicitly supplied level,
 category and complete scopes. Fixed-category uploads use the configured category level.
 Reading results requires current business authorization. Use the original and report validation
@@ -237,14 +236,12 @@ independent permissions, payment JSON and local CSV downloads, read
 待制作、未结账、已结账、已撤单、已退单 and other source text; settlement is not the dataset identity.
 Daily enterprise workflows require `orderScope: settled_only`; use `all_statuses` only for an
 explicitly complete all-status source. Historical `legacy_unknown` is not a new-upload claim.
-Launcher `0.29.0` is published, independently verified and approved for installation.
 Confirm the matching service migration and current tenant authorization before using the new name.
 
 ## Takeaway Orders (Published, Service Gated)
 
 For 平台外卖订单明细 (`takeaway_orders`), read [takeaway orders](references/takeaway-orders.md)
-before upload, status, coverage or download. Launcher `0.29.0` is published and independently
-verified; confirm matching service deployment and current independent category grants.
+before upload, status, coverage or download. Confirm matching service deployment and current independent category grants.
 The source report must include all platforms and all valid orders for each submitted store-day.
 
 ## Business And Dishes Partition Uploads
@@ -482,7 +479,7 @@ Never remove Node.js/npm, the Employee Account, server-side business data, or un
 
 ## Live Service Status
 
-The pinned launcher 0.29.0 is published and independently verified. Verify the target service
+The pinned launcher is published and independently verified. Verify the target service
 rollout and current tenant authorization separately; package publication does not prove deployment
 or business acceptance. This skill contains no repository development-only authentication behavior. A successful installation or self-check proves only that the configured client can reach
 the live service; it does not replace employee browser-login or authorization acceptance.

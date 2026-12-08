@@ -66,3 +66,12 @@ class LauncherSetupTests(unittest.TestCase):
                 result = json.dumps(dict(ok=True, launcherVersion=version, serviceOrigin=origin))
                 shim.write_text("#!/bin/sh\nprintf '%s\\n' '" + result + "'\n")
                 self.assertEqual(run("self-check").returncode, expected)
+
+            recommended = dict(ok=True, launcherVersion=run("package").stdout.strip().split("@")[1],
+                               serviceOrigin=config["env"]["SMEDC_BASE_URL"],
+                               server={"recommendedUpdateAvailable": True})
+            shim.write_text("#!/bin/sh\nprintf '%s\\n' '" + json.dumps(recommended) + "'\n")
+            checked = run("self-check")
+            self.assertEqual(checked.returncode, 0)
+            self.assertEqual(json.loads(checked.stdout), recommended)
+            self.assertIn("upgrade recommended", checked.stderr)

@@ -1,9 +1,7 @@
 # DeepSeek Harness (dsh) wiring
 
 This file is for **DeepSeek Harness (dsh)** only, and describes the configuration shape of the
-current dsh release. Other hosts (Codex, Claude Code, OpenClaw, and the adaptive path in
-"Other Agents") do not need it; their sections in `SKILL.md` remain authoritative. If anything
-here conflicts with `SKILL.md`, `SKILL.md` wins.
+current dsh release. For Codex, OpenClaw and other hosts use [host configuration](host-configuration.md). The [core Skill](../SKILL.md) owns the installation pin.
 
 dsh is not configured with a `mcp add` CLI or a JSON client file. It composes plugins from a
 cordis profile, and the user-editable layer of that profile is `cordis.patch.yml`.

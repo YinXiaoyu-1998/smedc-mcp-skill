@@ -2,7 +2,7 @@
 
 ## Filtered Partition Range Downloads (Release Gated)
 
-The approved exact pin is Launcher `0.29.0`, published and independently verified. Filtered
+Filtered
 coverage and range downloads require Launcher `0.8.0` or newer and matching filtered range
 service deployment. Verify the connected service and the official exact pin before use; branch
 code and recommended-version metadata alone do not establish availability. Discover the

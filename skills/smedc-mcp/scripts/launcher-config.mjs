@@ -104,6 +104,9 @@ if (
       ) {
         throw new Error("Self-check did not confirm the approved launcher and service origin");
       }
+      if (check.server?.recommendedUpdateAvailable === true) {
+        console.error("Launcher upgrade recommended. Tell the employee; update only when authorized.");
+      }
     }
   } else {
     console.log(operation === "config" ? JSON.stringify(layout.config) : layout[operation]);
