@@ -31,13 +31,8 @@ cordis profile, and the user-editable layer of that profile is `cordis.patch.yml
           SMEDC_BASE_URL: "https://api.smedatacenter.xyz"
 ```
 
-`command` must be an absolute path resolved for the current user, for example on macOS:
-
-```
-$HOME/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher
-```
-
-Use the same versioned launcher directory that `SKILL.md` installs into. Do not point
+Use the absolute `command`, `args` and `env` from `node scripts/launcher-config.mjs config`
+in the installed Skill directory. Do not point
 `command` at a globally installed package, an `npx` wrapper, or a shell that expands
 variables at run time. Do not add an HTTP URL or OAuth configuration: the launcher owns browser
 login and credential storage.

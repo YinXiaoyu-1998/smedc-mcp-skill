@@ -1,5 +1,6 @@
 import re
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -79,7 +80,6 @@ class SmedcSkillContractTests(unittest.TestCase):
             "smedc-business-analysis",
             "smedc-delivery-ledger",
             "YinXiaoyu-1998/smedc-companion-skills",
-            "organizationName",
             "YinXiaoyu-1998/smedc-mcp-skill",
         ]
 
@@ -162,13 +162,15 @@ class SmedcSkillContractTests(unittest.TestCase):
             "README install": section(self.readme_text, "Official Launcher"),
             "README.zh install": section(self.readme_zh_text, "正式 Launcher"),
         }
-        for heading in [
-            "Official Install Or Update",
-            "Device-Code Login Flow",
-            "Configure The Invoking Agent",
-            "Removal And Complete Uninstall",
-        ]:
-            active[heading] = section(self.skill_text, heading)
+        helper = SKILL_ROOT / "scripts" / "launcher-config.mjs"
+        def run(field):
+            return subprocess.check_output(["node", str(helper), field], text=True).strip()
+        config = json.loads(run("config"))
+        self.assertEqual({"command": run("command"), "args": ["serve"],
+                          "env": {"SMEDC_BASE_URL": "https://api.smedatacenter.xyz"}}, config)
+        self.assertTrue(Path(config["command"]).is_absolute())
+        self.assertEqual("smedc-mcp-launcher@0.29.0", run("package"))
+        self.assertEqual(Path(run("prefix")), Path(config["command"]).parents[2])
         for label, content in active.items():
             with self.subTest(section=label):
                 versions = launcher_versions(content)
@@ -202,10 +204,12 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertIn("references/ledger-pdf-tools.md", self.skill_text)
 
     def test_partition_bundle_flow_is_release_gated_and_parameter_safe(self) -> None:
-        range_guide = section(self.skill_text, "Filtered Partition Range Downloads (Release Gated)")
+        self.assertIn("references/partition-downloads.md", self.skill_text)
+        downloads = read(SKILL_ROOT / "references" / "partition-downloads.md")
+        range_guide = section(downloads, "Filtered Partition Range Downloads (Release Gated)")
         self.assertIn("`0.8.0`", range_guide)
         self.assertIn("`storeNameContains`", range_guide)
-        guide = section(self.skill_text, "Optional Partition Bundle Downloads (Release Gated)")
+        guide = section(downloads, "Optional Partition Bundle Downloads (Release Gated)")
         for contract in [
             'mode: "range"', 'delivery: "bundle"', 'mode: "resume"', 'mode: "status"',
             "idempotencyKey", "retryAfterSeconds", "isError", "failed", "expired",
