@@ -2,8 +2,7 @@
 
 ## Filtered Partition Range Downloads (Release Gated)
 
-Filtered
-coverage and range downloads require Launcher `0.8.0` or newer and matching filtered range
+Filtered coverage and range downloads require Launcher `0.8.0` or newer and matching filtered range
 service deployment. Verify the connected service and the official exact pin before use; branch
 code and recommended-version metadata alone do not establish availability. Discover the
 connected host's tools.

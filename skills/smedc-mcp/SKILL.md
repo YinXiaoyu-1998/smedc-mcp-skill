@@ -189,7 +189,7 @@ Use the invoking host’s native stdio connection and the schemas of its discove
 
 For evidence, structured data and quarantine originals, resolve an unknown role with
 `smedc_get_current_user` before reading any local file. Only an active admin may submit these
-uploads. Clearance governs reads: even at level 3, an employee must stop before reading the original or attempting these uploads. Report `UPLOAD_ADMIN_REQUIRED` as a final denial. Inspection photo attachment
+uploads. Clearance governs reads: even at level 3, an account with role `employee` must stop before reading the original or attempting these uploads. Report `UPLOAD_ADMIN_REQUIRED` as a final denial. Inspection photo attachment
 uses the exact store fill permission instead. Evidence requires explicitly supplied level,
 category and complete scopes. Fixed-category uploads use the configured category level.
 Reading results requires current business authorization. Use the original and report validation
