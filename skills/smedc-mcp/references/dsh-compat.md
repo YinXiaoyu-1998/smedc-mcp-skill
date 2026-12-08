@@ -1,9 +1,7 @@
 # DeepSeek Harness (dsh) wiring
 
 This file is for **DeepSeek Harness (dsh)** only, and describes the configuration shape of the
-current dsh release. Other hosts (Codex, Claude Code, OpenClaw, and the adaptive path in
-"Other Agents") do not need it; their sections in `SKILL.md` remain authoritative. If anything
-here conflicts with `SKILL.md`, `SKILL.md` wins.
+current dsh release. For Codex, OpenClaw and other hosts use [host configuration](host-configuration.md). The [core Skill](../SKILL.md) owns the installation pin.
 
 dsh is not configured with a `mcp add` CLI or a JSON client file. It composes plugins from a
 cordis profile, and the user-editable layer of that profile is `cordis.patch.yml`.
@@ -31,13 +29,8 @@ cordis profile, and the user-editable layer of that profile is `cordis.patch.yml
           SMEDC_BASE_URL: "https://api.smedatacenter.xyz"
 ```
 
-`command` must be an absolute path resolved for the current user, for example on macOS:
-
-```
-$HOME/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher
-```
-
-Use the same versioned launcher directory that `SKILL.md` installs into. Do not point
+Use the absolute `command`, `args` and `env` from `node scripts/launcher-config.mjs config`
+in the installed Skill directory. Do not point
 `command` at a globally installed package, an `npx` wrapper, or a shell that expands
 variables at run time. Do not add an HTTP URL or OAuth configuration: the launcher owns browser
 login and credential storage.

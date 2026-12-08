@@ -15,6 +15,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
+  launcher-package: smedc-mcp-launcher@0.29.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -25,30 +26,27 @@ Use SMEDC only through its official remote MCP launcher. This skill is the
 current-user installation and recovery runbook for an employee-owned agent; it is not a
 service-operations runbook.
 
-The approved service origin is `https://api.smedatacenter.xyz`. The approved launcher is
-the exact npm package `smedc-mcp-launcher@0.29.0`. Do not substitute another
-origin, package, tag, or version. In particular, never install npm `latest` and never let
-the launcher update itself. This pin governs launcher installation, not fetching a newer official
-copy of this skill; after a skill refresh, read the newly verified copy for its current pin.
+Use the exact launcher pinned in this Skill’s metadata. A general upgrade refreshes the official Skill before resolving that pin.
+
+[Install](#official-install-or-update) · [Sign in](#device-code-login-flow) · [Configure host](#configure-the-invoking-agent) · [Remove or uninstall](#removal-and-complete-uninstall)
 
 ## Business Permission Tools And Release Boundary
 
-Launcher `0.29.0` is published, independently verified, and approved for installation. The
-following current business-permission contract requires the matching service rollout and enabled
+The current business-permission contract requires the matching service rollout and enabled
 organization authorization. Organizations start enabled. Suspended reads require operator attention. Follow
 [business permissions and controlled management](references/business-authorization.md) when
 those tools are available. Permission checks always happen on the service; cached identity is
 not a permission card and does not authorize content.
 
-Launcher 0.29.0 exposes 51 tools and supports the consolidated downloads, import receipts and
+The pinned launcher supports the consolidated downloads, import receipts and
 inspection-photo workflows. Verify that the connected service exposes the matching input branches.
-After an authorized upgrade, reload the MCP host and verify the 51 tools and required branches
+After an authorized upgrade, reload the MCP host and verify the required tools and input branches
 through its native connection. If the branch is missing or the launcher and
 service disagree, report the capability or version gap to the operator.
 
 ## Employee And Business Directories (Published Launcher, Service Gated)
 
-The employee and business directory tools are included in the published launcher 0.29.0
+The employee and business directory tools are included in the pinned launcher
 and require the matching service rollout.
 Use [employee and business directories](references/employee-directory.md) only after the connected
 launcher discovers the tools and the operator has confirmed the matching service is available.
@@ -58,18 +56,16 @@ Account permission calls also use the account field declared by the connected re
 
 For cost-card original uploads, directory lookup, same-name disambiguation, local CSV
 analysis, archive/restore and cleanup, read [cost cards](references/cost-cards.md).
-Launcher `0.29.0` is published and independently verified, including cost-card tools.
 Verify the matching service rollout and explicit tenant category configuration before use;
 package installation or tool discovery alone does not establish readiness.
 
 ## Store Reviews (Published Launcher, Service Gated)
 
 For structured platform review synchronization and authorized history queries, read
-[store reviews](references/store-reviews.md). Launcher `0.29.0` is published, independently
-verified and approved for installation. Confirm the matching service release and explicit tenant
+[store reviews](references/store-reviews.md). Confirm the matching service release and explicit tenant
 configuration before use. The reference owns enterprise selection, atomic batches,
 null/omission, pure ratings and verified published reply semantics; it does not authorize platform
-reply publication or change companion approval rules. Published launcher `0.29.0` includes the
+reply publication or change companion approval rules. The pinned launcher includes the
 platform reply-status extension (`replyStatus` / `replyStatuses`) and optional platform identity
 (`feedbackId`); use them only after confirming the
 matching service rollout and tenant configuration. Local draft/approval labels are not service states.
@@ -123,40 +119,13 @@ activate workflows or migrate existing tasks.
 
 ## Inspection Questionnaires
 
-For authorized store inspection questionnaires, evidence-backed answers, photo references, or
-template drafts, use the optional [`smedc-inspection` companion](#optional-companion-skills).
-The inspection tools are `query_inspections`, `manage_inspection_templates` and `write_inspections`.
-Use the exact launcher pin approved in this Skill for installation. The `create_active` and
-`create_draft` template actions require a connected launcher and service that expose them.
-Use `create_active` to validate, create and activate a finished template in one request,
-or use `create_draft` when the user asks to save a draft for review. The legacy `create`
-action saves a draft. If the formal creation action is unavailable, report that capability
-gap. Author questions with a title and components.
-
-For target-based creation, verify that the connected template exposes `targetType`. Use
-`query_employee_directory` to select a visible active employee in the current store or an
-active department in this enterprise. Send its `employeeUid` or `departmentId` to
-`write_inspections.create`; the selected store is the target for store templates. Repeated creation
-opens the existing active sheet for that template, store, date and target. Read the saved
-target in `query_inspections.sheet`.
-
-Check the connected host for the tools required by the requested action, then verify live scope
-permission. `query_inspections` action `context` reports
-`canReadInspections` and `canFillInspections` for the exact enterprise, store, and date;
-`canManageInspectionTemplates` covers template drafts. With `includeInspection: true`,
-`smedc_get_current_user` reports only any-scope navigation capabilities, not permission for a
-specific sheet or photo. Tool discovery does not prove service deployment, tenant enablement,
-authorization, or release. If a tool, service capability, or current target permission is missing,
-report the specific gap. Use the launcher for Agent operations. Employees can fill authorized sheets
-in the Web UI when their local original cannot be read by the launcher.
-
-To attach one or more local originals in the same call, use `write_inspections` with
-`command.action: "patch"` and the `appendLocalPhotos` change. Use `command.action: "stage_photo"`
-when the employee needs a reusable reference before binding it. These local path branches require
-the cutover launcher. The launcher verifies the exact current store/date fill grant before reading
-an absolute JPEG/PNG path, and the service rechecks authorization and the bytes. An employee with
-that grant can attach photos. A staged `photoId` is reusable within the same store and date until
-`expiresAt`. Use the companion for target selection, per-sheet results and recovery after a conflict.
+For inspection context, filling sheets, photos or template maintenance, follow
+[smedc-inspection](#optional-companion-skills). Check the tools required by the requested action
+and their current input branches in the connected host. Verify the exact store/date fill or
+management permission. Account navigation capabilities alone cannot authorize a sheet or photo.
+Employees can use the web UI if the launcher cannot read their original photo. Select the
+target from the current directory. Ask when the target is ambiguous, and leave unsupported
+answers blank when the available evidence cannot establish them.
 
 ## Optional Companion Skills
 
@@ -212,137 +181,28 @@ flows, or business conclusions into this base skill. Keep the core boundary belo
 
 ## Tool Discovery
 
-The launcher is a standard stdio MCP server. When the invoking host is configured correctly,
-its SMEDC tools appear in the host's native MCP tool list; the agent does not need to
-discover them by hand.
+Use the invoking host’s native stdio connection and the schemas of its discovered tools. If a required branch is missing, check the entry and launcher self-check, reconnect and verify the actual service capability. Use the host integration for protocol operations; do not hand-craft JSON-RPC or debug the launcher transport. When self-check returns `server.recommendedUpdateAvailable: true`, tell the employee an upgrade is recommended. If authorized, refresh the official Skill first and install only its approved pin.
 
-- Never hand-craft JSON-RPC (`initialize`, `ping`, `tools/list`, `tools/call`) against the
-  launcher process. Use the host's MCP integration and its tool list.
-- The launcher registers the complete MCP tool contracts bundled into its published package.
-  It does not safely invent contracts for service tools added later. Discover the available tools
-  from the connected host; if the server requires a tool absent from that list, update to the exact
-  launcher version approved by this skill before retrying.
-- Call `list_structured_datasets` before structured queries or source coverage checks. This is a
-  readable-dataset catalog, not an upload allowlist. Use only advertised datasets, fields, and
-  capabilities for reads; absence from this catalog does not establish that upload is unavailable.
-- For an authorized admin upload, check the connected host's `upload_structured_dataset` input
-  contract for the dataset, then submit the original file and follow its import status. In particular,
-  `delivery_ledger` remains an upload dataset even though its raw reads are disabled and it is absent
-  from `list_structured_datasets`. The backend still validates role, enterprise, file and metadata;
-  do not bypass a returned denial or missing upload contract.
-- `dish_catalog` is not an upload dataset. Use `upsert_dish_catalog` for local catalog data; an old file upload request returns `DATASET_UPLOAD_RETIRED`. Do not submit
-  the catalog through `upload_structured_dataset` or construct the retired metadata fields.
-- In structured dataset discovery, `canonicalName` is the queryable field name. `sourceColumn` and
-  `aliases` are not accepted directly by `query_structured_dataset`; use them to map the user's
-  wording or source-table headers to `canonicalName`, and to choose friendly table headers when
-  presenting results.
-- Discovery also advertises each field's operators and capabilities. A field can be present
-  without supporting every structured-query role; use only fields whose registry capabilities allow
-  the intended filtering, sorting, grouping, or aggregation.
-- Use `describe_structured_dataset_coverage` when the employee needs to know which uploaded
-  structured sources are currently readable for a dataset before deciding whether a query is scoped
-  enough. Treat coverage as source facts only, not a service-side completeness judgment.
-- Discovery metadata is not an upload template. Do not rewrite, reshape, normalize, rename
-  headers, duplicate receipt metadata into item rows, or generate a replacement CSV/XLSX to make a
-  file match registry fields unless the employee explicitly asks for a separate local conversion
-  task.
-- If SMEDC tools are not visible: run the pinned launcher's credential-free self-check
-  (see Official Install Or Update), verify the invoking agent's MCP entry (`codex mcp list` /
-  `codex mcp get smedc` or the host equivalent), reload or restart the host, then
-  recheck its tool list. Only if the entry is missing or the self-check fails, follow the focused
-  recovery below. Do not debug the launcher protocol or service internals.
-- If a self-check reports `recommendedUpdateAvailable: true` (the server recommends a launcher
-  version newer than the installed one), tell the employee a newer launcher is recommended and
-  offer to update. If that update is already requested, proceed without asking again. Refresh
-  stale skill guidance through Update This Skill before choosing the approved exact launcher
-  version. Follow Official Install Or Update; never update silently in the background.
+`list_structured_datasets` lists readable datasets and field capabilities. Check upload support separately in `upload_structured_dataset`. For example, raw `delivery_ledger` reads are disabled while original receipt uploads are supported. Use `upsert_dish_catalog` for catalog writes. Upload source files unchanged.
 
 ## Admin-Only Uploads (Evidence, Structured, Quarantine)
 
-For the three existing document/data upload tools — `upload_evidence_document`,
-`upload_structured_dataset` (including Delivery Ledger / `delivery_ledger`), and
-`upload_quarantine_certificate` — only active accounts with role `admin` may upload. These three
-tools remain visible and are marked admin-only; do not dynamically hide or remove them.
-`upsert_dish_catalog` also requires the admin role but is not an upload tool.
-Inspection photo staging and attachment use the current store fill grant
-(see Inspection Questionnaires).
-
-Before handling one of these three uploads, resolve an unknown role with
-`smedc_get_current_user`. For a known `employee` role, do not read or transform the local file,
-encode bytes, or call one of these three upload tools. Explain that an admin must upload the
-original file. This role preflight does not block a separate inspection photo upload for which the
-same account has store fill permission. Launcher 0.29.0 also preflights its authenticated profile
-before local file access. Its cached profile contains exactly `displayName`, `email`, `role`,
-`clearance`, and `organizationName`; current-user questions still use the live tool.
-
-The three admin-only upload surfaces return HTTP `403` to direct HTTP calls. MCP JSON-RPC transport
-returns HTTP `200` with `isError: true` in the tool result. Both carry `UPLOAD_ADMIN_REQUIRED`, the
-exact message `File upload requires the admin role.`, and `retryable: false`. Do not re-login or
-retry after this denial, change clearance, switch transport, or attempt to bypass it. A local
-preflight denial creates no backend audit; a backend denial best-effort records
-`file_upload.denied`.
-
-Clearance is not upload permission. Employees at clearance 3 still cannot use these three
-admin-only upload tools. Admins may
-upload evidence with an explicit level 0–3, category and complete scopes, including above their own clearance. Fixed-category uploads use the current category level after activation; an old upload level cannot change it. This does not grant ordinary read access. Status, manifest, search, query, and download use current server business authorization; uploader progress is separate from content access. Partition create/parts/complete require
-admin; owner abort remains allowed. The service source requires launcher 0.12.0 or newer for OAuth issuance and refresh;
-older launchers receive `LAUNCHER_UPGRADE_REQUIRED`. Use the approved installation pin above.
-Current public policy and deployment evidence are maintained in the
-[service readiness record](https://github.com/YinXiaoyu-1998/SME_DATA_CENTER/blob/main/docs/implementation/staging-readiness.md).
-The backend remains authoritative for every accepted request.
-
-Upload original files and report service validation errors. This skill does not provide
-dataset-specific transformations. Future service identities require a separate design; they must
-not impersonate an admin Employee Account.
-
-The evidence and quarantine-photo transport fields are bundled in approved launcher 0.29.0 and require the
-matching service rollout. A Skill-only update does not upgrade an older installed launcher.
-If the connected tools lack the fields, follow the approved launcher update procedure; do not
-switch to direct HTTP or strip required attributes.
-
-Evidence upload inputs include `categoryId`, nonempty `scopes`, and explicit
-`confidentialityLevel`. Each scope's `dimensions` maps dimension IDs to single value IDs;
-store scopes also require an exact `storeName`. Photos require one `enterpriseName` and one exact
-`storeName`. Optional `historicalSupplementReason` records explicit historical supplementation;
-it does not authorize guessing or converting missing data. See the business permission reference.
+For evidence, structured data and quarantine originals, resolve an unknown role with
+`smedc_get_current_user` before reading any local file. Only an active admin may submit these
+uploads. Clearance governs reads: even at level 3, an account with role `employee` must stop before reading the original or attempting these uploads. Report `UPLOAD_ADMIN_REQUIRED` as a final denial. Inspection photo attachment
+uses the exact store fill permission instead. Evidence requires explicitly supplied level,
+category and complete scopes. Fixed-category uploads use the configured category level.
+Reading results requires current business authorization. Use the original and report validation
+errors; follow [business authorization](references/business-authorization.md) for exceptions,
+historical supplements and owner cleanup.
 
 ## Request Limits
 
-Keep tool input within the public service contract:
-
-- ordinary upload content is at most 50 MiB after Base64 decoding. `business` and `dishes` are the
-  exception: path-mode multipart upload streams one original CSV/XLSX up to the current 2 GiB
-  service limit without placing file bytes in the MCP argument. A basename-only filename is at
-  most 255 characters;
-- an inspection photo is one original JPEG or PNG from 1 byte through 10 MiB; the
-  launcher and service validate the declared and actual media type;
-- an evidence title is at most 512 characters and `sourceSystem` is at most 255 characters;
-- structured `enterpriseName` and `idempotencyKey` are each at most 255 characters;
-- receipt IDs and quarantine-certificate `idempotencyKey` values are each at most 255 characters;
-- evidence `confidentialityLevel` is required and is an integer from `0` through `3`; fixed-category
-  uploads may retain a legacy level field but cannot override enabled category configuration;
-- an evidence question is at most 4,000 characters; each evidence filter ID is at most 64
-  characters, with at most 100 IDs in each filter group;
-- an opaque cursor is at most 4,096 characters, and each structured-query string filter value is
-  at most 32,767 characters.
-- a structured query returns at most 200 rows or aggregate groups per page, with up to 50 selected
-  fields, 2 sort fields, 4 group-by fields, 12 explicit aggregates, 20 filter conditions, 100 `in`
-  values, and boolean nesting depth 3;
-- a `dish_catalog` batch has at most 1000 rows plus removals and at most 16 MiB of UTF-8 JSON;
-  required row fields are nonempty, and nullable fields accept omission, null, or a preserved string.
-
-If a tool rejects an input at one of these boundaries, report the validation error and ask the
-employee to shorten the text, reduce filters, or provide a corrected source. Never manually split
-`business` or `dishes`; the service validates and partitions the original file atomically. A
-`dish_catalog` batch accepts rows plus removals totaling at most 1000 entries; split a larger change
-into ordered batches of at most 1000 entries, keep each SKU's final state in one batch, and say that
-each batch commits independently. Never silently truncate a title, key, query, cursor, filter value,
-row, or file.
-
-Prefer `file.encoding:"path"` uploads with the file's absolute local path so the launcher reads the
-file locally and the model never emits payload bytes. Inline `file.encoding:"base64"` remains
-subject to the ordinary 50 MiB service ceiling and much smaller host tool-argument caps. For
-`business` and `dishes`, path mode is required for the multipart flow described below.
+Use the connected tool schema and the limits from `list_structured_datasets`. Upload original
+files by absolute local path; keep file bytes out of chat. The host can impose a smaller
+argument limit than the service. On validation failure, report the field or source location.
+Preserve full files and identities. For a large dish catalog change follow the
+[ordered batch and atomicity rules](references/dish-catalog.md).
 
 ## Upload Completion And Status Polling
 
@@ -351,9 +211,7 @@ An evidence upload accepted for processing returns `documentId`. Use
 
 A structured upload returns `jobRef` when accepted. Pass that reference unchanged to
 `query_jobs` with `{query: {mode: "import_receipt", jobRef}}`. The reference kind is
-`row_import` or `partition_import`. The cutover upload can set `waitForResult: true` for a
-bounded wait. Omit it or use `false` for immediate acceptance, then check any pending job
-through its receipt. Use the [Job reference](references/job-history.md) for lost-response recovery.
+`row_import` or `partition_import`. When the employee wants completion, set `waitForResult: true` so the launcher polls the typed receipt within its bounded wait. For an explicitly asynchronous submission omit it. If the result is still pending, keep the same job reference for subsequent checks. Use the [Job reference](references/job-history.md) for lost-response recovery.
 
 - For evidence and structured sources up to 50 MiB, query after **2 seconds, then 5 seconds,
   then 10 seconds, then every 15 seconds**, with a **10-minute** tracking limit. For partition
@@ -378,14 +236,12 @@ independent permissions, payment JSON and local CSV downloads, read
 待制作、未结账、已结账、已撤单、已退单 and other source text; settlement is not the dataset identity.
 Daily enterprise workflows require `orderScope: settled_only`; use `all_statuses` only for an
 explicitly complete all-status source. Historical `legacy_unknown` is not a new-upload claim.
-Launcher `0.29.0` is published, independently verified and approved for installation.
 Confirm the matching service migration and current tenant authorization before using the new name.
 
 ## Takeaway Orders (Published, Service Gated)
 
 For 平台外卖订单明细 (`takeaway_orders`), read [takeaway orders](references/takeaway-orders.md)
-before upload, status, coverage or download. Launcher `0.29.0` is published and independently
-verified; confirm matching service deployment and current independent category grants.
+before upload, status, coverage or download. Confirm matching service deployment and current independent category grants.
 The source report must include all platforms and all valid orders for each submitted store-day.
 
 ## Business And Dishes Partition Uploads
@@ -417,70 +273,12 @@ to split, rewrite, convert, or Base64-encode it.
 
 ## Filtered Partition Range Downloads (Release Gated)
 
-The approved exact pin is Launcher `0.29.0`, published and independently verified. Filtered
-coverage and range downloads require Launcher `0.8.0` or newer and matching filtered range
-service deployment. Verify the connected service and the official exact pin before use; branch
-code and recommended-version metadata alone do not establish availability. Discover the
-connected host's tools.
-
-For `business` and `dishes`, coverage accepts `dataset`, optional `enterpriseName`, and optional
-`storeNameContains`. Apply the same enterprise/store scope to coverage and every download.
-`storeNameContains` is 1–20 NFC-normalized, trimmed strings, each 1–255 characters: literal,
-case-sensitive substring matching, OR within the array, AND with merchant IDs and backend
-authorization. Empty arrays and blank entries are invalid. Use service-returned `storeIds`;
-never guess merchant IDs or silently exclude stores. Coverage and manifests describe only
-currently readable matching partitions, not completeness or hidden stores.
-
-Call `download_structured_partitions` with `dataset`, exact `enterpriseName`, inclusive
-`startDate`/`endDate` in `YYYYMMDD`, optional `storeIds` (at most 10,000) and `storeNameContains`.
-Check MCP `isError`; failures never imply no data. Use the returned `localDirectory`, counts
-and `files[]`; signed URLs remain internal. Preserve exact row/byte totals and reject a returned
-store outside the requested literals. Narrow/split failed date batches and remove their failed
-parent before analysis. If one day still fails, request a narrower store scope.
-
-API requests and stalled transfers have 30-second bounds; downloads have a 240-second invocation
-budget. A rejected access token refreshes once. Cancellation stops transfer retries. Multipart
-uploads retain their progressing-upload duration; failed/cancelled uploads attempt session
-cleanup through a separate bounded request.
-
-The consuming workflow owns scratch cleanup. Shared downloads remain until the last consumer
-releases them through its shared index; never delete another consumer's directory. Service data
-cleanup is operator-only, including for admins. Do not run operator cleanup or dataset repair
-from this skill.
+For a local extract, follow [range downloads](references/partition-downloads.md#filtered-partition-range-downloads-release-gated).
+Apply the requested enterprise, dates and stores to both coverage and delivery. Coverage describes visible records; confirm sufficiency for the employee’s question.
 
 ## Optional Partition Bundle Downloads (Release Gated)
 
-Range download is the default. Select ZIP delivery when the connected launcher and service support
-the cutover contract. `tools/list` alone cannot establish matching deployment. If ZIP support is
-unavailable, regenerate a saved plan in supported direct range mode.
-
-Call `download_structured_partitions` with `mode: "range"`, `delivery: "bundle"` and the same
-authorized dataset, enterprise, date and store scope as the direct form above. ZIP allows up to
-2,000 `storeIds` and does not accept `comboAttribution`. Preserve a stable `idempotencyKey`
-(1–128 characters, no surrounding whitespace) with the scope before submission; the launcher can
-derive one from the scope when omitted. Reuse it for identical retries after a lost response.
-
-- Use the returned `localDirectory`, counts and `files[]` for delivered data. The launcher
-  verifies files and uses signing URLs internally. Row and byte counts may be decimal strings.
-  An `empty` delivery with a verified local manifest is a valid empty extract.
-- When the result is `queued` or `running`, save `requestId` and follow `retryAfterSeconds`.
-  Use `{mode: "resume", requestId}` to continue delivery or `{mode: "status", requestId}`
-  to check progress. ZIP range and resume accept optional `waitSeconds` (0–25, default 25).
-  Status takes only the mode and request ID and returns no files or signing links, even when
-  it reports `succeeded` or `empty`.
-- Check MCP `isError` and the result status. Treat `failed`, `partial_failed` or `expired`
-  as unsuccessful delivery. Refresh a stale or expired request with a new key for the same
-  authorized scope. Wait before retrying `PARTITION_DOWNLOAD_ACTIVE_LIMIT_EXCEEDED`.
-  For timeouts and `PARTITION_DOWNLOAD_LIMIT_EXCEEDED`, replace the failed batch with narrower
-  date ranges. For a one-day failure, ask for a narrower store scope.
-
-Default bundle limits are 500 partitions and 256 MiB raw bytes, with 24-hour retention and
-signing URLs valid for up to 15 minutes. Active limits default to 16 per organization and 4 per
-requester. API and transfer-stall bounds are 30 seconds and the launcher download budget is 240
-seconds per call. Cancellation stops transfer retries.
-
-The consuming workflow owns scratch cleanup. Shared downloads remain until their last consumer
-releases them through the shared index. Service data cleanup is operator-only.
+For an explicit ZIP, large or resumable delivery, follow [bundle preparation and recovery](references/partition-downloads.md#optional-partition-bundle-downloads-release-gated).
 
 ## Combo composition, sales and store confirmations
 
@@ -568,335 +366,37 @@ looks like a certificate.
 
 ## Official Install Or Update
 
-An employee may ask in natural language to install, update, or repair SMEDC. The
-employee does not need to run these commands personally. Agents should also offer an update when
-a self-check reports `recommendedUpdateAvailable: true` (see Tool Discovery). Work only for the
-current OS user. A new installation targets the invoking agent. An upgrade covers that user's
-safely discoverable existing SMEDC integrations across hosts, including their obsolete processes,
-launcher installations and MCP entries, as defined in the required
-[upgrade and cleanup procedure](references/upgrade-cleanup.md). Read it before any launcher update
-or old-version cleanup, including when the approved version is already installed. Refresh the
-official skill first; use only its approved exact version.
+For an authorized current-user install use Node 22+ and npm; if missing, set them up for the current user without elevated privileges. For updates, including an unchanged
+pin, first follow [upgrade and cleanup](references/upgrade-cleanup.md). Run the commands below
+from the verified installed Skill directory. The helper resolves the exact package, platform
+directory and executable from this release. Reuse a healthy installed copy. For a missing or
+damaged installation, install the pin into its own versioned directory.
 
-1. Confirm the host is macOS, Windows, or Linux and that the user authorizes this current-user
-   install.
-   Run `node --version` and `npm --version`. Require Node.js major version **22 or newer** and a
-   working npm. If Node.js is missing or older than 22, install or upgrade Node.js/npm for the
-   current user before continuing; do not use administrator privileges or alter unrelated tools.
-2. Use the fixed platform directory. On Linux, resolve the XDG expression to an absolute path
-   before writing an MCP configuration; do not store the literal `${...}` expression as its
-   command:
+```sh
+node scripts/launcher-config.mjs install
+```
 
-   | Platform | Launcher directory                                                     |
-   | -------- | ---------------------------------------------------------------------- |
-   | macOS    | `~/Library/Application Support/SMEDC/launcher/versions/0.29.0/`        |
-   | Windows  | `%LOCALAPPDATA%\\SMEDC\\launcher\\versions\\0.29.0\\`                  |
-   | Linux    | `${XDG_DATA_HOME:-$HOME/.local/share}/SMEDC/launcher/versions/0.29.0/` |
+Require a successful exit before continuing. For an existing install or after installation,
+run the credential-free check before switching host settings:
 
-3. Install or repair the exact package idempotently. Substitute only the platform directory
-   above; do not add credentials or a global install:
+```sh
+node scripts/launcher-config.mjs self-check
+```
 
-   ```sh
-   npm install --prefix "<launcher-directory>" --save-exact smedc-mcp-launcher@0.29.0
-   ```
-
-4. Preserve the existing installation if the same pinned package is already present. For an
-   approved update, install the newly approved exact version into its own versioned directory,
-   pass the self-check before switching the in-scope MCP entries. Then reconnect their hosts,
-   verify the new running version, stop old launcher processes, and remove superseded installs
-   using the upgrade and cleanup procedure. Updating preserves secure-store sessions and
-   unrelated MCP servers; an unchanged version pin does not skip residual cleanup.
-5. Run the installed launcher's credential-free self-check before changing or declaring an MCP
-   configuration healthy:
-
-   ```sh
-   SMEDC_BASE_URL=https://api.smedatacenter.xyz \
-     "$HOME/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher" self-check
-   ```
-
-   ```powershell
-   $env:SMEDC_BASE_URL = "https://api.smedatacenter.xyz"
-   & "$env:LOCALAPPDATA\SMEDC\launcher\versions\0.29.0\node_modules\.bin\smedc-mcp-launcher.cmd" self-check
-   ```
-
-   ```sh
-   # Linux
-   SMEDC_LAUNCHER_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/SMEDC/launcher/versions/0.29.0"
-   SMEDC_BASE_URL=https://api.smedatacenter.xyz \
-     "$SMEDC_LAUNCHER_DIR/node_modules/.bin/smedc-mcp-launcher" self-check
-   ```
-
-   The stable self-check contract is safe machine-readable JSON with this shape:
-
-   ```json
-   {
-     "ok": true,
-     "launcherVersion": "0.29.0",
-     "serviceOrigin": "https://api.smedatacenter.xyz",
-     "platform": "<safe platform>",
-     "secureStore": {
-       "available": false,
-       "durableCredentialPresent": false
-     },
-     "server": {
-       "reachable": true,
-       "metadataCompatible": true,
-       "minimumLauncherVersion": "<safe version>",
-       "recommendedLauncherVersion": "<safe version>",
-       "recommendedUpdateAvailable": false
-     },
-     "mcp": {
-       "handshake": "ok"
-     }
-   }
-   ```
-
-   `mcp.handshake` is `ok`, `not_authenticated`, or `unavailable`. Self-check never performs
-   browser login and never returns credential contents. If it reports a typed failure, follow the
-   focused recovery below; do not inspect secure storage or repair the remote service. On Linux,
-   `secureStore.available:false` is an expected supported result when no usable Secret Service is
-   present; it selects memory-only session custody and is not by itself a failed self-check.
-
-Use this exact stdio launch tuple after installation. `SMEDC_BASE_URL` is the only
-launcher environment variable; do not add another environment value or any credential.
-
-| Platform | Command                                                                                             | Arguments | Environment                                    |
-| -------- | --------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------- |
-| macOS    | `~/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher` | `serve`   | `SMEDC_BASE_URL=https://api.smedatacenter.xyz` |
-| Windows  | `%LOCALAPPDATA%\\SMEDC\\launcher\\versions\\0.29.0\\node_modules\\.bin\\smedc-mcp-launcher.cmd`     | `serve`   | `SMEDC_BASE_URL=https://api.smedatacenter.xyz` |
-| Linux    | `<resolved-linux-data-home>/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher`    | `serve`   | `SMEDC_BASE_URL=https://api.smedatacenter.xyz` |
-
-The command, its single `serve` argument, and the one URL-only environment value are the complete
-stdio configuration. It must never contain a password, token, header, client secret, or OAuth
-setting.
+Require exit 0. The helper checks the reported version and origin; the launcher checks server compatibility and the MCP handshake. A headless Linux host without Secret Service can use
+a memory-only session. Follow [host configuration](references/host-configuration.md) to back up,
+configure and reconnect the invoking host. Verify the live connection separately from self-check.
 
 ## Device-Code Login Flow
 
-With the pinned package `smedc-mcp-launcher@0.29.0`, every login uses the OAuth Device Authorization Grant: the launcher
-obtains a first-party SMEDC verification link, opens it automatically when a system
-browser is available (desktop agents), or returns it for the agent to surface through the employee
-channel (phone-remote-controlled and headless agents). The employee confirms the agent instance
-name shown on the page, enters email/password, and the launcher completes sign-in by polling.
-
-- The employee's only credential input remains email/password on the SMEDC page; never
-  ask for, read, or relay verification codes or tokens.
-- When self-check reports `secureStore.available:true`, the launcher keeps the durable session in
-  the operating-system secure store (Keychain, Credential Manager, or a compatible Linux Secret
-  Service).
-- On hosts without a usable secure store, including typical headless Linux/VPS environments, the
-  launcher keeps the session in memory only. `smedc_login` returns `openedBrowser: false` together
-  with the first-party verification link, which the agent must surface to the employee. After a
-  launcher or host restart, run the login tool again so the employee can tap a fresh link.
-- If a business tool reports `authentication_pending`, tell the employee to complete the sign-in
-  link and retry the original request once; if it reports `authentication_required`, run
-  `smedc_login` to obtain a new link.
-
-This is the only supported login flow in launcher 0.29.0.
+Use `smedc_login`. The employee confirms the agent identity and enters credentials only on the
+first-party verification page. Surface the link if the launcher cannot open a browser.
+A memory-only launcher needs a fresh login after restart.
 
 ## Configure The Invoking Agent
 
-Always inspect the existing configuration first, create a timestamped backup before modifying it,
-then retain one effective `smedc` stdio MCP entry per in-scope host. Remove verified legacy
-SMEDC aliases and shadowing overrides under the upgrade and cleanup procedure. Preserve every
-unrelated server and setting. Do not configure a direct HTTP/OAuth SMEDC server because
-the local launcher owns browser login and credential storage.
-
-### Codex
-
-Use a Codex CLI that can read the invoking host's current configuration. Check its version and
-`mcp list --json` before mutation. A `codex` found in `PATH` can be older than the desktop app
-and reject newer configuration fields; do not delete those fields or downgrade the app to make
-it work. For macOS desktop, inspect the owning app's bundled CLI when the PATH CLI is absent or
-incompatible. Known layouts include
-`/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex`
-and the older `/Applications/ChatGPT.app/Contents/Resources/codex`; verify the actual executable,
-not just its expected path. On Windows/Linux, use the installed host's compatible supported CLI.
-If no compatible CLI is available, report that focused blocker without changing working settings.
-
-Before the first mutation, inspect with `codex mcp list --json` and
-`codex mcp get smedc --json`. Back up `~/.codex/config.toml` (Windows:
-`%USERPROFILE%\.codex\config.toml`) to a restricted recovery file outside skill discovery roots.
-Inspect configuration locally; expose only non-secret SMEDC facts. If the existing
-entry already matches the exact command, `serve` argument, and sole BASE_URL environment value, do
-not rewrite that entry; still complete reconnection and cleanup when updating.
-
-For macOS add/repair:
-
-```sh
-CODEX_BIN=""
-for SMEDC_CODEX_CANDIDATE in \
-  "$(command -v codex 2>/dev/null || true)" \
-  "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex" \
-  "/Applications/ChatGPT.app/Contents/Resources/codex"; do
-  if [ -x "$SMEDC_CODEX_CANDIDATE" ] && "$SMEDC_CODEX_CANDIDATE" mcp list --json >/dev/null 2>&1; then
-    CODEX_BIN="$SMEDC_CODEX_CANDIDATE"
-    break
-  fi
-done
-if [ -z "$CODEX_BIN" ]; then
-  printf '%s\n' 'No compatible Codex CLI found; configuration unchanged.' >&2
-  exit 1
-fi
-CODEX_CONFIG="$HOME/.codex/config.toml"
-SMEDC_CODEX_BACKUP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/smedc-codex-config.XXXXXX")"
-chmod 700 "$SMEDC_CODEX_BACKUP_DIR"
-if [ -f "$CODEX_CONFIG" ]; then
-  cp -p "$CODEX_CONFIG" "$SMEDC_CODEX_BACKUP_DIR/config.toml.before"
-  chmod 600 "$SMEDC_CODEX_BACKUP_DIR/config.toml.before"
-fi
-"$CODEX_BIN" mcp list --json
-"$CODEX_BIN" mcp get smedc --json
-```
-
-If `get` reports the entry absent, add it. If it is present and exact, skip entry mutation and
-continue upgrade verification/cleanup. Only
-when it is present and mismatched, remove that one entry immediately before running the same add
-command:
-
-```sh
-# Mismatched entry only:
-"$CODEX_BIN" mcp remove smedc
-# Missing or just-removed entry:
-"$CODEX_BIN" mcp add \
-  --env SMEDC_BASE_URL=https://api.smedatacenter.xyz \
-  smedc -- \
-  "$HOME/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher" serve
-"$CODEX_BIN" mcp get smedc --json
-```
-
-For Linux, use the same inspection, backup, absent/exact/mismatched decision, and one-entry repair
-sequence. Resolve the XDG data-home expression before passing the command to Codex:
-
-```sh
-CODEX_BIN="$(command -v codex 2>/dev/null || true)"
-test -n "$CODEX_BIN"
-CODEX_CONFIG="$HOME/.codex/config.toml"
-if [ -f "$CODEX_CONFIG" ]; then
-  cp -p "$CODEX_CONFIG" "$CODEX_CONFIG.smedc.bak.$(date +%Y%m%d%H%M%S)"
-fi
-SMEDC_LAUNCHER_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/SMEDC/launcher/versions/0.29.0"
-SMEDC_LAUNCHER_BIN="$SMEDC_LAUNCHER_DIR/node_modules/.bin/smedc-mcp-launcher"
-"$CODEX_BIN" mcp list --json
-"$CODEX_BIN" mcp get smedc --json
-```
-
-If the Linux entry is present and mismatched, remove only that entry. If it is absent or was just
-removed, add the resolved absolute launcher path:
-
-```sh
-# Mismatched entry only:
-"$CODEX_BIN" mcp remove smedc
-# Missing or just-removed entry:
-"$CODEX_BIN" mcp add \
-  --env SMEDC_BASE_URL=https://api.smedatacenter.xyz \
-  smedc -- "$SMEDC_LAUNCHER_BIN" serve
-"$CODEX_BIN" mcp get smedc --json
-```
-
-For Windows PowerShell, use the same `list`/`get`/`remove`/`add` sequence:
-
-```powershell
-$CodexBin = (Get-Command codex.exe -ErrorAction Stop).Source
-$CodexConfig = Join-Path $env:USERPROFILE ".codex\config.toml"
-if (Test-Path $CodexConfig) {
-  Copy-Item $CodexConfig "$CodexConfig.smedc.bak.$(Get-Date -Format yyyyMMddHHmmss)"
-}
-$LauncherBin = "$env:LOCALAPPDATA\SMEDC\launcher\versions\0.29.0\node_modules\.bin\smedc-mcp-launcher.cmd"
-& $CodexBin mcp list --json
-& $CodexBin mcp get smedc --json
-```
-
-If `get` reports the entry absent, add it. If it is present and exact, skip entry mutation and
-continue upgrade verification/cleanup. Only
-for a present mismatched entry, run:
-
-```powershell
-# Mismatched entry only:
-& $CodexBin mcp remove smedc
-# Missing or just-removed entry:
-& $CodexBin mcp add --env "SMEDC_BASE_URL=https://api.smedatacenter.xyz" smedc -- $LauncherBin serve
-& $CodexBin mcp get smedc --json
-```
-
-After add/repair, run the platform self-check above, restart/reload Codex, run
-`codex mcp list --json` and `codex mcp get smedc --json`, and confirm the discovered tools.
-Compare unrelated settings against the backup even after a successful CLI write. Follow
-[host reload and resumption](references/upgrade-cleanup.md#host-reload-and-resumption) if
-reconnection needs employee action. For updates, also prove the connected launcher version and
-complete old-process/file cleanup; `list`/`get`, a new chat and self-check alone are insufficient.
-If add fails after removal, recover the affected SMEDC settings from the backup without
-overwriting concurrent unrelated edits, and report the focused failure. For
-per-agent removal, back up first, run `codex mcp remove smedc`, then verify
-`codex mcp list --json` no longer contains it and `codex mcp get smedc --json` reports it
-absent.
-
-### OpenClaw
-
-Use OpenClaw's MCP CLI registry for a **stdio** launcher; do not use OpenClaw's direct remote
-OAuth store, `openclaw mcp login`, or `openclaw mcp logout` for SMEDC.
-
-1. Inspect first: `openclaw mcp status --verbose` and, when present,
-   `openclaw mcp show smedc --json`.
-2. Back up the OpenClaw configuration using its supported current-user mechanism.
-3. Add the entry with the platform-specific launcher path from the table, its single `serve`
-   argument, and the sole URL-only environment value. On macOS, the verified OpenClaw CLI form is:
-
-   ```sh
-   openclaw mcp add smedc \
-     --command "$HOME/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher" \
-     --arg serve \
-     --env SMEDC_BASE_URL=https://api.smedatacenter.xyz
-   ```
-
-   On Linux, resolve the XDG path before storing it, then use the same stdio form:
-
-   ```sh
-   SMEDC_LAUNCHER_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/SMEDC/launcher/versions/0.29.0"
-   openclaw mcp add smedc \
-     --command "$SMEDC_LAUNCHER_DIR/node_modules/.bin/smedc-mcp-launcher" \
-     --arg serve \
-     --env SMEDC_BASE_URL=https://api.smedatacenter.xyz
-   ```
-
-   If the entry already exists, use `openclaw mcp set smedc '<one stdio JSON object>'`
-   with exactly `command`, `args: ["serve"]`, and the one `SMEDC_BASE_URL` environment
-   value. Do not add an HTTP URL or `auth: oauth` configuration.
-
-4. Verify with `openclaw mcp doctor smedc --probe`. Reload or restart the owning
-   OpenClaw runtime when required by its current setup. For updates, verify the connected version
-   and complete the shared upgrade and cleanup procedure.
-
-`openclaw mcp add/set/doctor --probe` are the supported configuration/proof path. The launcher,
-not OpenClaw's OAuth store, opens the browser when one is available or returns the verification
-link for a headless agent to surface. On Linux without a usable secure store, the session is
-memory-only and a launcher or host restart requires a fresh `smedc_login` link.
-
-If a phone-controlled product is only OpenClaw-like and does not expose these exact MCP CLI
-commands, treat it as Other Agents below: inspect its supported local stdio mechanism and report a
-host-integration blocker only if that mechanism is absent or unclear. Do not report Linux or the
-SMEDC launcher itself as unsupported merely because that product's configuration interface differs.
-
-### DeepSeek Harness (dsh)
-
-dsh composes plugins from a cordis profile instead of a client JSON file. Add one
-`@deepseek-ai/dsh-mcp-client` insert entry to `~/.dsh/profiles/<profile>/cordis.patch.yml`,
-pointing `command` at the absolute launcher path in the versioned directory above, with
-`args: ["serve"]` and the sole `SMEDC_BASE_URL` value. dsh exposes the tools as
-`mcp__smedc__<tool>`; the launcher still receives the bare name.
-
-See [dsh-compat.md](references/dsh-compat.md) for the copy-paste entry, name mapping and process
-hygiene. During an upgrade, migrate dsh and other discovered current-user SMEDC integrations
-together; another host using an obsolete launcher is a migration target, not a reason to retain it.
-Verify each SMEDC process and entry before changing it. This subsection covers the current dsh
-release only; other hosts do not need that file.
-
-### Other Agents
-
-Use guarded adaptive discovery. Inspect the installed client's help, current configuration, and
-MCP capabilities to confirm that it can start a local stdio server. Back up its configuration,
-add only the pinned SMEDC launcher entry, validate its handshake, and preserve every
-unrelated server. If its supported configuration mechanism is not clear, report the narrow blocker
-instead of editing guessed files or configuring direct remote OAuth.
+Use `node scripts/launcher-config.mjs config` for the complete stdio entry and follow
+[the invoking host’s procedure](references/host-configuration.md) for Codex, OpenClaw, dsh or another stdio host.
 
 ## Browser Login And Normal Use
 
@@ -926,112 +426,17 @@ before resubmitting. Avoid immediate repeated retries of a timed-out tool call.
 
 ## SMEDC Data Questions
 
-When the employee asks about资料、SOP、上传过的文件、公司数据、SMEDC 里的表格, or what was
-“刚上传/刚传进去/这份表”, answer through SMEDC MCP tools. Do not answer those questions by
-reading a local attachment, local CSV/XLSX, previous chat text, cache, or filesystem copy unless
-the employee explicitly asks you to inspect a local file outside SMEDC.
+Answer questions about enterprise records through authorized SMEDC tools. Analyze a local copy only when requested. For “这份表”, scope the follow-up by the returned upload identity, enterprise, store and date window. Ask if the intended upload remains ambiguous.
 
-Local files are upload inputs, or local parsing inputs for `dish_catalog`, only. After uploading a
-file, keep the returned service metadata needed for follow-up questions: document id, import batch
-id, dataset id, declared confidentiality level, declared business-date window (only for datasets
-that use one), enterprise/store name, and status. In a later task, rediscover
-available datasets through MCP; if the intended uploaded table/document cannot be
-identified safely, ask one short natural clarification instead of querying all visible history.
-
-For structured-table questions:
-
-- Call `list_structured_datasets` before constructing a structured query unless you already have a
-  fresh compatible registry from the same MCP session.
-- Resolve field wording through the registry before every structured query: match user-facing terms
-  against `sourceColumn`/`aliases`, then send only `canonicalName` values in `select`, filters,
-  sorts, groups, and aggregates. Use `sourceColumn` or the matched alias as the displayed table
-  header when that is clearer for the employee.
-- Respect registry capabilities for every field. Detail `select` entries must be registered
-  canonical fields; filter, sort, group, and aggregate only with fields whose advertised
-  capabilities permit that use. Dynamic enrichment fields are selectable detail fields only unless
-  discovery says otherwise.
-- Use explicit mechanical aggregates only: `count`, `countDistinct`, `sum`, `avg`, `min`, `max`,
-  and `weightedAvg`. Group by at most four canonical fields and request at most twelve aggregate
-  outputs. Aggregate sort fields must be either a group-by field or a unique aggregate alias from
-  the same request.
-- For `weightedAvg`, both `field` and `weightField` must be numeric aggregatable canonical fields
-  in the same dataset. It represents `SUM(field * weightField) / SUM(weightField)` with a `null`
-  result when total weight is zero or missing; do not describe it as a service-generated business
-  conclusion.
-- For datasets that permit detail and original signing, select `source_document_id` when the
-  employee needs the original file behind a structured row, then pass it to
-  `get_source_document_download_url`. This field is
-  not returned by default and is not for filters, sorting, grouping, or aggregates.
-- Call `describe_structured_dataset_coverage` before answering whether SMEDC has enough
-  readable applied data for a dataset, date window, or source-file scope. Coverage shares
-  structured-query authorization and returns readable source windows; for a current-state dataset
-  such as `dish_catalog`, it returns the current row count and last update time instead. Decide and
-  state any sufficiency assumptions yourself.
-- Scope follow-up questions about a recent upload to that upload's returned import metadata,
-  declared business-date window, enterprise/store name, or other explicit service-returned
-  metadata. Avoid broad unbounded queries for phrases like “这份表”, “刚才那张表”, or “我刚传的”.
-- For `dish_catalog`, read the current state with `dataset: "dish_catalog"`; use
-  `department_name` for department filters/groups and `updated_at` for freshness. There is no
-  `snapshot_date` and no snapshot history: do not search for dated versions, a latest snapshot,
-  diffs, or added/removed status. Change rows only through `upsert_dish_catalog`.
-- If a local spreadsheet belongs to an upload dataset and has not been uploaded, explain that an
-  admin must upload it first; proceed only when the current account is an admin. For
-  `dish_catalog`, an admin can submit parsed rows directly; the service still does not accept the
-  file. Do not compute final SMEDC answers directly from the local spreadsheet unless the employee
-  explicitly says they want a local-file-only inspection.
-- If a query result contains historical rows outside the intended upload/window, narrow the query
-  or ask for clarification before presenting totals as “这份表”的 totals.
-
-For authorized service tools:
-
-- Evidence needs an explicitly supplied level, category and complete business scopes. Ask for
-  missing declarations; never infer them from filenames, content or lineage. Fixed-category
-  uploads use server category configuration when enabled; do not promise that a legacy upload
-  level changes the current category level.
-- Prefer `file.encoding:"path"` uploads with the file's absolute local path; the launcher reads
-  exact bytes mechanically. Use `file.encoding:"base64"` only for small inline payloads. Do not
-  alter business content, schema, headers, or row meaning unless the employee explicitly asks for a
-  local file-conversion task before upload.
-- Follow Upload Completion And Status Polling after every `202` upload; never start a worker.
-- Quarantine-certificate uploads are synchronous `201` operations, not background imports. Call
-  `upload_quarantine_certificate` once per JPG/PNG image with exactly one `receiptId`, one
-  idempotency key, enterprise and exact store. A receipt ID may have zero, one, or multiple
-  certificates; one certificate upload request contains only one image.
-- Reuse a structured-import idempotency key only for the exact same file and metadata. Treat an
-  import-status 404 as "not visible or missing" and do not infer hidden metadata.
-- Reuse a quarantine-certificate idempotency key only for the exact same image bytes, receipt ID,
-  enterprise, exact store and supplied metadata. Use `query_quarantine_certificates` with explicit `receiptIds`; never try to
-  query all quarantine certificates. Use `get_source_document_download_url` with a returned
-  `sourceDocumentId` when the employee asks to download or view the original source file.
-- Treat evidence cursors as opaque, short-lived continuations. Return `page.nextCursor` unchanged
-  with the same query, filters, and limit. Restart without it on `INVALID_CURSOR`; on
-  `CURSOR_EXPIRED`, explain the expiry and restart only if the employee still wants more results.
-- `smedc_list_skills` exposes approved directory metadata only; do not execute an entry. For brand discovery, use either complete name as `q` (see the [directory search contract](https://github.com/YinXiaoyu-1998/SME_DATA_CENTER/blob/main/docs/implementation/api-contract.md#skill-directory-search)).
+- Use the fresh field registry from `list_structured_datasets` in this session. Match employee terms and source headers to canonical fields, use their advertised operations, and present recognizable labels. Use `describe_structured_dataset_coverage` for source coverage. Decide whether that coverage supports the question and state material assumptions.
+- Let `query_structured_dataset` compute requested aggregates. A weighted average or a same-store comparison supplies evidence; the employee’s Agent determines what it supports and what would distinguish alternative explanations.
+- For authorized original signing, explicitly select the selectable `source_document_id` then call `get_source_document_download_url`. Continue opaque cursors with the same filters and limit. Restart an invalid cursor; after expiry, ask whether the employee still wants more if their intent is unclear.
+- `dish_catalog` is current state. Use [catalog reads and writes](references/dish-catalog.md). Keep upload declarations explicit; never infer evidence classification from a filename, rewrite a source or silently broaden a failed query.
+- `smedc_list_skills` returns directory metadata. Search by either full brand name. Only install a companion within the employee’s requested scope.
 
 ## Local File Read Errors
 
-When a path-mode upload fails because the launcher cannot read the file, report the typed error
-and ask the employee, in the employee's language, to provide an accessible file. Do not fabricate
-content, do not paste file contents into chat, and do not silently retry with an inline copy.
-
-- `MCP_LOCAL_FILE_NOT_FOUND`: the file does not exist at the given path.
-- `MCP_LOCAL_FILE_PERMISSION_DENIED`: the launcher cannot read the file (file permissions, macOS
-  privacy protection, sandbox, or another OS access boundary).
-- `MCP_LOCAL_FILE_INVALID`: the path is relative, a directory, or not a regular file.
-- `MCP_LOCAL_FILE_TOO_LARGE`: the file exceeds the applicable contract (2 GiB for path-mode
-  `business`/`dishes`, `in_store_orders` and release-gated `takeaway_orders`; 50 MiB for ordinary uploads).
-- `MCP_LOCAL_FILE_READ_FAILED`: another read error.
-
-Example employee-facing reply (Chinese):
-
-> 您刚才提供的文件，企业智脑没有足够权限读取，请把文件放到桌面/下载等可访问位置后重新提供，
-> 或重新拖入文件。
-
-For `MCP_LOCAL_FILE_NOT_FOUND` / `MCP_LOCAL_FILE_INVALID`, ask the employee to re-check the file
-location or re-attach the file. For `MCP_LOCAL_FILE_TOO_LARGE`, do not split `business`, `dishes`,
-`in_store_orders` or `takeaway_orders`; ask the employee for a smaller complete export, a
-service-supported larger limit, or operator help. A `dish_catalog` batch is not a file upload; if
-it exceeds 1000 entries, split it into ordered batches as described above.
+Report the launcher's typed error in the employee’s language. For an inaccessible or invalid path ask for an accessible original. For a size error request a smaller complete source or operator help; preserve the dataset’s required upload unit. Keep file bytes out of chat and use [catalog batch semantics](references/dish-catalog.md) for catalog rows.
 
 ## Typed Recovery
 
@@ -1054,26 +459,9 @@ remove its verified SMEDC entries, and verify its launcher processes exit using 
 checks in [upgrade cleanup](references/upgrade-cleanup.md). Leave the launcher package,
 secure-store session, and other agent configurations intact.
 
-For **logout**, use `smedc_logout` while the MCP connection is available, or invoke the pinned
-launcher directly. Secure-store-backed logout affects agents sharing that record; memory-only
-logout affects only the current launcher process:
-
-```sh
-SMEDC_BASE_URL=https://api.smedatacenter.xyz \
-  "$HOME/Library/Application Support/SMEDC/launcher/versions/0.29.0/node_modules/.bin/smedc-mcp-launcher" logout
-```
-
-```powershell
-$env:SMEDC_BASE_URL = "https://api.smedatacenter.xyz"
-& "$env:LOCALAPPDATA\SMEDC\launcher\versions\0.29.0\node_modules\.bin\smedc-mcp-launcher.cmd" logout
-```
-
-```sh
-# Linux
-SMEDC_LAUNCHER_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/SMEDC/launcher/versions/0.29.0"
-SMEDC_BASE_URL=https://api.smedatacenter.xyz \
-  "$SMEDC_LAUNCHER_DIR/node_modules/.bin/smedc-mcp-launcher" logout
-```
+For **logout**, use `smedc_logout` on the connected host. For direct CLI logout, invoke
+the helper's `command` with the `logout` argument and the same origin as self-check.
+A durable session can be shared by agents. A memory-only logout must use the original process.
 
 The stable logout contract returns only
 `{"remoteRevocationConfirmed":<boolean>,"localCredentialRemoved":<boolean>}`. It attempts remote
@@ -1091,7 +479,7 @@ Never remove Node.js/npm, the Employee Account, server-side business data, or un
 
 ## Live Service Status
 
-The pinned launcher 0.29.0 is published and independently verified. Verify the target service
+The pinned launcher is published and independently verified. Verify the target service
 rollout and current tenant authorization separately; package publication does not prove deployment
 or business acceptance. This skill contains no repository development-only authentication behavior. A successful installation or self-check proves only that the configured client can reach
 the live service; it does not replace employee browser-login or authorization acceptance.

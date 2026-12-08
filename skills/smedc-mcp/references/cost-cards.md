@@ -2,7 +2,6 @@
 
 ## Published launcher and service boundary
 
-Launcher `0.29.0` is published and independently verified and approved for installation.
 Install or update only through the core Skill's exact pinned procedure. Before cost-card use,
 verify the matching service rollout and explicit tenant category configuration; publication,
 installation and static discovery alone do not establish live service or tenant readiness.
@@ -108,7 +107,7 @@ not original input totals. An optional exact `enterpriseName` narrows this reada
 
 To narrow by store, query `store_name` and pass the returned `costCardIds`. A selection with
 multiple cards sharing an enterprise/source/SPU/SKU requires the store-aware launcher and matching
-service. The approved launcher `0.29.0` supports this combined request.
+service. The approved launcher supports this combined request.
 
 Different fields combine with AND; values within an array combine with OR. Omitted selectors
 mean the currently authorized scope. No dates, store selectors, arbitrary API paths or SQL.
