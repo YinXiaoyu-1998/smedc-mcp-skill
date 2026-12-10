@@ -15,7 +15,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.29.0
+  launcher-package: smedc-mcp-launcher@0.30.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
