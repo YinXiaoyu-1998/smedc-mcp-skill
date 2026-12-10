@@ -5,7 +5,7 @@ description: >-
   企业数据中枢、企业资料中枢、企业知识库或企业数据库，或想基于已上传的企业资料提问业务问题时使用。
   员工要维护总部套餐、查询实际售出的套餐子菜或核对其部门归属时也使用本技能。
   用户要求更新 smedc-mcp 或 smedc-mcp-skill 这个 skill 时也使用本技能。
-  用户询问 SMEDC 的配套分析、报表或扩展 skill 时也使用本技能。
+  用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
   用户询问企业智脑门店巡检问卷、巡检照片或巡检配套 Skill 时也使用本技能。
   安装或升级企业智脑（SMEDC）、选择企业自动任务或换电脑恢复工作流时也使用本技能。
   企业入驻资料准备、新账号业务授权与管理员 MCP 权限配置时也使用本技能；不负责创建组织、账号或处理密码。
@@ -433,7 +433,7 @@ Answer questions about enterprise records through authorized SMEDC tools. Analyz
 - `dish_catalog` is current state. Use [catalog reads and writes](references/dish-catalog.md). Keep upload declarations explicit; never infer evidence classification from a filename, rewrite a source or silently broaden a failed query.
 - With a matching service and launcher, use `smedc_list_org_skills({q})` to find ZIPs shared in the signed-in organization by name or description. Entries identify organization-shared or developer-recommended packages. Install the core and general companion Skills from their GitHub sources.
 - Use `smedc_upload_org_skill({filePath})` to share a local Skill ZIP. To replace a manageable entry, include `replace: {skillId, revision}` from the current listing. For withdrawal use `smedc_remove_org_skill({skillId, revision})`. If a revision conflicts, read the current entry and confirm the intended change. Employees and organization administrators can only maintain organization-shared packages within their authority.
-- Use `smedc_download_org_skill({skillId})` to save a verified ZIP locally. Return the local path. Installation or execution is a separate employee action. If the tools are unavailable, report the missing capability and preserve the approved launcher installation pin.
+- Use `smedc_download_org_skill({skillId})` to save a verified ZIP locally. Return the local path. Installation or execution is a separate employee action. If the launcher lacks the tools, direct the employee to **共享技能 / Shared skills** in the signed-in web app when available. Keep the approved launcher installation pin.
 
 ## Local File Read Errors
 
