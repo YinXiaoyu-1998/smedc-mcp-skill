@@ -6,6 +6,7 @@ description: >-
   员工要维护总部套餐、查询实际售出的套餐子菜或核对其部门归属时也使用本技能。
   用户要求更新 smedc-mcp 或 smedc-mcp-skill 这个 skill 时也使用本技能。
   用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
+  用户查询组织保质期对照表、管理员上传物品保质期 CSV 时也使用本技能。
   用户询问企业智脑门店巡检问卷、巡检照片或巡检配套 Skill 时也使用本技能。
   安装或升级企业智脑（SMEDC）、选择企业自动任务或换电脑恢复工作流时也使用本技能。
   企业入驻资料准备、新账号业务授权与管理员 MCP 权限配置时也使用本技能；不负责创建组织、账号或处理密码。
@@ -15,7 +16,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.30.0
+  launcher-package: smedc-mcp-launcher@0.31.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -290,6 +291,30 @@ read the [dish catalog batch guide](references/dish-catalog.md) before calling `
 It covers full-row replacement, permanent deletion, limits and recovery after an unknown outcome.
 For a two-sheet headquarters workbook, use the [workbook import procedure](references/combo-sales.md#管理员手动录入).
 
+## Shelf-Life Catalog
+
+Check for the matching launcher tools and live service before use. Any active employee can
+read the shared organization catalog with `query_shelf_life_catalog({})`. Use optional `q`
+for literal item-name search. Follow `nextCursor` as `cursor` with the same query until null.
+Each page includes up to 50 `items` (itemName, shelfLife) and `canManage`. No organization
+selector is accepted. This catalog does not list unconfigured receipt items.
+
+Only an active admin can call `upload_shelf_life_catalog`. Check the current role before
+reading a local file. Use the original file with `file` containing `name` (CSV basename),
+`mediaType: "text/csv"`, `encoding: "path"` and absolute `filePath`. Require UTF-8 (optional
+BOM), exactly `物品名,保质期`, 1–10,000 data rows, at most 2 MiB, nonblank names and free
+text values (512 and 255 characters maximum). Exact duplicate pairs merge. Conflicting
+values for the same name reject the entire batch. Omitted names remain. Web administrators
+can edit or confirm deletion in 供应链 → 保质期管理. Web has no file upload.
+
+Explain that a change also replaces the matching shelf life in active ledger rows for today
+in Shanghai and the preceding 29 purchase dates, across all stores in the organization.
+Deletion clears those recent values. Actual changes automatically queue affected daily PDFs.
+Report the returned `inserted`, `updated`, `unchanged`, `deleted`, `updatedRows` and
+`affectedPartitions`. A saved catalog does not establish PDF readiness. Use
+`describe_ledger_pdf_coverage` for authorized availability. If the outcome is unknown,
+query current entries before deciding whether a retry is needed.
+
 ## Delivery Ledgers And Supplier Catalogs
 
 For an authorized admin upload, select `delivery_ledger` or `supplier_catalog` from the connected
@@ -303,9 +328,9 @@ Do not send `startDate` or `endDate`.
   than in the item table. Do not generate a normalized CSV with repeated receipt metadata. The
   normalized receipt ID is the organization-scoped natural idempotency key, so different content
   for the same receipt returns `RECEIPT_ID_CONFLICT` rather than an overwrite. Do not edit or replace
-  existing receipts. The service fills shelf life on new receipt imports from the enterprise's
-  catalog by exact item name; unmatched items stay empty. Later catalog changes leave existing
-  receipts unchanged. Shelf-life catalog upload is not currently exposed.
+  existing receipts. The service fills shelf life on new receipt imports from the organization's
+  catalog by exact item name. Unmatched items stay empty. See [Shelf-Life Catalog](#shelf-life-catalog)
+  for recent ledger corrections.
 - Use `query_jobs` with `query: {mode: "receipt", enterpriseKey, receiptId}` to locate
   a delivery receipt batch that belongs to the current uploader. Workflow uploads may use
   the central action association to reconcile an existing receipt. See
