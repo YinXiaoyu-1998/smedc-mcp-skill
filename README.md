@@ -59,9 +59,9 @@ replacement, verification and cleanup. Report source commit, installation path a
 
 ## Official Launcher
 
-Install the package pinned in the Skill metadata with Node.js 22+ and npm. Never install npm `latest` or
-use launcher self-update. The MCP entry is `smedc`, configured as local stdio with one `serve`
-argument and `SMEDC_BASE_URL=https://api.smedatacenter.xyz`. Platform paths, exact commands,
+The core Skill installs a verified, dedicated Node and a locked launcher for the current user.
+No global Node/npm is required. The local stdio entry `smedc` uses the dedicated Node path,
+the absolute launcher JS entry followed by `serve`, and `SMEDC_BASE_URL=https://api.smedatacenter.xyz`. Platform paths, exact commands,
 self-check and host setup live in [Official Install Or Update](skills/smedc-mcp/SKILL.md#official-install-or-update).
 macOS, Windows and Linux are supported; hosts without a secure store use memory-only sessions.
 An upgrade follows the [complete upgrade procedure](skills/smedc-mcp/references/upgrade-cleanup.md);

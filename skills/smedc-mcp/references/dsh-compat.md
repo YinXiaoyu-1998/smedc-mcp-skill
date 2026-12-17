@@ -23,13 +23,13 @@ cordis profile, and the user-editable layer of that profile is `cordis.patch.yml
       config:
         serverName: smedc
         transport: stdio
-        command: "<absolute path to the launcher executable>"
-        args: ["serve"]
+        command: "<absolute path to dedicated Node>"
+        args: ["<absolute launcher JS entry>", "serve"]
         env:
           SMEDC_BASE_URL: "https://api.smedatacenter.xyz"
 ```
 
-Use the absolute `command`, `args` and `env` from `node scripts/launcher-config.mjs config`
+Use the absolute `command`, `args` and `env` from the platform bootstrap’s `config` operation
 in the installed Skill directory. Do not point
 `command` at a globally installed package, an `npx` wrapper, or a shell that expands
 variables at run time. Do not add an HTTP URL or OAuth configuration: the launcher owns browser
@@ -93,10 +93,9 @@ at the same time, from the same versioned directory.
   connection reloads or stop each revalidated obsolete SMEDC child PID. Preserve unrelated plugins
   and shared runtimes; never use a broad node/process kill. Check for respawn and fix its owning
   SMEDC configuration before retrying.
-- `self-check` checks the new package; complete an upgrade with native host reconnection and
+- `preflight` checks the new package locally; complete an upgrade with native host reconnection and
   removal of superseded SMEDC entries and files under the shared upgrade procedure. A required
-  manual host restart is a pending verification step, not a reason to retain the old installation
-  after all references and old processes have been retired.
+  manual host restart is a pending verification step. Keep recovery files until it succeeds.
 - Routine troubleshooting does not authorize uninstalling clients or changing unrelated hosts.
 
 ## Scope reminder
