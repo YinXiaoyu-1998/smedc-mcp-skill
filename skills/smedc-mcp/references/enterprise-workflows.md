@@ -26,7 +26,7 @@ Configuration-only workflow capability 1.1.0 requires launcher 0.29.0 and workfl
 
 In 自动任务 → 每日美团入库, select the stores and datasets to collect, including 套餐销售统计 when needed. Submit each verified single-day original with its workflow upload binding and check for `published`. Employee reads of combo sales require the corresponding same-store `dishes` permission and clearance.
 
-For review operations, draft emails cover the collection stores and enabled channels. The publication switch and selected stores control automatic replies independently.
+For review operations, use workflow package 1.0.20 or a compatible newer patch. Collect and sync all selected stores and channels. Only stores with automatic replies enabled and included in the reply whitelist qualify for drafting, new-draft email and automatic publication. Email also requires enabled draft notifications. Do not request approval for collection-only reviews.
 
 Register the actual workflow package version. Runs started on configuration-only packages retain their exact pin. An upgraded host can recover earlier v1 snapshots after reconciling their original action inventory and receipts.
 
