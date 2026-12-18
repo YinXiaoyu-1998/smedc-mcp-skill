@@ -20,6 +20,7 @@ infrastructure or execute business reports.
 | Employee and department lookup | [Employee and business directories](skills/smedc-mcp/references/employee-directory.md) |
 | SKU updates, departments and deletions | [Dish catalog batch writes](skills/smedc-mcp/references/dish-catalog.md) |
 | Headquarters workbooks, combo sales and store mappings | [Combo catalog and sales](skills/smedc-mcp/references/combo-sales.md) |
+| Menu sources, permissions and verified order-level evidence | [Candidate menu contract, unavailable on the current pin](skills/smedc-mcp/references/menu-analysis.md) |
 | Upload status, recovery and Job history | [Import receipts and Job history](skills/smedc-mcp/references/job-history.md) |
 | Configure or recover the three optional scheduled workflows | [Enterprise workflows](skills/smedc-mcp/references/enterprise-workflows.md) |
 | Fill an inspection sheet or maintain a template | [Inspection questionnaires](skills/smedc-mcp/SKILL.md#inspection-questionnaires) |

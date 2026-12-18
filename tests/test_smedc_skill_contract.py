@@ -217,6 +217,55 @@ class SmedcSkillContractTests(unittest.TestCase):
         ]:
             self.assertIn(contract, guide)
 
+    def test_candidate_menu_contract_preserves_release_and_workflow_boundaries(self) -> None:
+        refs = SKILL_ROOT / "references"
+        menu = read(refs / "menu-analysis.md")
+        workflow = read(refs / "enterprise-workflows.md").split(
+            "### Menu sources (release gated)", 1)[1].split("### Weekly report", 1)[0]
+        self.assertIn("references/menu-analysis.md", self.skill_text)
+        self.assertIn("0.32.0 尚未发行", menu)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.31.0", self.skill_text)
+        self.assertFalse(launcher_versions(menu + workflow))
+        for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
+                     "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",
+                     "due", "failed", "pending", "confirmed", "workflowAction", "observed_zero"):
+            self.assertIn(term, workflow)
+        for dataset in ("item_sales", "coupon_redemptions", "store_dish_catalog", "dish_catalog", "cost_cards"):
+            self.assertIn("download-meituan-" + dataset.replace("_", "-"), menu)
+            self.assertIn(dataset, workflow)
+        for term in ("coupon_redemptions_partial", "get_my_permissions", "list_structured_datasets",
+                     "menuAnalysis.file", "schemaVersion: 1", "menu-relations.v1", "fingerprint",
+                     "byteSize", "checksumSha256", "rowCount", "31 个门店日", "MENU_SOURCE_CHANGED",
+                     "MENU_RANGE_LIMIT", "MENU_ACCESS_DENIED", "MENU_INTEGRITY_ERROR", "eventCoverage"):
+            self.assertIn(term, menu)
+
+    def test_menu_examples_bind_the_same_scope_and_use_only_direct_delivery(self) -> None:
+        guide = read(SKILL_ROOT / "references/menu-analysis.md")
+        examples = [(name, json.loads(raw)) for name, raw in re.findall(
+            r"`(\w+)` —[^\n]*\n\n```json\n([\s\S]+?)\n```", guide)]
+        self.assertEqual([name for name, _ in examples], [
+            "describe_structured_dataset_coverage", "download_structured_partitions",
+            "upload_structured_dataset"])
+        coverage, download, upload = [example for _, example in examples]
+        self.assertEqual(set(coverage), {"dataset", "enterpriseName", "storeNameContains"})
+        self.assertEqual(set(download), set(coverage) | {"mode", "delivery", "startDate", "endDate", "menuAnalysis"})
+        self.assertEqual({key: download[key] for key in coverage}, coverage)
+        self.assertEqual((download["dataset"], download["mode"], download["delivery"]),
+                         ("item_sales", "range", "direct"))
+        self.assertEqual(download["menuAnalysis"], {"version": 1, "asOf": "2026-12-18T06:00:00+08:00"})
+        self.assertEqual(set(upload), {"dataset", "enterpriseName", "startDate", "endDate",
+                                       "idempotencyKey", "file", "menuSource"})
+        for key in ("dataset", "enterpriseName", "startDate", "endDate"):
+            self.assertEqual(upload[key], download[key])
+        self.assertEqual(upload["startDate"], upload["endDate"])
+        self.assertTrue(Path(upload["file"]["filePath"]).is_absolute())
+        self.assertEqual(upload["file"]["encoding"], "path")
+        self.assertEqual(upload["menuSource"], {
+            "version": 1, "storeNames": coverage["storeNameContains"], "rowCount": 5,
+            "observedAt": download["menuAnalysis"]["asOf"],
+            "filters": "all_items_sales_and_returns_unsplit",
+        })
+
     def test_archive_tool_table_exposes_only_frozen_public_inputs(self) -> None:
         reference = read(SKILL_ROOT / "references" / "ledger-pdf-tools.md")
         rows = ["| " + " | ".join(cell.strip() for cell in line.strip("|").split("|")) + " |"

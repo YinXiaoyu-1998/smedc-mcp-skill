@@ -1,0 +1,102 @@
+# 菜单经营数据与逐单关联（候选契约）
+
+**当前批准的安装版本尚不支持本页功能。** launcher 0.32.0 尚未发行。本页供核对候选接口和发行后操作使用。保持[核心 Skill 元数据](../SKILL.md)中的精确安装版本。禁止直接安装候选版本、改用 npm latest 或绕过官方 launcher 请求服务。
+
+## 开始前
+
+1. 仅在官方发行、核心 Skill 批准兼容版本并完成授权升级后，重新连接宿主，核对已加载 launcher 与服务部署。查看本次需要的工具参数，例如下载的 `menuAnalysis`、上传的 `menuSource` 或总部工作簿的 `workflowAction`。缺少对应分支时说明版本缺口，保留现有功能与任务。
+2. 通过 `get_my_permissions({})` 查看当前权限，再用 `list_structured_datasets({})` 核对可读数据集、来源列、规范字段和日期口径。门店级 `item_sales`、`coupon_redemptions`、`store_dish_catalog` 各自需要配置密级及授权。已有菜品销售或全部门店权限不会开通新类别。`coupon_redemptions_partial` 共用核销类别。店内订单另需 `in_store_orders` 权限。总部目录和成本卡各需对应业务企业的集团级 `dish_catalog` 和 `cost_cards` 授权。
+3. 读取以服务当前授权为准。管理员和上传者也要满足密级、类别、业务企业、归属、门店及必需维度，不能拼接不完整的授权。普通员工读取不需要运行自动任务。对受限或不可用的来源只报告可见范围和可核实的缺口，不推断隐藏数据是否存在、数量、候选或差额。
+
+## 受权读取
+
+先确认业务企业、正式门店和营业日。以下均为合成示例。用服务返回的企业名和门店标识替换示例，组织由会话决定。
+
+`describe_structured_dataset_coverage` — 先查品项覆盖，按需要对其他可读分区分别复查。
+
+```json
+{
+  "dataset": "item_sales",
+  "enterpriseName": "合成餐饮",
+  "storeNameContains": ["合成一店"]
+}
+```
+
+`storeNameContains` 是子串筛选。检查同名和相似店，下载时可再传覆盖中已核实的 `storeIds` 缩小范围。逐一核对实际返回的店日，不扩充原请求。目录和成本卡的现查结果沿用[当前目录](dish-catalog.md)和[成本卡](cost-cards.md)，不能证明历史时点的值。
+
+`download_structured_partitions` — 在同一范围保留原始品项 CSV，并额外取得受权关联 JSONL。
+
+```json
+{
+  "mode": "range",
+  "delivery": "direct",
+  "dataset": "item_sales",
+  "enterpriseName": "合成餐饮",
+  "storeNameContains": ["合成一店"],
+  "startDate": "20261217",
+  "endDate": "20261217",
+  "menuAnalysis": {"version": 1, "asOf": "2026-12-18T06:00:00+08:00"}
+}
+```
+
+- 仅直接下载 `item_sales` 可传 `menuAnalysis`。省略整个选项只取原分区。可选 `asOf` 是带时区的 ISO 时间，省略取服务当前时刻。它限制观测证据，不恢复旧分区、已删除的目录行或已归档的成本卡。查询当天新导出的门店菜单不能替代过去的观测。
+- 关联请求最多 31 个门店日，起止日均计入，日期跨度也不能超过 31 天。按店或日期拆成互不重叠的范围，保持同一截止时刻并逐段复核。四类新分区只走 `direct`，不带 `comboAttribution`、`requestId`、`waitSeconds` 或下载幂等键。单独取核销按事件日，门店菜单按观测日。
+- 检查 MCP `isError` 和返回状态。核对 `localDirectory` 下 manifest.json、`files`、`partitionCount`、`totalRowCount`、每份字节数、SHA-256 和实际行数。逐文件读 `menuCoverage.datePolicy`、`complete` 与 `observedAt`，按上海时区解释。完整事件日优先于同日尾段，不能重复相加。缺少店日不当作零。
+- 关联文件取返回的 `menuAnalysis.file`，launcher 已验证字节数和摘要。交给其他程序前再核对 `byteSize`、`checksumSha256`、`rowCount`（含清单在内的 JSONL 行数）、`schemaVersion: 1`、`rules: menu-relations.v1`、`fingerprint` 和 `asOf`。首条 `manifest` 的版本、规则、指纹、截止时刻、企业、门店、日期、时区与输入文件摘要须和本次请求及原分区一致。兼容新增字段，缺少必需字段或遇到不支持的版本、规则、哈希不符时停止使用相关结果。
+- `MENU_RANGE_LIMIT` 时缩小范围。`MENU_SOURCE_CHANGED` 时重新核对权限、覆盖并领取。`MENU_INTEGRITY_ERROR` 时停止消费并报告。`MENU_COVERAGE_UNAVAILABLE`、`MENU_UNAVAILABLE` 或 `MENU_ACCESS_DENIED` 时分别检查来源、服务和当前权限。不把失败当成空数据。仅保留本次已获准的本地文件，按[分区下载](partition-downloads.md)处理共享引用和清理。权限变化后不得复用旧结果代替新的授权检查，已下载的副本需要在本地处理。
+
+## 理解关联证据
+
+按 JSONL 的 `kind` 区分记录。只返回本次请求有权读取的事实与状态，不代替用户作经营决策。
+
+| 记录 | 核对方式 |
+| --- | --- |
+| `coverage`、`eventCoverage` | 逐店逐营业日核对订单声明范围、菜单观测及不确定性、总部及成本状态。核销另看当日和次日的 complete、partial、unavailable，部分覆盖只到截止时刻之前。 |
+| `item` | 以门店、营业日、`reference` 对照原始品项分区的摘要与原始行号。按文本订单号及明确店内范围核对 `orderStatus` 和 `order`。保留同秒、同单加菜、赠送与退菜，退菜专列和负数事件不重复扣减。非店内来源保留 outside_scope。 |
+| `order` | 核对 `number`、`candidates`、原订单状态、人数、用餐方式、订单金额和菜品收入。每单只算一次。`difference` 为品项收入合计减订单菜品收入。多候选或无法比较时不得选第一行或用订单金额填平。 |
+| `menu`、`dish_catalog` | 结合门店双表和总部观测核对 SPU、规格及 SKU。保留未售行、套餐组成、部门原值和冲突。缺少充分可售依据时不能宣称零销量。占位规格仅在唯一且无冲突时归一。 |
+| `cost_cards` | 分开核对适用期、门店卡和通用卡、配方及加工份数。品项上的 `estimate` 和 `cards` 分列。`costStatus` 为 candidate 仍需核对口径。多配方不相加，invalid、conflict、review、period_uncertain 和 unavailable 均不得自动当作确定成本。 |
+| `coupon` | 消费与撤销保持独立，按 `order`、`orderDate`、`reversed` 和 `effective` 核对归属。同单多券不能放大金额。跨午夜重号、找不到原消费或匹配歧义时保留未决，不按邻近时间猜测，不披露券码。 |
+| `quality` | 逐店日核对 `itemRows`、订单数、匹配状态分布与来源摘要。订单、核销和配方各按自身粒度使用，不能与品项展开相乘。菜品销售和套餐销售汇总只用于对账。 |
+
+## 原件入库
+
+仅在明确授权上传后，按[管理员前置检查](../SKILL.md#admin-only-uploads-evidence-structured-quarantine)确认当前有效管理员，再读本地原件。独立下载不隐含上传。使用对应的[配套采集入口](https://github.com/YinXiaoyu-1998/smedc-companion-skills)验证真实筛选、导出任务、门店、日期、明细行数和哈希，保留原件字节与前导零。自动任务另按[企业工作流](enterprise-workflows.md#menu-sources-release-gated)处理。
+
+| 数据集 | 采集入口 | 单份日期和 `menuSource.filters` |
+| --- | --- | --- |
+| `item_sales` | `download-meituan-item-sales` | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆 |
+| `coupon_redemptions` | `download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销 |
+| `coupon_redemptions_partial` | 同一核销入口 | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖 |
+| `store_dish_catalog` | `download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos` |
+| `dish_catalog` | `download-meituan-dish-catalog` | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传 |
+| `cost_cards` | `download-meituan-cost-cards` | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource` |
+
+`upload_structured_dataset` — 合成示例，单一完整营业日的品项原件。
+
+```json
+{
+  "dataset": "item_sales",
+  "enterpriseName": "合成餐饮",
+  "startDate": "20261217",
+  "endDate": "20261217",
+  "idempotencyKey": "example-items-20261217-a",
+  "file": {
+    "name": "item_sales.xlsx",
+    "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "encoding": "path",
+    "filePath": "/example/item_sales.xlsx"
+  },
+  "menuSource": {
+    "version": 1,
+    "storeNames": ["合成一店"],
+    "rowCount": 5,
+    "observedAt": "2026-12-18T06:00:00+08:00",
+    "filters": "all_items_sales_and_returns_unsplit"
+  }
+}
+```
+
+四类新分区只传单日原始 XLSX，起止日期相同，使用真实绝对路径和本次稳定幂等键。不传 `orderScope` 或 `confidentialityLevel`。声明实际有明细的来源店全名、全部工作表的正整数明细行数和上海时间（精确到秒，+08:00）。完整日必须早于观测日。当天尾段不能用零点作截止。如 observedAt 为 06:00:00，页面闭区间到 05:59:59。零条只记查询证据，不上传空表。店名不一致不可本地改表。
+
+保存返回的 `jobRef`，用 `query_jobs` 的 `import_receipt` 读回。分区以 `published`、成本卡以 `importBatch.status=applied` 为准。已受理、超时、单批成功均不能证明全量完成。按[导入回执与恢复](job-history.md)先查原动作及 Job，未决不重发。入库成功后还须重新检查各类覆盖及关联结果。
