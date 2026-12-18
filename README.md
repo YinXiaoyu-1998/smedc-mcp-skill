@@ -75,6 +75,19 @@ self-check alone does not prove the host has reconnected to the new launcher.
 requested companions. A core Skill-only refresh leaves companions in place. The [general upgrade procedure](skills/smedc-mcp/references/upgrade-cleanup.md) refreshes installed companions and updates existing tasks. Companions
 use this core Skill's approved launcher pin while owning their business workflows.
 
+For [local menu analysis](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析), use
+`restaurant-pos-cleaning` for data preparation and optional Excel delivery. For one offline
+HTML report, pair it with the requested companion.
+
+- `menu-profit-diagnosis-sop` reviews menu profitability.
+- `yishuai-jiujiang-design` compares core dishes and supporting products.
+- `menu-sku-slimming` reviews candidates for SKU reduction.
+- `menu-quarterly-refresh` plans quarterly menu changes.
+
+Verify availability in the official companion repository and the host's loaded copies.
+Explicitly selected POS attachments can be processed locally. Order-linked SMEDC downloads
+remain subject to the approved launcher release, matching service and current authorization.
+
 ## Maintenance
 
 The complete `skills/smedc-mcp/` tree must match

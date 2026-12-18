@@ -4,6 +4,7 @@ description: >-
   上传文件到企业智脑（SMEDC），或查询其中的资料和营业额：当员工要求把文件/文档/表格上传到
   企业数据中枢、企业资料中枢、企业知识库或企业数据库，或想基于已上传的企业资料提问业务问题时使用。
   核对逐单品项、核销、门店菜单观测和候选成本时先检查菜单数据的版本与权限。
+  需要菜单分析数据准备、盈利结构诊断、一帅九将、SKU 精简或季度上新时，按需求找到对应的本地配套技能。
   员工要维护总部套餐、查询实际售出的套餐子菜或核对其部门归属时也使用本技能。
   用户要求更新 smedc-mcp 或 smedc-mcp-skill 这个 skill 时也使用本技能。
   用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
@@ -140,6 +141,12 @@ access; a companion owns its business-specific analysis and deliverables.
   creates 企业全景驾驶舱 from authorized SMEDC data. Weekly and monthly are reporting cadences.
   The companion also handles operating diagnoses. When it is installed, use it with this core skill
   for those deliverables.
+- For menu work, use the [menu companion guide](references/menu-analysis.md#本地菜单分析).
+  `restaurant-pos-cleaning` prepares data and can deliver Excel. Route each requested report
+  to its own Skill, `menu-profit-diagnosis-sop` (profitability), `yishuai-jiujiang-design`
+  (一帅九将), `menu-sku-slimming` (SKU review) or `menu-quarterly-refresh` (quarterly planning).
+  A user-selected local POS file can be processed independently of the candidate MCP contract.
+  Before reusing any SMEDC evidence, recheck live permissions and source versions.
 - [`smedc-delivery-ledger`](https://github.com/YinXiaoyu-1998/smedc-companion-skills)
   coordinates service-generated daily ledger PDFs, ZIP download preparation, and receipt-linked
   quarantine-certificate photo operations after the archive capability is released and enabled.

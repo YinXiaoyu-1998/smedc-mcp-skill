@@ -1,5 +1,7 @@
 import re
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -246,6 +248,50 @@ class SmedcSkillContractTests(unittest.TestCase):
                      "byteSize", "checksumSha256", "rowCount", "31 个门店日", "MENU_SOURCE_CHANGED",
                      "MENU_RANGE_LIMIT", "MENU_ACCESS_DENIED", "MENU_INTEGRITY_ERROR", "eventCoverage"):
             self.assertIn(term, menu)
+
+    def test_menu_companions_resolve_from_the_core_skill_alone(self) -> None:
+        ids = {"restaurant-pos-cleaning", "menu-profit-diagnosis-sop",
+               "yishuai-jiujiang-design", "menu-sku-slimming", "menu-quarterly-refresh"}
+        with tempfile.TemporaryDirectory() as folder:
+            # The core installation has no repository READMEs or companion scripts.
+            installed = Path(folder) / "smedc-mcp"
+            shutil.copytree(SKILL_ROOT, installed)
+            entry = read(installed / "SKILL.md")
+            routing = section(entry, "Optional Companion Skills")
+            path, anchor = re.search(
+                r"\[menu companion guide\]\(([^#]+)#([^)]+)\)", routing
+            ).groups()
+            guide_path = (installed / path).resolve()
+            self.assertTrue(guide_path.is_relative_to(installed.resolve()))
+            local = section(read(guide_path), anchor)
+            self.assertEqual(set(re.findall(r"^\| [^|]+ \| `([a-z-]+)` \|", local, re.M)), ids)
+            for skill_id in ids:
+                for document in (routing, self.readme_text, self.readme_zh_text):
+                    with self.subTest(skill_id=skill_id):
+                        self.assertIn(f"`{skill_id}`", document)
+            self.assertIn("生成报告需要准备技能和用户选择的一个报告技能", local)
+            self.assertIn("用户指定的 Excel 或 CSV 优先", local)
+            self.assertIn("菜单分析", read(installed / "agents/openai.yaml"))
+            for command in (
+                "python3 scripts/prepare.py --config CONFIG.json --output NEW_DIR [--excel]",
+                "python3 scripts/build_report.py --facts FACTS.json --output OUT.html [--answers ANSWERS.json]",
+            ):
+                self.assertIn(f"`{command}`", local)
+                self.assertFalse((installed / command.split()[1]).exists())
+
+    def test_menu_reuse_requires_live_access_and_separates_simulation(self) -> None:
+        guide = read(SKILL_ROOT / "references/menu-analysis.md")
+        local = section(guide, "本地菜单分析")
+        refresh = local.split("### 换报告前复核", 1)[1]
+        for condition in ("smedc_get_current_user", "get_my_permissions", "停止使用受影响的缓存",
+                          "asOf", "fingerprint", "重新领取受影响的分区", "用户明确选择",
+                          "store_dish_catalog", "store_cost_cards", "不带 `menuAnalysis`",
+                          "模拟不能证明历史实际毛利"):
+            with self.subTest(condition=condition):
+                self.assertIn(condition, refresh)
+        self.assertIn("不用 `search_document_evidence`", local)
+        self.assertIn("不写入长期记忆", local)
+        self.assertFalse(launcher_versions(local))
 
     def test_menu_examples_bind_the_same_scope_and_use_only_direct_delivery(self) -> None:
         guide = read(SKILL_ROOT / "references/menu-analysis.md")
