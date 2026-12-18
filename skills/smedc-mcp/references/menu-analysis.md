@@ -35,7 +35,7 @@
   "storeNameContains": ["合成一店"],
   "startDate": "20261217",
   "endDate": "20261217",
-  "menuAnalysis": {"version": 1, "asOf": "2026-12-18T06:00:00+08:00"}
+  "menuAnalysis": { "version": 1, "asOf": "2026-12-18T06:00:00+08:00" }
 }
 ```
 
@@ -49,28 +49,28 @@
 
 按 JSONL 的 `kind` 区分记录。只返回本次请求有权读取的事实与状态，不代替用户作经营决策。
 
-| 记录 | 核对方式 |
-| --- | --- |
-| `coverage`、`eventCoverage` | 逐店逐营业日核对订单声明范围、菜单观测及不确定性、总部及成本状态。核销另看当日和次日的 complete、partial、unavailable，部分覆盖只到截止时刻之前。 |
-| `item` | 以门店、营业日、`reference` 对照原始品项分区的摘要与原始行号。按文本订单号及明确店内范围核对 `orderStatus` 和 `order`。保留同秒、同单加菜、赠送与退菜，退菜专列和负数事件不重复扣减。非店内来源保留 outside_scope。 |
-| `order` | 核对 `number`、`candidates`、原订单状态、人数、用餐方式、订单金额和菜品收入。每单只算一次。`difference` 为品项收入合计减订单菜品收入。多候选或无法比较时不得选第一行或用订单金额填平。 |
-| `menu`、`dish_catalog` | 结合门店双表和总部观测核对 SPU、规格及 SKU。保留未售行、套餐组成、部门原值和冲突。缺少充分可售依据时不能宣称零销量。占位规格仅在唯一且无冲突时归一。 |
-| `cost_cards` | 分开核对适用期、门店卡和通用卡、配方及加工份数。品项上的 `estimate` 和 `cards` 分列。`costStatus` 为 candidate 仍需核对口径。多配方不相加，invalid、conflict、review、period_uncertain 和 unavailable 均不得自动当作确定成本。 |
-| `coupon` | 消费与撤销保持独立，按 `order`、`orderDate`、`reversed` 和 `effective` 核对归属。同单多券不能放大金额。跨午夜重号、找不到原消费或匹配歧义时保留未决，不按邻近时间猜测，不披露券码。 |
-| `quality` | 逐店日核对 `itemRows`、订单数、匹配状态分布与来源摘要。订单、核销和配方各按自身粒度使用，不能与品项展开相乘。菜品销售和套餐销售汇总只用于对账。 |
+| 记录                        | 核对方式                                                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `coverage`、`eventCoverage` | 逐店逐营业日核对订单声明范围、菜单观测及不确定性、总部及成本状态。核销另看当日和次日的 complete、partial、unavailable，部分覆盖只到截止时刻之前。                                                                              |
+| `item`                      | 以门店、营业日、`reference` 对照原始品项分区的摘要与原始行号。按文本订单号及明确店内范围核对 `orderStatus` 和 `order`。保留同秒、同单加菜、赠送与退菜，退菜专列和负数事件不重复扣减。非店内来源保留 outside_scope。            |
+| `order`                     | 核对 `number`、`candidates`、原订单状态、人数、用餐方式、订单金额和菜品收入。每单只算一次。`difference` 为品项收入合计减订单菜品收入。多候选或无法比较时不得选第一行或用订单金额填平。                                         |
+| `menu`、`dish_catalog`      | 结合门店双表和总部观测核对 SPU、规格及 SKU。保留未售行、套餐组成、部门原值和冲突。缺少充分可售依据时不能宣称零销量。占位规格仅在唯一且无冲突时归一。                                                                           |
+| `cost_cards`                | 分开核对适用期、门店卡和通用卡、配方及加工份数。品项上的 `estimate` 和 `cards` 分列。`costStatus` 为 candidate 仍需核对口径。多配方不相加，invalid、conflict、review、period_uncertain 和 unavailable 均不得自动当作确定成本。 |
+| `coupon`                    | 消费与撤销保持独立，按 `order`、`orderDate`、`reversed` 和 `effective` 核对归属。同单多券不能放大金额。跨午夜重号、找不到原消费或匹配歧义时保留未决，不按邻近时间猜测，不披露券码。                                            |
+| `quality`                   | 逐店日核对 `itemRows`、订单数、匹配状态分布与来源摘要。订单、核销和配方各按自身粒度使用，不能与品项展开相乘。菜品销售和套餐销售汇总只用于对账。                                                                                |
 
 ## 原件入库
 
 仅在明确授权上传后，按[管理员前置检查](../SKILL.md#admin-only-uploads-evidence-structured-quarantine)确认当前有效管理员，再读本地原件。独立下载不隐含上传。使用对应的[配套采集入口](https://github.com/YinXiaoyu-1998/smedc-companion-skills)验证真实筛选、导出任务、门店、日期、明细行数和哈希，保留原件字节与前导零。自动任务另按[企业工作流](enterprise-workflows.md#menu-sources-release-gated)处理。
 
-| 数据集 | 采集入口 | 单份日期和 `menuSource.filters` |
-| --- | --- | --- |
-| `item_sales` | `download-meituan-item-sales` | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆 |
-| `coupon_redemptions` | `download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销 |
-| `coupon_redemptions_partial` | 同一核销入口 | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖 |
-| `store_dish_catalog` | `download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos` |
-| `dish_catalog` | `download-meituan-dish-catalog` | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传 |
-| `cost_cards` | `download-meituan-cost-cards` | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource` |
+| 数据集                       | 采集入口                              | 单份日期和 `menuSource.filters`                                                                         |
+| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `item_sales`                 | `download-meituan-item-sales`         | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆 |
+| `coupon_redemptions`         | `download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销                             |
+| `coupon_redemptions_partial` | 同一核销入口                          | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖                                           |
+| `store_dish_catalog`         | `download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos`                                   |
+| `dish_catalog`               | `download-meituan-dish-catalog`       | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传                                        |
+| `cost_cards`                 | `download-meituan-cost-cards`         | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource`                                       |
 
 `upload_structured_dataset` — 合成示例，单一完整营业日的品项原件。
 
