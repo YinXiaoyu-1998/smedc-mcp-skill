@@ -264,7 +264,7 @@ class SmedcSkillContractTests(unittest.TestCase):
             guide_path = (installed / path).resolve()
             self.assertTrue(guide_path.is_relative_to(installed.resolve()))
             local = section(read(guide_path), anchor)
-            self.assertEqual(set(re.findall(r"^\| [^|]+ \| `([a-z-]+)` \|", local, re.M)), ids)
+            self.assertEqual(set(re.findall(r"^\| [^|]+ \| +`([a-z-]+)` +\|", local, re.M)), ids)
             for skill_id in ids:
                 for document in (routing, self.readme_text, self.readme_zh_text):
                     with self.subTest(skill_id=skill_id):
