@@ -286,7 +286,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         for condition in ("smedc_get_current_user", "get_my_permissions", "停止使用受影响的缓存",
                           "asOf", "fingerprint", "重新领取受影响的分区", "用户明确选择",
                           "store_dish_catalog", "store_cost_cards", "不带 `menuAnalysis`",
-                          "模拟不能证明历史实际毛利"):
+                          "simulation.date", "simulation.confirmed", "模拟不能证明历史实际毛利"):
             with self.subTest(condition=condition):
                 self.assertIn(condition, refresh)
         self.assertIn("不用 `search_document_evidence`", local)
