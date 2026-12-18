@@ -11,3 +11,22 @@ jobs:
         with:
           node-version: "22"
       - run: python3 -m unittest discover -s tests -v
+  native-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      SMEDC_TEST_BOOTSTRAP: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Exercise a fresh install, read-only handshake, reuse and recovery
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then python_bin=python; else python_bin=python3; fi
+          "$python_bin" -m unittest discover -s tests -p test_launcher_setup.py -k NativeInstallTests -v

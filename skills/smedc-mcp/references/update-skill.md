@@ -43,7 +43,9 @@ part of an already authorized launcher update. Do not run it during unrelated bu
    overwritten, resolve that specific conflict before replacing it. Do not blindly downgrade
    or overwrite local work based solely on an older launcher pin.
 4. Stage the complete skill directory, including `agents/` and all bundled references, scripts,
-   and assets that exist in the selected revision. Back up the previous target outside every
+   and assets that exist in the selected revision. The platform bootstraps, runtime TSV
+   and launcher-install lock must come from that same verified commit. Do not run helpers
+   discovered in a project, backup or unverified local copy. Back up the previous target outside every
    host-discovered skill directory, then replace only the target skill directory. Avoid overlay
    copying that leaves obsolete files behind. Preserve unrelated skills and host configuration;
    do not alter launcher installations or secure-store sessions during a skill-only update.
