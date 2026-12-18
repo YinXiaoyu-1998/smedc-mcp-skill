@@ -233,7 +233,7 @@ class SmedcSkillContractTests(unittest.TestCase):
             "### Menu sources (release gated)", 1)[1].split("### Weekly report", 1)[0]
         self.assertIn("references/menu-analysis.md", self.skill_text)
         self.assertIn("0.32.0 尚未发行", menu)
-        self.assertIn("launcher-package: smedc-mcp-launcher@0.31.0", self.skill_text)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.31.1", self.skill_text)
         self.assertFalse(launcher_versions(menu + workflow))
         for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
                      "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",
@@ -244,7 +244,7 @@ class SmedcSkillContractTests(unittest.TestCase):
             self.assertIn(dataset, workflow)
         self.assertIn("store_cost_cards", workflow)
         for term in ("store_cost_cards", "all_store_cost_cards", "storeCard.unitCost", "item.exclusion", "coupon_redemptions_partial", "get_my_permissions", "list_structured_datasets",
-                     "menuAnalysis.file", "schemaVersion: 1", "menu-relations.v1", "fingerprint",
+                     "menuAnalysis.file", "schemaVersion: 2", "menu-relations.v2", "authorizationScope", "storeScope", "默认收起", "Agent 主动分析", "fingerprint",
                      "byteSize", "checksumSha256", "rowCount", "31 个门店日", "MENU_SOURCE_CHANGED",
                      "MENU_RANGE_LIMIT", "MENU_ACCESS_DENIED", "MENU_INTEGRITY_ERROR", "eventCoverage"):
             self.assertIn(term, menu)
@@ -306,7 +306,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertEqual({key: download[key] for key in coverage}, coverage)
         self.assertEqual((download["dataset"], download["mode"], download["delivery"]),
                          ("item_sales", "range", "direct"))
-        self.assertEqual(download["menuAnalysis"], {"version": 1, "asOf": "2026-12-18T06:00:00+08:00"})
+        self.assertEqual(download["menuAnalysis"], {"version": 2, "asOf": "2026-12-18T06:00:00+08:00"})
         self.assertEqual(set(upload), {"dataset", "enterpriseName", "startDate", "endDate",
                                        "idempotencyKey", "file", "menuSource"})
         for key in ("dataset", "enterpriseName", "startDate", "endDate"):

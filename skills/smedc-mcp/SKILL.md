@@ -147,6 +147,10 @@ access; a companion owns its business-specific analysis and deliverables.
   (一帅九将), `menu-sku-slimming` (SKU review) or `menu-quarterly-refresh` (quarterly planning).
   A user-selected local POS file can be processed independently of the candidate MCP contract.
   Before reusing any SMEDC evidence, recheck live permissions and source versions.
+  Let the agent assess product roles and propose actions using available evidence. Honor
+  operator choices. Ask only for unresolved decisions that materially affect the request.
+  Give the recommendation, numbers and next action directly. Put methodology and exclusions
+  in one collapsed end card. Omit repetitive disclaimers from reports and chat.
 - [`smedc-delivery-ledger`](https://github.com/YinXiaoyu-1998/smedc-companion-skills)
   coordinates service-generated daily ledger PDFs, ZIP download preparation, and receipt-linked
   quarantine-certificate photo operations after the archive capability is released and enabled.

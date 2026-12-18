@@ -97,7 +97,12 @@ companion adapters. Leave existing installations and schedules intact when a req
   authorization. Require the final confirmed action. Never send deletions in a weekly check.
 - For partitions (including store cost cards) and group cost cards, reconcile the linked [typed import receipt](job-history.md)
   and then the central action. A zero-row source requires real `observed_zero` evidence and
-  `evidenceHash`. Retain pending originals. Clean up only the matching confirmed file and hash.
+  `evidenceHash`. Use the companion's `menu-zero` result for the bound `zeroSource`, including
+  account, ERP name, date, actual filters and completeness. A partial window only covers its tail.
+  A response containing `zeroConflicts` keeps the run open. Recheck the exact source before explicit
+  confirmation. Never copy a conflict hash automatically or re-upload to force replacement.
+  A verified final action/job publication remains usable after the original job details expire.
+  Retain pending originals. Clean up only the matching confirmed file and hash.
   A blocked source leaves independent branches runnable. No unapproved historical collection,
   account changes, archive restoration or second weekly schedule.
 

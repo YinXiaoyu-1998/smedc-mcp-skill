@@ -20,6 +20,12 @@
 2. 用户指定的 Excel 或 CSV 优先，只读取其指定范围。附件路线可独立在本地运行，不需要为此登录、上传或自动补查企业资料。已有可信标准表仅校验和投影。只有菜品汇总时不推算订单、人数或共现。若需在线取数，先按下文核验发布状态、权限和覆盖。任何路线均不隐含新建采集或定时任务。
 3. 确认业务企业、正式门店与营业期间。多店分开准备，逐店交付。只集中询问本轮尚未明确且会影响判断的口径或目标。品牌定位、保护菜、已有帅与厨政判断只取本轮明确提供的信息，不用 `search_document_evidence` 查询背景，不套用其他工作流的配置，不写入长期记忆。只在用户明确授权的本次方案中使用假设并标明，不能作为其他门店或以后报告的默认值。
 
+### 主动判断与补问
+
+- Agent 主动分析销售、点单、角色与搭配，提出优先动作、备选与验证方法。用户明确指定的核心产品优先。未指定时根据本店实际判断，包括是否将酒饮选作核心产品。不得把单一企业的名单或品类去留推广到其他企业。餐具、包装只留对账。缺成本仍可分析销量、点击和搭配。
+- 鼓励补充定位、客群、主料、餐段、可售与产能资料。只有授权、无法消歧的店期、跨期配方许可、真实经营目标、保护决定和审批等才需要用户或本次已有材料确认。集中问影响当前动作的必要缺项，其他部分继续。区分现任帅和本次指定帅，未指定时交专业技能择优推荐。
+- 报告和交付摘要直接写经营判断、数字和行动。禁止防御式套话、自我否定和反复免责。来源、假设、覆盖和排除仅收在成品底部一张默认收起的「数据口径与排除范围」卡片。免责声明默认省略，必要时最多一句且只在卡片内。
+
 ### 本机交接
 
 以下是配套技能的命令格式。由宿主按名称调用，在各自已核实的技能目录中执行。参数使用本次私有工作目录中的实际路径，输出使用新目录或新文件。方括号表示可选项，执行时去掉方括号。配置和回答格式见相应技能的 `SKILL.md`。
@@ -27,11 +33,13 @@
 - 准备技能使用 `python3 scripts/prepare.py --config CONFIG.json --output NEW_DIR [--excel]`。单独整理时加 `--excel`，交付一份工作簿。为报告准备时保留本次清单和单店 `facts.json` v1。
 - 所选报告技能使用 `python3 scripts/build_report.py --facts FACTS.json --output OUT.html [--answers ANSWERS.json]`。输入为该店本轮已核验的事实文件。没有回答文件时省略 `--answers`。只交付所选的一份离线 HTML。不要从另一个技能目录导入私有代码，也不向外发送资料。
 
+新分析使用 `menuAnalysis.version=2`。把本轮经验证的 `authorizationScope` 和 `storeScope` 原样传入准备配置，核对 files 中的 sourceStoreName、mapping 和当前正式门店。模拟的两份快照须具有同一授权与门店标识。旧版 v1 缺稳定身份，仅限隔离的归档对照。领取关联包时 launcher 持内部短时票据逐份重新鉴权，下载结束前再核验；禁止转交票据或自行拼接下载地址。独立原件下载仍使用原短时链接。换身份或权限变更后重新核权取数。每次传答案都从本轮 facts 带入 enterprise、store、start、end、fingerprint，并保留同目录的 manifest.json。
+
 ### 换报告前复核
 
 - 对 SMEDC 来源，重新调用 `smedc_get_current_user`、`get_my_permissions`，核对组织、账号、企业、门店、期间及各来源的当前完整授权。按需要复查可读数据集与覆盖。暂停、收权、账号变更或无法核验时停止使用受影响的缓存、旧清单和派生事实。可以继续处理当前仍获准的部分，不能用旧文件补回受限数据。
 - 对照同一 `asOf`、口径版本、输入摘要及关联 `fingerprint`。原清单、权限卡和覆盖数量都不能独自证明版本未变。公开工具不能证实时，重新领取受影响的分区与关联文件并比对摘要。用户指定附件则复核文件摘要和本次选择。同源同版本且权限有效时复用已确认的事实。来源、范围或口径变化时重新准备受影响的部分。仅经营目标变化时复用事实，重做相应方案。
-- 当期菜单或成本缺失时，保留可核实的订单和销售，标明成本覆盖。营业日开始后才观察到的门店卡不能自动回推历史。仅在用户明确选择「按当前配方模拟」后，才用 `download_structured_partitions` 分别直取同店、同一指定观测日的 `store_dish_catalog` 和 `store_cost_cards`，不带 `menuAnalysis`。两份清单须分别核验门店、版本和摘要，观测日期都应与准备配置的 `simulation.date` 一致。仅在本次已确认后设置 `simulation.confirmed` 为 `true`。单列模拟范围和观测日期。模拟不能证明历史实际毛利、当期在售或零销量。
+- 当期菜单或成本缺失时，保留可核实的订单和销售，成本覆盖列在文末。营业日开始后才观察到的门店卡不能自动回推历史。仅在用户明确选择「按当前配方模拟」后，才用 `download_structured_partitions` 分别直取同店、同一指定观测日的 `store_dish_catalog` 和 `store_cost_cards`，不带 `menuAnalysis`。两份清单须分别核验门店、版本和摘要，观测日期都应与准备配置的 `simulation.date` 一致。仅在本次已确认后设置 `simulation.confirmed` 为 `true`。单列模拟范围和观测日期。模拟不能证明历史实际毛利、当期在售或零销量。
 
 ## 开始前
 
@@ -66,14 +74,14 @@
   "storeNameContains": ["合成一店"],
   "startDate": "20261217",
   "endDate": "20261217",
-  "menuAnalysis": { "version": 1, "asOf": "2026-12-18T06:00:00+08:00" }
+  "menuAnalysis": { "version": 2, "asOf": "2026-12-18T06:00:00+08:00" }
 }
 ```
 
 - 仅直接下载 `item_sales` 可传 `menuAnalysis`。省略整个选项只取原分区。可选 `asOf` 是带时区的 ISO 时间，省略取服务当前时刻。它限制观测证据，不恢复旧分区、已删除的目录行或已归档的成本卡。查询当天新导出的门店菜单不能替代过去的观测。
 - 关联请求最多 31 个门店日，起止日均计入，日期跨度也不能超过 31 天。按店或日期拆成互不重叠的范围，保持同一截止时刻并逐段复核。五类新分区只走 `direct`，不带 `comboAttribution`、`requestId`、`waitSeconds` 或下载幂等键。单独取核销按事件日，门店菜单与门店成本卡按观测日。
 - 检查 MCP `isError` 和返回状态。核对 `localDirectory` 下 manifest.json、`files`、`partitionCount`、`totalRowCount`、每份字节数、SHA-256 和实际行数。逐文件读 `menuCoverage.datePolicy`、`complete` 与 `observedAt`，按上海时区解释。完整事件日优先于同日尾段，不能重复相加。缺少店日不当作零。
-- 关联文件取返回的 `menuAnalysis.file`，launcher 已验证字节数和摘要。交给其他程序前再核对 `byteSize`、`checksumSha256`、`rowCount`（含清单在内的 JSONL 行数）、`schemaVersion: 1`、`rules: menu-relations.v1`、`fingerprint` 和 `asOf`。首条 `manifest` 的版本、规则、指纹、截止时刻、企业、门店、日期、时区与输入文件摘要须和本次请求及原分区一致。兼容新增字段，缺少必需字段或遇到不支持的版本、规则、哈希不符时停止使用相关结果。
+- 关联文件取返回的 `menuAnalysis.file`，launcher 已验证字节数和摘要。交给其他程序前再核对 `byteSize`、`checksumSha256`、`rowCount`（含清单在内的 JSONL 行数）、`schemaVersion: 2`、`rules: menu-relations.v2`、`fingerprint` 和 `asOf`。首条 `manifest` 的版本、规则、指纹、截止时刻、企业、门店、日期、时区与输入文件摘要须和本次请求及原分区一致。兼容新增字段，缺少必需字段或遇到不支持的版本、规则、哈希不符时停止使用相关结果。
 - `MENU_RANGE_LIMIT` 时缩小范围。`MENU_SOURCE_CHANGED` 时重新核对权限、覆盖并领取。`MENU_INTEGRITY_ERROR` 时停止消费并报告。`MENU_COVERAGE_UNAVAILABLE`、`MENU_UNAVAILABLE` 或 `MENU_ACCESS_DENIED` 时分别检查来源、服务和当前权限。不把失败当成空数据。仅保留本次已获准的本地文件，按[分区下载](partition-downloads.md)处理共享引用和清理。权限变化后不得复用旧结果代替新的授权检查，已下载的副本需要在本地处理。
 
 ## 理解关联证据
@@ -89,6 +97,8 @@
 | `cost_cards`                | 分开核对适用期、门店卡和通用卡、配方及加工份数。品项上的 `estimate` 和 `cards` 分列。`costStatus` 为 candidate 仍需核对口径。多配方不相加，invalid、conflict、review、period_uncertain 和 unavailable 均不得自动当作确定成本。 |
 | `coupon`                    | 消费与撤销保持独立，按 `order`、`orderDate`、`reversed` 和 `effective` 核对归属。同单多券不能放大金额。跨午夜重号、找不到原消费或匹配歧义时保留未决，不按邻近时间猜测，不披露券码。                                            |
 | `quality`                   | 逐店日核对 `itemRows`、订单数、匹配状态分布与来源摘要。订单、核销和配方各按自身粒度使用，不能与品项展开相乘。菜品销售和套餐销售汇总只用于对账。                                                                                |
+
+核对 v2 的 zeroCoverage。只有 active 的完整数据集检查可作完整零日，尾段按截止时刻处理，冲突需复核。跨批以 eventId 去重核销，按同一截止核对消费、撤销和余额。清单包含必要前驱和后继观测，真正超限时先按门店再按日期拆分，统一 asOf。销售、菜单与配方产出单位分别检查，主料标志和制作时间用于核查原料和工时。
 
 ### 店内菜单分析的取舍
 
