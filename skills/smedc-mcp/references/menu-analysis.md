@@ -6,13 +6,13 @@
 
 企业智脑（SMEDC）核心技能负责受权取数和核对证据。[官方配套技能](https://github.com/YinXiaoyu-1998/smedc-companion-skills)在员工电脑上准备数据、计算并交付文件。只核对某笔订单、授权或覆盖时，直接返回可核实的结果，无需安装报告技能。
 
-| 用户要做的事 | 按名称调用的配套技能 | 单店交付物 |
-| --- | --- | --- |
-| 整理 POS 附件、已有标准表或已授权的菜单资料 | `restaurant-pos-cleaning` | 可复核的 Excel 工作簿 |
-| 核对菜品、点菜、售价与毛利贡献 | `menu-profit-diagnosis-sop` | 菜单盈利结构诊断 |
-| 比较核心菜与配套菜、核对点单联动 | `yishuai-jiujiang-design` | 一帅九将产品结构设计 |
-| 复核冗余、保护菜及精简候选 | `menu-sku-slimming` | 菜单 SKU 精简 |
-| 规划季度上新、汰换和试菜 | `menu-quarterly-refresh` | 菜单季度上新调改 |
+| 用户要做的事                                | 按名称调用的配套技能        | 单店交付物            |
+| ------------------------------------------- | --------------------------- | --------------------- |
+| 整理 POS 附件、已有标准表或已授权的菜单资料 | `restaurant-pos-cleaning`   | 可复核的 Excel 工作簿 |
+| 核对菜品、点菜、售价与毛利贡献              | `menu-profit-diagnosis-sop` | 菜单盈利结构诊断      |
+| 比较核心菜与配套菜、核对点单联动            | `yishuai-jiujiang-design`   | 一帅九将产品结构设计  |
+| 复核冗余、保护菜及精简候选                  | `menu-sku-slimming`         | 菜单 SKU 精简         |
+| 规划季度上新、汰换和试菜                    | `menu-quarterly-refresh`    | 菜单季度上新调改      |
 
 ### 确认安装和输入
 
