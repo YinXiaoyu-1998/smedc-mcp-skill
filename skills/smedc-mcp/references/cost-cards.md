@@ -14,7 +14,11 @@ exact `enterpriseName` and `idempotencyKey`, after the active-admin role preflig
 Supply the unchanged original through `file: {name, mediaType, encoding: "path", filePath}` with
 an absolute local `filePath`. Do not add `confidentialityLevel`, date/snapshot fields or split the
 file; the configured category supplies its level. Accept XLSX or UTF-8 CSV with all 35 registered
-business columns. Keep SPU/SKU/item codes as strings, including
+business columns. The menu candidate also accepts the group XLSX smart-order flag
+`是否加工品（智能订货）`. Explicit unconfigured rows without recipe fields are counted separately
+and cannot clear a previous card. For the separate 33-column single-store export use the
+[weekly store snapshot](menu-analysis.md) with `store_cost_cards` and an observation date.
+Keep SPU/SKU/item codes as strings, including
 leading zeroes. The service owns normalization and validation; the agent does not repair,
 split, discard exception sheets, infer missing columns or rewrite the original.
 
