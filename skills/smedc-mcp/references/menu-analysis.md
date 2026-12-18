@@ -5,7 +5,7 @@
 ## 开始前
 
 1. 仅在官方发行、核心 Skill 批准兼容版本并完成授权升级后，重新连接宿主，核对已加载 launcher 与服务部署。查看本次需要的工具参数，例如下载的 `menuAnalysis`、上传的 `menuSource` 或总部工作簿的 `workflowAction`。缺少对应分支时说明版本缺口，保留现有功能与任务。
-2. 通过 `get_my_permissions({})` 查看当前权限，再用 `list_structured_datasets({})` 核对可读数据集、来源列、规范字段和日期口径。门店级 `item_sales`、`coupon_redemptions`、`store_dish_catalog` 各自需要配置密级及授权。已有菜品销售或全部门店权限不会开通新类别。`coupon_redemptions_partial` 共用核销类别。店内订单另需 `in_store_orders` 权限。总部目录和成本卡各需对应业务企业的集团级 `dish_catalog` 和 `cost_cards` 授权。
+2. 通过 `get_my_permissions({})` 查看当前权限，再用 `list_structured_datasets({})` 核对可读数据集、来源列、规范字段和日期口径。门店级 `item_sales`、`coupon_redemptions`、`store_dish_catalog`、`store_cost_cards` 各自需要配置密级及授权。已有菜品销售或全部门店权限不会开通新类别。`coupon_redemptions_partial` 共用核销类别。店内订单另需 `in_store_orders` 权限。总部目录和成本卡各需对应业务企业的集团级 `dish_catalog` 和 `cost_cards` 授权。
 3. 读取以服务当前授权为准。管理员和上传者也要满足密级、类别、业务企业、归属、门店及必需维度，不能拼接不完整的授权。普通员工读取不需要运行自动任务。对受限或不可用的来源只报告可见范围和可核实的缺口，不推断隐藏数据是否存在、数量、候选或差额。
 
 ## 受权读取
@@ -40,7 +40,7 @@
 ```
 
 - 仅直接下载 `item_sales` 可传 `menuAnalysis`。省略整个选项只取原分区。可选 `asOf` 是带时区的 ISO 时间，省略取服务当前时刻。它限制观测证据，不恢复旧分区、已删除的目录行或已归档的成本卡。查询当天新导出的门店菜单不能替代过去的观测。
-- 关联请求最多 31 个门店日，起止日均计入，日期跨度也不能超过 31 天。按店或日期拆成互不重叠的范围，保持同一截止时刻并逐段复核。四类新分区只走 `direct`，不带 `comboAttribution`、`requestId`、`waitSeconds` 或下载幂等键。单独取核销按事件日，门店菜单按观测日。
+- 关联请求最多 31 个门店日，起止日均计入，日期跨度也不能超过 31 天。按店或日期拆成互不重叠的范围，保持同一截止时刻并逐段复核。五类新分区只走 `direct`，不带 `comboAttribution`、`requestId`、`waitSeconds` 或下载幂等键。单独取核销按事件日，门店菜单与门店成本卡按观测日。
 - 检查 MCP `isError` 和返回状态。核对 `localDirectory` 下 manifest.json、`files`、`partitionCount`、`totalRowCount`、每份字节数、SHA-256 和实际行数。逐文件读 `menuCoverage.datePolicy`、`complete` 与 `observedAt`，按上海时区解释。完整事件日优先于同日尾段，不能重复相加。缺少店日不当作零。
 - 关联文件取返回的 `menuAnalysis.file`，launcher 已验证字节数和摘要。交给其他程序前再核对 `byteSize`、`checksumSha256`、`rowCount`（含清单在内的 JSONL 行数）、`schemaVersion: 1`、`rules: menu-relations.v1`、`fingerprint` 和 `asOf`。首条 `manifest` 的版本、规则、指纹、截止时刻、企业、门店、日期、时区与输入文件摘要须和本次请求及原分区一致。兼容新增字段，缺少必需字段或遇到不支持的版本、规则、哈希不符时停止使用相关结果。
 - `MENU_RANGE_LIMIT` 时缩小范围。`MENU_SOURCE_CHANGED` 时重新核对权限、覆盖并领取。`MENU_INTEGRITY_ERROR` 时停止消费并报告。`MENU_COVERAGE_UNAVAILABLE`、`MENU_UNAVAILABLE` 或 `MENU_ACCESS_DENIED` 时分别检查来源、服务和当前权限。不把失败当成空数据。仅保留本次已获准的本地文件，按[分区下载](partition-downloads.md)处理共享引用和清理。权限变化后不得复用旧结果代替新的授权检查，已下载的副本需要在本地处理。
@@ -59,18 +59,27 @@
 | `coupon`                    | 消费与撤销保持独立，按 `order`、`orderDate`、`reversed` 和 `effective` 核对归属。同单多券不能放大金额。跨午夜重号、找不到原消费或匹配歧义时保留未决，不按邻近时间猜测，不披露券码。                                            |
 | `quality`                   | 逐店日核对 `itemRows`、订单数、匹配状态分布与来源摘要。订单、核销和配方各按自身粒度使用，不能与品项展开相乘。菜品销售和套餐销售汇总只用于对账。                                                                                |
 
+### 店内菜单分析的取舍
+
+仅纳入店内销售的单品与套餐子菜。按营业日开始前可证实的门店快照、SPU、规格与唯一 SKU 关联，不跨店推断或用当前卡补写历史。外卖保留在原件中，分析时排除。各门店适用同一规则。
+
+- 在 `coverage` 中检查 `storeCostSnapshot` 和 `storeCostObservedAt`。门店成本卡另按观测日直接下载 `store_cost_cards`，用 `storeCard.version` 对照 CSV 的 SHA-256，按 `sourceRow` 找首行，再按同一 SPU、SKU 取全部原料。卡内合计成本只除一次加工份数，不能按原料行求和。
+- `item.exclusion` 为空时，优先取 `storeCard.unitCost`。另存集团配方 `cards` 和门店菜单预估 `estimate`。用 `alternativeStatus`、`alternativeConflict` 提示不同来源的差异。仅有其他来源的 candidate 不能替代门店卡。
+- 无法唯一确认 SKU 或期间时排除对应销售。卡缺失、未配置、单份成本非正或成本期间不明时，不纳入毛利计算，不补零。按 `exclusion` 汇总原因、销售行数、份数与品项收入，在报告末尾折叠展示，并区分销量和毛利分母。
+
 ## 原件入库
 
 仅在明确授权上传后，按[管理员前置检查](../SKILL.md#admin-only-uploads-evidence-structured-quarantine)确认当前有效管理员，再读本地原件。独立下载不隐含上传。使用对应的[配套采集入口](https://github.com/YinXiaoyu-1998/smedc-companion-skills)验证真实筛选、导出任务、门店、日期、明细行数和哈希，保留原件字节与前导零。自动任务另按[企业工作流](enterprise-workflows.md#menu-sources-release-gated)处理。
 
-| 数据集                       | 采集入口                              | 单份日期和 `menuSource.filters`                                                                         |
-| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `item_sales`                 | `download-meituan-item-sales`         | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆 |
-| `coupon_redemptions`         | `download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销                             |
-| `coupon_redemptions_partial` | 同一核销入口                          | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖                                           |
-| `store_dish_catalog`         | `download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos`                                   |
-| `dish_catalog`               | `download-meituan-dish-catalog`       | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传                                        |
-| `cost_cards`                 | `download-meituan-cost-cards`         | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource`                                       |
+| 数据集                       | 采集入口                              | 单份日期和 `menuSource.filters`                                                                                      |
+| ---------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `item_sales`                 | `download-meituan-item-sales`         | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆              |
+| `coupon_redemptions`         | `download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销                                          |
+| `coupon_redemptions_partial` | 同一核销入口                          | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖                                                        |
+| `store_cost_cards`           | `download-meituan-cost-cards`         | `all_store_cost_cards`，按门店逐一导出堂食菜品的 33 列原件，含未配置行。保留文件名「门店全名MMDD-成本卡导出.xlsx」。 |
+| `store_dish_catalog`         | `download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos`                                                |
+| `dish_catalog`               | `download-meituan-dish-catalog`       | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传                                                     |
+| `cost_cards`                 | `download-meituan-cost-cards`         | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource`                                                    |
 
 `upload_structured_dataset` — 合成示例，单一完整营业日的品项原件。
 
@@ -97,6 +106,6 @@
 }
 ```
 
-四类新分区只传单日原始 XLSX，起止日期相同，使用真实绝对路径和本次稳定幂等键。不传 `orderScope` 或 `confidentialityLevel`。声明实际有明细的来源店全名、全部工作表的正整数明细行数和上海时间（精确到秒，+08:00）。完整日必须早于观测日。当天尾段不能用零点作截止。如 observedAt 为 06:00:00，页面闭区间到 05:59:59。零条只记查询证据，不上传空表。店名不一致不可本地改表。
+五类新分区只传单日原始 XLSX，起止日期相同，使用真实绝对路径和本次稳定幂等键。不传 `orderScope` 或 `confidentialityLevel`。声明实际有明细的来源店全名、全部工作表的正整数明细行数和上海时间（精确到秒，+08:00）。完整日必须早于观测日。当天尾段不能用零点作截止。如 observedAt 为 06:00:00，页面闭区间到 05:59:59。零条只记查询证据，不上传空表。店名不一致不可本地改表。
 
-保存返回的 `jobRef`，用 `query_jobs` 的 `import_receipt` 读回。分区以 `published`、成本卡以 `importBatch.status=applied` 为准。已受理、超时、单批成功均不能证明全量完成。按[导入回执与恢复](job-history.md)先查原动作及 Job，未决不重发。入库成功后还须重新检查各类覆盖及关联结果。
+保存返回的 `jobRef`，用 `query_jobs` 的 `import_receipt` 读回。分区以 `published`、集团成本卡以 `importBatch.status=applied` 为准。已受理、超时、单批成功均不能证明全量完成。按[导入回执与恢复](job-history.md)先查原动作及 Job，未决不重发。入库成功后还须重新检查各类覆盖及关联结果。

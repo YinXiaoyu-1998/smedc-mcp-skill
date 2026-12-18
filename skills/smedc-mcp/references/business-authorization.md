@@ -24,7 +24,7 @@ The current service implements the UI; users may also explicitly choose these au
 optional internal record, never a required user form.
 
 The candidate [menu sources](menu-analysis.md) require separate store-level configuration and
-grants for `item_sales`, `coupon_redemptions` and `store_dish_catalog`. The partial event
+grants for `item_sales`, `coupon_redemptions`, `store_dish_catalog` and `store_cost_cards`. The partial event
 window uses the redemption category. Existing group-level catalog and cost-card permissions
 are independent. Leave the new categories unconfigured until explicitly selected.
 

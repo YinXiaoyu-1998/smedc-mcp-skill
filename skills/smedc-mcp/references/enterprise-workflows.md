@@ -74,7 +74,7 @@ companion adapters. Leave existing installations and schedules intact when a req
   complete event day and rechecks one day earlier. The separate `coupon_redemptions_partial`
   upload covers Shanghai midnight up to the exclusive current cutoff. It is derived from the
   redemption selection. A later complete event day supersedes the temporary coverage.
-- Within that same task, check `store_dish_catalog` per store and `dish_catalog` and
+- Within that same task, check `store_dish_catalog` and `store_cost_cards` independently per store. Check `dish_catalog` and
   `cost_cards` once per selected headquarters account. Use the snapshot's Shanghai
   `executionDate` and Monday `weekStart`, including weeks spanning calendar years.
   Run on Monday when possible. On the next actual run that week, only collect missing or
@@ -95,7 +95,7 @@ companion adapters. Leave existing installations and schedules intact when a req
   operation `get` first. Only the original unresolved catalog action may continue matching
   batches during its eligible execution day, with identical bytes, the same run and fresh
   authorization. Require the final confirmed action. Never send deletions in a weekly check.
-- For partitions and cost cards, reconcile the linked [typed import receipt](job-history.md)
+- For partitions (including store cost cards) and group cost cards, reconcile the linked [typed import receipt](job-history.md)
   and then the central action. A zero-row source requires real `observed_zero` evidence and
   `evidenceHash`. Retain pending originals. Clean up only the matching confirmed file and hash.
   A blocked source leaves independent branches runnable. No unapproved historical collection,

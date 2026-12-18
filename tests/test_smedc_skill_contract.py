@@ -240,7 +240,8 @@ class SmedcSkillContractTests(unittest.TestCase):
         for dataset in ("item_sales", "coupon_redemptions", "store_dish_catalog", "dish_catalog", "cost_cards"):
             self.assertIn("download-meituan-" + dataset.replace("_", "-"), menu)
             self.assertIn(dataset, workflow)
-        for term in ("coupon_redemptions_partial", "get_my_permissions", "list_structured_datasets",
+        self.assertIn("store_cost_cards", workflow)
+        for term in ("store_cost_cards", "all_store_cost_cards", "storeCard.unitCost", "item.exclusion", "coupon_redemptions_partial", "get_my_permissions", "list_structured_datasets",
                      "menuAnalysis.file", "schemaVersion: 1", "menu-relations.v1", "fingerprint",
                      "byteSize", "checksumSha256", "rowCount", "31 个门店日", "MENU_SOURCE_CHANGED",
                      "MENU_RANGE_LIMIT", "MENU_ACCESS_DENIED", "MENU_INTEGRITY_ERROR", "eventCoverage"):
