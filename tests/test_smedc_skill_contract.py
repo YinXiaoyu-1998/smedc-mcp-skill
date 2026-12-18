@@ -1,6 +1,5 @@
 import re
 import json
-import subprocess
 import unittest
 from pathlib import Path
 
@@ -157,15 +156,23 @@ class SmedcSkillContractTests(unittest.TestCase):
 
     def test_every_active_launcher_reference_uses_the_exact_pin(self) -> None:
         pin, = re.findall(r"^  launcher-package: (smedc-mcp-launcher@\d+\.\d+\.\d+)$", self.skill_text, re.M)
-        helper = SKILL_ROOT / "scripts" / "launcher-config.mjs"
-        def run(field):
-            return subprocess.check_output(["node", str(helper), field], text=True).strip()
-        config = json.loads(run("config"))
-        self.assertEqual({"command": run("command"), "args": ["serve"],
-                          "env": {"SMEDC_BASE_URL": "https://api.smedatacenter.xyz"}}, config)
-        self.assertTrue(Path(config["command"]).is_absolute())
-        self.assertEqual(pin, run("package"))
-        self.assertEqual(Path(run("prefix")), Path(config["command"]).parents[2])
+        install = SKILL_ROOT / "scripts/launcher-install"
+        version = pin.split("@")[1]
+        package = json.loads(read(install / "package.json"))
+        locked = json.loads(read(install / "package-lock.json"))["packages"]
+        self.assertEqual(package["dependencies"], {"smedc-mcp-launcher": version})
+        self.assertEqual(locked[""]["dependencies"], package["dependencies"])
+        self.assertEqual(locked["node_modules/smedc-mcp-launcher"]["version"], version)
+        for name, dependency in locked.items():
+            if name:
+                self.assertTrue(dependency["resolved"].startswith("https://registry.npmjs.org/"))
+                self.assertRegex(dependency["integrity"], r"^sha512-")
+        for guide in ["host-configuration", "dsh-compat", "upgrade-cleanup"]:
+            body = read(SKILL_ROOT / f"references/{guide}.md")
+            self.assertNotIn('args: ["serve"]', body)
+            self.assertNotIn("node scripts/launcher-config.mjs", body)
+            self.assertIn("Node", body)
+            self.assertIn("serve", body)
         for document in (self.readme_text, self.readme_zh_text, self.skill_text.split("---", 2)[2]):
             self.assertFalse(launcher_versions(document), "Active installation docs should use the metadata pin")
 

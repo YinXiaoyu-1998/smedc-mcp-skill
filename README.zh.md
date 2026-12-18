@@ -59,9 +59,9 @@
 
 ## 正式 Launcher
 
-使用核心 Skill 固定的安装包，要求 Node.js 22+ 和 npm。
+核心 Skill 为当前用户安装经过校验的专属 Node 和固定版本的 Launcher，无需全局 Node 或 npm。
 禁止安装 npm `latest` 或由 launcher 自更新。MCP entry 为 `smedc`，使用本地 stdio、
-一个 `serve` 参数和 `SMEDC_BASE_URL=https://api.smedatacenter.xyz`。
+专属 Node 的绝对路径、Launcher JS 入口绝对路径与 `serve` 两个参数，以及 `SMEDC_BASE_URL=https://api.smedatacenter.xyz`。
 平台路径、精确命令、自检和宿主配置统一见[安装流程](skills/smedc-mcp/SKILL.md#official-install-or-update)。
 支持 macOS、Windows、Linux；没有安全存储时使用内存会话。
 升级须完成[完整升级流程](skills/smedc-mcp/references/upgrade-cleanup.md)，单独自检不证明宿主已重连新版。

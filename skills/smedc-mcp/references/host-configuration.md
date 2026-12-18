@@ -6,6 +6,34 @@ SMEDC aliases and shadowing overrides under the upgrade and cleanup procedure. P
 unrelated server and setting. Do not configure a direct HTTP/OAuth SMEDC server because
 the local launcher owns browser login and credential storage.
 
+Use the [platform bootstrap](../SKILL.md#official-install-or-update) with `config`.
+Take `command`, the two `args` (absolute JS entry, then `serve`) and the sole
+`SMEDC_BASE_URL` value as separate data. No shell interpolation, quoted compound command,
+`.bin` or `.cmd` shim. Preserve spaces and Unicode. Never add Node flags, preloads, or
+credentials. If a host injects a different executable, conflicting HOME/data root, or
+untrusted loader options, stop and report the conflict. Do not change global settings.
+
+After reload, compare the effective entry, the actual Node and JS paths, and the live
+tools. For a deterministic check, pipe only the read-back `command`, `args` and `env`
+object as UTF-8 JSON to the bootstrap's `verify-entry` operation. Never pass a complete
+configuration or secrets. Treat unexpected env keys as a mismatch before piping. Check
+the returned generation against install. This does not verify the running process. Follow [native verification](upgrade-cleanup.md#4-prove-the-host-uses-the-new-version)
+before recording activation. An install-only request can finish signed out.
+
+### WorkBuddy
+
+Inspect the custom MCP manager and both user and project scopes using the
+[WorkBuddy guide](https://www.codebuddy.ai/docs/zh/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/MCP-Guide).
+Some modes ignore project entries. Back up the existing effective scope before changing it.
+Use the supported MCP editor or the documented `mcpServers.smedc` entry in
+`~/.workbuddy/mcp.json` or the project's `.workbuddy/mcp.json`. Do not silently widen a
+project installation to user scope. Remove only confirmed obsolete SMEDC overrides.
+Confirm the connection is enabled with tools loaded. Let the employee confirm first-time
+trust in WorkBuddy if required. Never edit approval files. Wait for discovery before
+starting a new conversation and verify an actual native tool result. If the host keeps
+a stale connection, use supported reconnect or fully quit and reopen it after transfers
+finish. Do not run terminal self-check to compensate for an undiscovered tool.
+
 ### Codex
 
 Use a Codex CLI that can read the invoking host's current configuration. Check its version and
@@ -22,22 +50,21 @@ Before the first mutation, inspect with `codex mcp list --json` and
 `codex mcp get smedc --json`. Back up `~/.codex/config.toml` (Windows:
 `%USERPROFILE%\.codex\config.toml`) to a restricted recovery file outside skill discovery roots.
 Inspect configuration locally; expose only non-secret SMEDC facts. If the existing
-entry already matches the exact command, `serve` argument, and sole BASE_URL environment value, do
+entry already matches the exact command, both arguments and sole BASE_URL environment value, do
 not rewrite that entry; still complete reconnection and cleanup when updating.
 
-Set `CODEX_BIN` to the verified Codex CLI path. Use the absolute command returned by
-`node scripts/launcher-config.mjs command` from the installed Skill directory.
-For a missing entry, run the CLI with the following arguments. For a mismatched entry,
-back up first and remove only the verified SMEDC entry before adding it.
+Set `CODEX_BIN` to the verified Codex CLI path. For a missing entry, assign
+`SMEDC_NODE` and `SMEDC_JS` from the verified configuration’s `command` and `args[0]`.
+For a mismatched entry, back up first and remove only the verified SMEDC entry before adding it.
 
 ```sh
-"$CODEX_BIN" mcp add --env SMEDC_BASE_URL=https://api.smedatacenter.xyz smedc -- "$(node scripts/launcher-config.mjs command)" serve
+"$CODEX_BIN" mcp add --env SMEDC_BASE_URL=https://api.smedatacenter.xyz smedc -- "$SMEDC_NODE" "$SMEDC_JS" serve
 ```
 
 In PowerShell, use the same arguments with the call operator and an absolute CLI path.
 Protect the backup with current-user permissions. Inspect configuration locally.
 
-After add/repair, run the self-check in the [installation instructions](../SKILL.md#official-install-or-update), restart/reload Codex, run
+After add/repair, run the local preflight in the [installation instructions](../SKILL.md#official-install-or-update), restart/reload Codex, run
 `codex mcp list --json` and `codex mcp get smedc --json`, and confirm the discovered tools.
 Compare unrelated settings against the backup even after a successful CLI write. Follow
 [host reload and resumption](upgrade-cleanup.md#host-reload-and-resumption) if
@@ -57,9 +84,9 @@ OAuth store, `openclaw mcp login`, or `openclaw mcp logout` for SMEDC.
 1. Inspect first: `openclaw mcp status --verbose` and, when present,
    `openclaw mcp show smedc --json`.
 2. Back up the OpenClaw configuration using its supported current-user mechanism.
-3. For a missing entry use `openclaw mcp add smedc --command <command> --arg serve --env SMEDC_BASE_URL=https://api.smedatacenter.xyz`,
+3. For a missing entry use `openclaw mcp add smedc --command <node-path> --arg <js-path> --arg serve --env SMEDC_BASE_URL=https://api.smedatacenter.xyz`,
    with the resolved command from the helper. For an existing mismatched entry use
-   `openclaw mcp set smedc` with the JSON object from `node scripts/launcher-config.mjs config`.
+   `openclaw mcp set smedc` with the JSON object from the bootstrap’s `config` operation.
 
 4. Verify with `openclaw mcp doctor smedc --probe`. Reload or restart the owning
    OpenClaw runtime when required by its current setup. For updates, verify the connected version
@@ -79,8 +106,8 @@ SMEDC launcher itself as unsupported merely because that product's configuration
 
 dsh composes plugins from a cordis profile instead of a client JSON file. Add one
 `@deepseek-ai/dsh-mcp-client` insert entry to `~/.dsh/profiles/<profile>/cordis.patch.yml`,
-pointing `command` at the absolute launcher path returned by the helper, with
-`args: ["serve"]` and the sole `SMEDC_BASE_URL` value. dsh exposes the tools as
+pointing `command` at the absolute dedicated Node path, with
+`args: ["<absolute JS entry>", "serve"]` and the sole `SMEDC_BASE_URL` value. dsh exposes the tools as
 `mcp__smedc__<tool>`; the launcher still receives the bare name.
 
 See [dsh-compat.md](dsh-compat.md) for the copy-paste entry, name mapping and process

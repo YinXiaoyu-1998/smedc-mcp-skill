@@ -182,7 +182,7 @@ flows, or business conclusions into this base skill. Keep the core boundary belo
 
 ## Tool Discovery
 
-Use the invoking host’s native stdio connection and the schemas of its discovered tools. If a required branch is missing, check the entry and launcher self-check, reconnect and verify the actual service capability. Use the host integration for protocol operations; do not hand-craft JSON-RPC or debug the launcher transport. When self-check returns `server.recommendedUpdateAvailable: true`, tell the employee an upgrade is recommended. If authorized, refresh the official Skill first and install only its approved pin.
+Use the invoking host’s native stdio connection and the schemas of its discovered tools. If a required branch is missing, check the entry and local preflight, reconnect and verify the actual service capability. Use the host integration for protocol operations; do not hand-craft JSON-RPC or debug the launcher transport. When self-check returns `server.recommendedUpdateAvailable: true`, tell the employee an upgrade is recommended. If authorized, refresh the official Skill first and install only its approved pin.
 
 `list_structured_datasets` lists readable datasets and field capabilities. Check upload support separately in `upload_structured_dataset`. For example, raw `delivery_ledger` reads are disabled while original receipt uploads are supported. Use `upsert_dish_catalog` for catalog writes. Upload source files unchanged.
 
@@ -400,26 +400,47 @@ looks like a certificate.
 
 ## Official Install Or Update
 
-For an authorized current-user install use Node 22+ and npm; if missing, set them up for the current user without elevated privileges. For updates, including an unchanged
-pin, first follow [upgrade and cleanup](references/upgrade-cleanup.md). Run the commands below
-from the verified installed Skill directory. The helper resolves the exact package, platform
-directory and executable from this release. Reuse a healthy installed copy. For a missing or
-damaged installation, install the pin into its own versioned directory.
+Verify the complete core Skill against the [official source](references/update-skill.md)
+before running its scripts. For upgrades, repairs and an unchanged pin, first follow
+[upgrade and cleanup](references/upgrade-cleanup.md), including the task inventory.
+One current OS user shares a dedicated Node runtime and one approved launcher installation
+across all in-scope hosts. The agent performs setup without administrator access, a global
+Node/npm installation, or changes to PATH. Never use a host's node, npx, global package or
+an old launcher shim as a fallback.
+
+From the verified Skill directory run the platform bootstrap. Replace `install` with the
+other operations below as needed. Respect the host's execution policy.
 
 ```sh
-node scripts/launcher-config.mjs install
+# macOS and Linux with glibc
+sh scripts/bootstrap.sh install
 ```
 
-Require a successful exit before continuing. For an existing install or after installation,
-run the credential-free check before switching host settings:
-
-```sh
-node scripts/launcher-config.mjs self-check
+```powershell
+# Windows
+& .\scripts\bootstrap.ps1 install
 ```
 
-Require exit 0. The helper checks the reported version and origin; the launcher checks server compatibility and the MCP handshake. A headless Linux host without Secret Service can use
-a memory-only session. Follow [host configuration](references/host-configuration.md) to back up,
-configure and reconnect the invoking host. Verify the live connection separately from self-check.
+1. **install** verifies the fixed runtime and installs the pinned package with its locked
+   dependencies into a new directory if needed. It reuses a healthy copy. Require exit 0
+   and `ok: true`. Keep the returned `generation` for this upgrade.
+2. **preflight** repeats the local version, native module, stdio handshake and tool checks.
+   It needs no credential and makes no remote service check. **config** emits the complete
+   stdio settings. Use the absolute Node command and both arguments exactly as returned.
+3. Complete [host configuration and verification](references/host-configuration.md). For a
+   general upgrade verify all existing integrations and tasks before cleanup. Run
+   `activate <generation>` through the bootstrap only after validating that exact installation.
+   Activation records the verified choice. It does not reload a host. Use `active-config`
+   to read the activated entry. Diagnostics and direct logout use only that entry.
+4. Reserve **self-check** for explicit diagnostics. It can read and rotate stored credentials.
+   Never run it automatically on new conversations, retries, scheduled runs or Skill discovery.
+   A headless Linux host without Secret Service uses a process-local session.
+
+If a bootstrap is missing, refresh the verified core Skill. If the runtime or package fails
+verification, stop before switching working entries. Do not disable TLS, bypass OS policy,
+change Keychain access lists, request a system password in chat or advise repeated approval.
+On a second Keychain request stop the affected flow and report host, executable, version and
+stage without credentials. A host's own MCP trust confirmation is separate.
 
 ## Device-Code Login Flow
 
@@ -429,8 +450,8 @@ A memory-only launcher needs a fresh login after restart.
 
 ## Configure The Invoking Agent
 
-Use `node scripts/launcher-config.mjs config` for the complete stdio entry and follow
-[the invoking host’s procedure](references/host-configuration.md) for Codex, OpenClaw, dsh or another stdio host.
+Use the platform bootstrap’s `config` output for the complete stdio entry and follow
+[the invoking host’s procedure](references/host-configuration.md) for WorkBuddy, Codex, OpenClaw, dsh or another stdio host.
 
 ## Browser Login And Normal Use
 
@@ -496,7 +517,7 @@ checks in [upgrade cleanup](references/upgrade-cleanup.md). Leave the launcher p
 secure-store session, and other agent configurations intact.
 
 For **logout**, use `smedc_logout` on the connected host. For direct CLI logout, invoke
-the helper's `command` with the `logout` argument and the same origin as self-check.
+the platform bootstrap’s `logout` operation after confirming the selected generation is the connected one.
 A durable session can be shared by agents. A memory-only logout must use the original process.
 
 The stable logout contract returns only
@@ -511,11 +532,12 @@ SMEDC entries and autostarts from safely discoverable current-user agents; stop 
 launcher processes, then remove all verified SMEDC launcher versions, installed skill copies, and
 non-secret SMEDC state using the same scoped deletion checks. Verify removal before deleting
 uninstall-created backups. Report inaccessible or ambiguous remnants as incomplete uninstall.
-Never remove Node.js/npm, the Employee Account, server-side business data, or unrelated MCP entries.
+Remove only an independently verified, unreferenced SMEDC-private runtime after all hosts
+are detached and logout is complete. Never remove shared Node.js/npm, the Employee Account,
+server-side business data, or unrelated MCP entries.
 
 ## Live Service Status
 
 The pinned launcher is published and independently verified. Verify the target service
 rollout and current tenant authorization separately; package publication does not prove deployment
-or business acceptance. This skill contains no repository development-only authentication behavior. A successful installation or self-check proves only that the configured client can reach
-the live service; it does not replace employee browser-login or authorization acceptance.
+or business acceptance. This skill contains no repository development-only authentication behavior. Local installation success cannot prove service reachability. An online diagnostic cannot replace employee browser-login or authorization acceptance.
