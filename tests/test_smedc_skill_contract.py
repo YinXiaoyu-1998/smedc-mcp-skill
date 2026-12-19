@@ -3,6 +3,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 
@@ -302,8 +303,9 @@ class SmedcSkillContractTests(unittest.TestCase):
             r"`(\w+)` —[^\n]*\n\n```json\n([\s\S]+?)\n```", guide)]
         self.assertEqual([name for name, _ in examples], [
             "describe_structured_dataset_coverage", "download_structured_partitions",
-            "upload_structured_dataset"])
-        coverage, download, upload = [example for _, example in examples]
+            "upload_structured_dataset", "upload_structured_dataset"])
+        coverage, download = [example for _, example in examples[:2]]
+        upload = examples[2][1]
         self.assertEqual(set(coverage), {"dataset", "enterpriseName", "storeNameContains"})
         self.assertEqual(set(download), set(coverage) | {"mode", "delivery", "startDate", "endDate", "menuAnalysis"})
         self.assertEqual({key: download[key] for key in coverage}, coverage)
@@ -322,6 +324,49 @@ class SmedcSkillContractTests(unittest.TestCase):
             "observedAt": download["menuAnalysis"]["asOf"],
             "filters": "all_items_sales_and_returns_unsplit",
         })
+
+    def test_menu_bulk_v2_upload_guidance_is_candidate_gated_and_keeps_v1_flows(self) -> None:
+        guide = read(SKILL_ROOT / "references/menu-analysis.md")
+        examples = [(name, json.loads(raw)) for name, raw in re.findall(
+            r"`(\w+)` —[^\n]*\n\n```json\n([\s\S]+?)\n```", guide)]
+        self.assertEqual(examples[-1][0], "upload_structured_dataset")
+        bulk = examples[-1][1]
+        self.assertEqual(set(bulk), {"dataset", "enterpriseName", "startDate", "endDate",
+                                     "idempotencyKey", "file", "menuSource"})
+        self.assertEqual(bulk["menuSource"], {
+            "version": 2, "storeNames": ["合成一店", "合成二店"], "rowCount": 2400,
+            "observedAt": "2026-12-02T08:00:00+08:00",
+            "filters": "all_items_sales_and_returns_unsplit",
+        })
+        self.assertEqual(bulk["startDate"], "20261101")
+        self.assertEqual(bulk["endDate"], "20261130")
+        days = (date.fromisoformat("2026-11-30") - date.fromisoformat("2026-11-01")).days + 1
+        self.assertEqual(days, 30)
+        self.assertLess(bulk["endDate"], bulk["menuSource"]["observedAt"][:10].replace("-", ""))
+        self.assertLessEqual(days, 31)
+        self.assertLessEqual(len(bulk["menuSource"]["storeNames"]) * days, 10000)
+        self.assertEqual(examples[2][1]["menuSource"]["version"], 1)
+
+        for term in (
+            "候选 0.33.0 尚未发布",
+            "服务和新版 launcher 均须支持并获批后再用",
+            "当前 pin 仍为 0.32.0",
+            "不新增工具",
+            "`menuSource.version=2`",
+            "`storeNames`", "`rowCount`", "`observedAt`", "`filters`", "`YYYYMMDD`",
+            "按营业日", "按核销/撤销自然日",
+            "都须早于 `observedAt` 的上海日期",
+            "含首尾 1-31 天", "最多 1000 店", "店数×天数不超过 10000",
+            "同一个实际观测日", "可多店", "同一 SKU 跨店独立",
+            "门店成本卡", "核销临时段", "`workflowAction`", "仍只用 v1",
+            "多店 XLSX 保留原件", "核验所有所选店和日期",
+            "来源缺店日单独复查", "不能推断为零", "也不能抹掉旧分区",
+            "既有覆盖", "不擅自覆盖", "`jobRef`", "幂等键", "`published`",
+            "核对内容", "`menuSourceVersion: 2`", "`expected`", "`before`",
+            "`after`", "`export.scope`", "`startDate`", "`endDate`", "`YYYY-MM-DD`",
+        ):
+            with self.subTest(term=term):
+                self.assertIn(term, guide)
 
     def test_archive_tool_table_exposes_only_frozen_public_inputs(self) -> None:
         reference = read(SKILL_ROOT / "references" / "ledger-pdf-tools.md")
