@@ -155,7 +155,7 @@ v1 只接受单日，起止日期相同。完整交易日必须早于观测日�
 
 ### 多店整月手动补采
 
-**候选 0.33.0 尚未发布。** 当前批准的 0.32.0 只支持上传 v1。服务部署、发行和批准升级后，核实已连接的 `upload_structured_dataset` 支持 `menuSource.version=2` 再使用下例。下载时的 `menuAnalysis.version` 与上传版本各自独立。
+**候选 0.33.0 尚未发布。** 当前批准的 0.32.0 只支持上传 v1。服务部署、发行和批准升级后，核实已连接的 `upload_structured_dataset` 支持 `menuSource.version=2`，且 `list_structured_datasets` 中该数据集的 `menuSourceVersions` 包含 2，再使用下例。下载时的 `menuAnalysis.version` 与上传版本各自独立。
 
 `upload_structured_dataset` — 多店整月品项原件，`menuSource.version=2`。
 
