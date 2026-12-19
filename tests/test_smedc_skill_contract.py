@@ -226,14 +226,16 @@ class SmedcSkillContractTests(unittest.TestCase):
         ]:
             self.assertIn(contract, guide)
 
-    def test_candidate_menu_contract_preserves_release_and_workflow_boundaries(self) -> None:
+    def test_published_menu_contract_preserves_release_and_workflow_boundaries(self) -> None:
         refs = SKILL_ROOT / "references"
         menu = read(refs / "menu-analysis.md")
         workflow = read(refs / "enterprise-workflows.md").split(
             "### Menu sources (release gated)", 1)[1].split("### Weekly report", 1)[0]
         self.assertIn("references/menu-analysis.md", self.skill_text)
-        self.assertIn("0.32.0 尚未发行", menu)
-        self.assertIn("launcher-package: smedc-mcp-launcher@0.31.1", self.skill_text)
+        self.assertIn("Launcher 0.32.0 已发布", menu)
+        self.assertIn("trace.json", menu)
+        self.assertNotIn("pin cannot run it", workflow)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.32.0", self.skill_text)
         self.assertFalse(launcher_versions(menu + workflow))
         for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
                      "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",

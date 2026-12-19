@@ -30,7 +30,7 @@ For review operations, use workflow package 1.0.20 or a compatible newer patch. 
 
 Register the actual workflow package version. Preserve each frozen run and original action inventory.
 Use the original package unless the deployed service explicitly permits compatible recovery.
-The candidate 1.1.0 package can reconcile earlier 1.0.x snapshots with their original settings.
+The 1.1.0 package can reconcile earlier 1.0.x snapshots with their original settings.
 
 Choose the configuration query according to the
 [core release boundary](../SKILL.md#business-permission-tools-and-release-boundary).
@@ -56,8 +56,7 @@ The companion owns the bounded installation, lease, action, recovery and migrati
 
 ### Menu sources (release gated)
 
-The [menu data guide](menu-analysis.md) describes a candidate contract. The current approved
-pin cannot run it. After publication and approval, verify launcher 0.32.0 or newer, live
+For [menu data](menu-analysis.md), verify launcher 0.32.0 or newer, live
 `enterprise-workflows-v1` capability 1.2.0, configuration schema 1, and companion workflow
 package 1.1.0 together. The service's shared `minimumLauncherVersion` of 0.29.0 only describes
 the older compatibility floor. Check the assigned device's actual registered versions, package
