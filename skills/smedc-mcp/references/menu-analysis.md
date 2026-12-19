@@ -6,13 +6,13 @@
 
 企业智脑（SMEDC）核心技能负责受权取数和核对证据。[官方配套技能](https://github.com/YinXiaoyu-1998/smedc-companion-skills)在员工电脑上准备数据、计算并交付文件。只核对某笔订单、授权或覆盖时，直接返回可核实的结果，无需安装报告技能。
 
-| 用户要做的事                                | 按名称调用的配套技能        | 单店交付物            |
-| ------------------------------------------- | --------------------------- | --------------------- |
-| 整理 POS 附件、已有标准表或已授权的菜单资料 | `restaurant-pos-cleaning`   | 可复核的 Excel 工作簿 |
-| 核对菜品、点菜、售价与毛利贡献              | `menu-profit-diagnosis-sop` | 菜单盈利结构诊断      |
-| 比较核心菜与配套菜、核对点单联动            | `yishuai-jiujiang-design`   | 一帅九将产品结构设计  |
-| 复核冗余、保护菜及精简候选                  | `menu-sku-slimming`         | 菜单 SKU 精简         |
-| 规划季度上新、汰换和试菜                    | `menu-quarterly-refresh`    | 菜单季度上新调改      |
+| 用户要做的事                                | 按名称调用的配套技能              | 单店交付物            |
+| ------------------------------------------- | --------------------------------- | --------------------- |
+| 整理 POS 附件、已有标准表或已授权的菜单资料 | `smedc-restaurant-pos-cleaning`   | 可复核的 Excel 工作簿 |
+| 核对菜品、点菜、售价与毛利贡献              | `smedc-menu-profit-diagnosis-sop` | 菜单盈利结构诊断      |
+| 比较核心菜与配套菜、核对点单联动            | `smedc-yishuai-jiujiang-design`   | 一帅九将产品结构设计  |
+| 复核冗余、保护菜及精简候选                  | `smedc-menu-sku-slimming`         | 菜单 SKU 精简         |
+| 规划季度上新、汰换和试菜                    | `smedc-menu-quarterly-refresh`    | 菜单季度上新调改      |
 
 ### 确认安装和输入
 
@@ -112,15 +112,15 @@
 
 仅在明确授权上传后，按[管理员前置检查](../SKILL.md#admin-only-uploads-evidence-structured-quarantine)确认当前有效管理员，再读本地原件。独立下载不隐含上传。使用对应的[配套采集入口](https://github.com/YinXiaoyu-1998/smedc-companion-skills)验证真实筛选、导出任务、门店、日期、明细行数和哈希，保留原件字节与前导零。自动任务另按[企业工作流](enterprise-workflows.md#menu-sources-release-gated)处理。
 
-| 数据集                       | 采集入口                              | 单份日期和 `menuSource.filters`                                                                                      |
-| ---------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `item_sales`                 | `download-meituan-item-sales`         | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆              |
-| `coupon_redemptions`         | `download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销                                          |
-| `coupon_redemptions_partial` | 同一核销入口                          | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖                                                        |
-| `store_cost_cards`           | `download-meituan-cost-cards`         | `all_store_cost_cards`，按门店逐一导出堂食菜品的 33 列原件，含未配置行。保留文件名「门店全名MMDD-成本卡导出.xlsx」。 |
-| `store_dish_catalog`         | `download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos`                                                |
-| `dish_catalog`               | `download-meituan-dish-catalog`       | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传                                                     |
-| `cost_cards`                 | `download-meituan-cost-cards`         | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource`                                                    |
+| 数据集                       | 采集入口                                    | 单份日期和 `menuSource.filters`                                                                                      |
+| ---------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `item_sales`                 | `smedc-download-meituan-item-sales`         | 完整营业日，`all_items_sales_and_returns_unsplit`，全渠道、单品与套餐明细、销售与退菜，加料和餐盒不另拆              |
+| `coupon_redemptions`         | `smedc-download-meituan-coupon-redemptions` | 完整核销自然日，`all_coupon_events`，收银门店、全平台、全部券型、消费与撤销                                          |
+| `coupon_redemptions_partial` | 同一核销入口                                | 当日零点至 observedAt 之前，`all_coupon_events`，仅为临时覆盖                                                        |
+| `store_cost_cards`           | `smedc-download-meituan-cost-cards`         | `all_store_cost_cards`，按门店逐一导出堂食菜品的 33 列原件，含未配置行。保留文件名「门店全名MMDD-成本卡导出.xlsx」。 |
+| `store_dish_catalog`         | `smedc-download-meituan-store-dish-catalog` | 实际观测日，一店一份含菜品与套餐的双表，`all_store_dishes_and_combos`                                                |
+| `dish_catalog`               | `smedc-download-meituan-dish-catalog`       | 集团双表走 `upsert_dish_catalog` 和 `workbookPath`，不走分区上传                                                     |
+| `cost_cards`                 | `smedc-download-meituan-cost-cards`         | 完整集团原件走行导入，保留标准和例外配方，不传日期或 `menuSource`                                                    |
 
 `upload_structured_dataset` — 合成示例，单一完整营业日的品项原件。
 
