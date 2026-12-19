@@ -18,7 +18,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.31.1
+  launcher-package: smedc-mcp-launcher@0.32.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -145,7 +145,7 @@ access; a companion owns its business-specific analysis and deliverables.
   `restaurant-pos-cleaning` prepares data and can deliver Excel. Route each requested report
   to its own Skill, `menu-profit-diagnosis-sop` (profitability), `yishuai-jiujiang-design`
   (一帅九将), `menu-sku-slimming` (SKU review) or `menu-quarterly-refresh` (quarterly planning).
-  A user-selected local POS file can be processed independently of the candidate MCP contract.
+  A user-selected local POS file can be processed without using the MCP partition service.
   Before reusing any SMEDC evidence, recheck live permissions and source versions.
   Let the agent assess product roles and propose actions using available evidence. Honor
   operator choices. Ask only for unresolved decisions that materially affect the request.
@@ -293,10 +293,10 @@ Apply the requested enterprise, dates and stores to both coverage and delivery. 
 
 For an explicit ZIP, large or resumable delivery, follow [bundle preparation and recovery](references/partition-downloads.md#optional-partition-bundle-downloads-release-gated).
 
-## Menu evidence (candidate contract)
+## Menu evidence
 
-The current approved launcher does not expose the candidate menu workflow. Before any
-item-level sales, coupon event, observed store menu or order-linked cost request, read
+Check the connected launcher, server capability and current store permissions before any
+item-level sales, coupon event, observed store menu or order-linked cost request. Read
 [menu sources, release checks and verified direct downloads](references/menu-analysis.md).
 Keep the approved install pin. Ordinary authorized reads and the existing manual catalog
 and cost-card operations retain their own release requirements.

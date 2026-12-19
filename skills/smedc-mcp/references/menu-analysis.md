@@ -1,6 +1,6 @@
-# 菜单经营数据与逐单关联（候选契约）
+# 菜单经营数据与逐单关联
 
-**当前批准的安装版本尚不支持下述 MCP 菜单分区和逐单关联。** launcher 0.32.0 尚未发行。相关接口说明供核对候选契约和发行后操作使用。保持[核心 Skill 元数据](../SKILL.md)中的精确安装版本。禁止直接安装候选版本、改用 npm latest 或绕过官方 launcher 请求服务。
+**Launcher 0.32.0 已发布，支持菜单分区和逐单关联。** 按[核心 Skill 元数据](../SKILL.md)中的精确版本安装。使用前核对当前宿主已加载的版本、服务能力和实际授权。不要安装 npm latest 或绕过官方 launcher 请求服务。
 
 ## 本地菜单分析
 
@@ -30,7 +30,7 @@
 
 以下是配套技能的命令格式。由宿主按名称调用，在各自已核实的技能目录中执行。参数使用本次私有工作目录中的实际路径，输出使用新目录或新文件。方括号表示可选项，执行时去掉方括号。配置和回答格式见相应技能的 `SKILL.md`。
 
-- 准备技能使用 `python3 scripts/prepare.py --config CONFIG.json --output NEW_DIR [--excel]`。单独整理时加 `--excel`，交付一份工作簿。为报告准备时保留本次清单和单店 `facts.json` v1。
+- 准备技能使用 `python3 scripts/prepare.py --config CONFIG.json --output NEW_DIR [--excel]`。单独整理时加 `--excel`，交付可跳转的工作簿和离线核对页。为报告准备时保留本次清单、单店 `facts.json` v1 与匹配的 `trace.json`。核对金额、规格和去重桌次时，从报告中的数字逐层查看授权原始记录。
 - 所选报告技能使用 `python3 scripts/build_report.py --facts FACTS.json --output OUT.html [--answers ANSWERS.json]`。输入为该店本轮已核验的事实文件。没有回答文件时省略 `--answers`。只交付所选的一份离线 HTML。不要从另一个技能目录导入私有代码，也不向外发送资料。
 
 新分析使用 `menuAnalysis.version=2`。把本轮经验证的 `authorizationScope` 和 `storeScope` 原样传入准备配置，核对 files 中的 sourceStoreName、mapping 和当前正式门店。模拟的两份快照须具有同一授权与门店标识。旧版 v1 缺稳定身份，仅限隔离的归档对照。领取关联包时 launcher 持内部短时票据逐份重新鉴权，下载结束前再核验；禁止转交票据或自行拼接下载地址。独立原件下载仍使用原短时链接。换身份或权限变更后重新核权取数。每次传答案都从本轮 facts 带入 enterprise、store、start、end、fingerprint，并保留同目录的 manifest.json。
