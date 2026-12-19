@@ -73,12 +73,12 @@
 新配套技能由用户选择安装。仅刷新基础 Skill 时保留已安装的配套技能；通用升级按[升级规程](skills/smedc-mcp/references/upgrade-cleanup.md)刷新本机已安装的官方配套 Skill，并处理已有官方任务及所需依赖。
 Companion 使用核心 Skill 批准的 launcher pin，并各自维护业务流程。
 
-[本地菜单分析](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析)按交付物选择。只要 Excel 时，使用菜单分析数据准备（`restaurant-pos-cleaning`）。需要报告时，配合以下任一技能生成一份本地离线 HTML。
+[本地菜单分析](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析)按交付物选择。只要 Excel 时，使用菜单分析数据准备（`smedc-restaurant-pos-cleaning`）。需要报告时，配合以下任一技能生成一份本地离线 HTML。
 
-- 菜单盈利结构诊断（`menu-profit-diagnosis-sop`）
-- 一帅九将产品结构设计（`yishuai-jiujiang-design`）
-- 菜单 SKU 精简（`menu-sku-slimming`）
-- 菜单季度上新调改（`menu-quarterly-refresh`）
+- 菜单盈利结构诊断（`smedc-menu-profit-diagnosis-sop`）
+- 一帅九将产品结构设计（`smedc-yishuai-jiujiang-design`）
+- 菜单 SKU 精简（`smedc-menu-sku-slimming`）
+- 菜单季度上新调改（`smedc-menu-quarterly-refresh`）
 
 先核实所需入口已在官方配套仓提供且宿主已加载。用户指定的 POS 附件可在本地处理。通过企业智脑读取逐单关联仍需正式发行、批准安装和服务端授权。
 

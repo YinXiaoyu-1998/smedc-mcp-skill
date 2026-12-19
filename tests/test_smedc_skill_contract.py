@@ -57,6 +57,7 @@ class SmedcSkillContractTests(unittest.TestCase):
     def test_discovery_names_both_brands_with_the_stable_skill_id(self) -> None:
         metadata = self.skill_text.split("---", 2)[1]
         self.assertIn("name: smedc-mcp\n", metadata)
+        self.assertIn('display_name: "企业智脑 MCP"', self.openai_yaml)
         self.assertIn("企业智脑（SMEDC）", metadata)
         self.assertIn("$smedc-mcp", self.openai_yaml)
 
@@ -242,7 +243,7 @@ class SmedcSkillContractTests(unittest.TestCase):
                      "due", "failed", "pending", "confirmed", "workflowAction", "observed_zero"):
             self.assertIn(term, workflow)
         for dataset in ("item_sales", "coupon_redemptions", "store_dish_catalog", "dish_catalog", "cost_cards"):
-            self.assertIn("download-meituan-" + dataset.replace("_", "-"), menu)
+            self.assertIn("smedc-download-meituan-" + dataset.replace("_", "-"), menu)
             self.assertIn(dataset, workflow)
         self.assertIn("store_cost_cards", workflow)
         for term in ("store_cost_cards", "all_store_cost_cards", "storeCard.unitCost", "item.exclusion", "coupon_redemptions_partial", "get_my_permissions", "list_structured_datasets",
@@ -252,8 +253,8 @@ class SmedcSkillContractTests(unittest.TestCase):
             self.assertIn(term, menu)
 
     def test_menu_companions_resolve_from_the_core_skill_alone(self) -> None:
-        ids = {"restaurant-pos-cleaning", "menu-profit-diagnosis-sop",
-               "yishuai-jiujiang-design", "menu-sku-slimming", "menu-quarterly-refresh"}
+        ids = {"smedc-restaurant-pos-cleaning", "smedc-menu-profit-diagnosis-sop",
+               "smedc-yishuai-jiujiang-design", "smedc-menu-sku-slimming", "smedc-menu-quarterly-refresh"}
         with tempfile.TemporaryDirectory() as folder:
             # The core installation has no repository READMEs or companion scripts.
             installed = Path(folder) / "smedc-mcp"

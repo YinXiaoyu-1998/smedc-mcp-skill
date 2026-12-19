@@ -142,9 +142,9 @@ access; a companion owns its business-specific analysis and deliverables.
   The companion also handles operating diagnoses. When it is installed, use it with this core skill
   for those deliverables.
 - For menu work, use the [menu companion guide](references/menu-analysis.md#本地菜单分析).
-  `restaurant-pos-cleaning` prepares data and can deliver Excel. Route each requested report
-  to its own Skill, `menu-profit-diagnosis-sop` (profitability), `yishuai-jiujiang-design`
-  (一帅九将), `menu-sku-slimming` (SKU review) or `menu-quarterly-refresh` (quarterly planning).
+  `smedc-restaurant-pos-cleaning` prepares data and can deliver Excel. Route each requested report
+  to its own Skill, `smedc-menu-profit-diagnosis-sop` (profitability), `smedc-yishuai-jiujiang-design`
+  (一帅九将), `smedc-menu-sku-slimming` (SKU review) or `smedc-menu-quarterly-refresh` (quarterly planning).
   A user-selected local POS file can be processed without using the MCP partition service.
   Before reusing any SMEDC evidence, recheck live permissions and source versions.
   Let the agent assess product roles and propose actions using available evidence. Honor
