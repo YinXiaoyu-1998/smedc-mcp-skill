@@ -147,13 +147,15 @@
 }
 ```
 
-五类新分区的 v1 上传仍只传单日原始 XLSX，起止日期相同，使用真实绝对路径和本次稳定幂等键。不传 `orderScope` 或 `confidentialityLevel`。声明实际有明细的来源店全名、全部工作表的正整数明细行数和上海时间（精确到秒，+08:00）。完整日必须早于观测日。当天尾段不能用零点作截止。如 observedAt 为 06:00:00，页面闭区间到 05:59:59。零条只记查询证据，不上传空表。店名不一致不可本地改表。`store_cost_cards`（门店成本卡）、`coupon_redemptions_partial`（核销临时段）和带 `workflowAction` 的工作流动作仍只用 v1。
+原始 XLSX 使用真实绝对路径和本次稳定幂等键。不要传 `orderScope` 或 `confidentialityLevel`。申报来源门店全名、所有工作表的明细总行数（不含表头及合计）和真实观测时间（上海时间，精确到秒，+08:00）。零条只记查询证据，不上传空表。店名不一致时核对映射，不改写原件。
 
-提交前先核对既有覆盖与本次范围的差异，不擅自覆盖。保存返回的 `jobRef`，用 `query_jobs` 的 `import_receipt` 读回。分区以 `published`、集团成本卡以 `importBatch.status=applied` 为准。已受理、超时、单批成功均不能证明全量完成。按[导入回执与恢复](job-history.md)先查原动作及 Job，按原 `jobRef`／幂等键恢复，未决不重发。确认 `published` 后还须重新检查各类覆盖，并核对内容。
+v1 只接受单日，起止日期相同。完整交易日必须早于观测日。`store_cost_cards`、`coupon_redemptions_partial` 和带 `workflowAction` 的定时任务仍只用 v1。当天尾段不能用零点作截止。如 observedAt 为 06:00:00，页面闭区间到 05:59:59。
 
-### 多店整月手动补采（候选 0.33.0，尚未发布）
+提交前核对已有覆盖，保留原件和筛选证据。保存 `jobRef`，用 `query_jobs` 的 `import_receipt` 读回，丢失响应先按原幂等键查找，未决不重发。分区以 `published`、集团成本卡以 `importBatch.status=applied` 为准。入库后复查门店日覆盖、内容和关联结果。详见[导入回执与恢复](job-history.md)。
 
-候选 0.33.0 尚未发布，服务和新版 launcher 均须支持并获批后再用；当前 pin 仍为 0.32.0，不能使用 v2。仍用 `upload_structured_dataset`，不新增工具。手动 `menuSource.version=2` 的字段仍为 `storeNames`、`rowCount`、`observedAt`、`filters`（`rowCount` 为整份原件全部工作表的正整数明细总行数）；外层 `startDate`、`endDate` 使用 `YYYYMMDD`。
+### 多店整月手动补采
+
+**候选 0.33.0 尚未发布。** 当前批准的 0.32.0 只支持上传 v1。服务部署、发行和批准升级后，核实已连接的 `upload_structured_dataset` 支持 `menuSource.version=2` 再使用下例。下载时的 `menuAnalysis.version` 与上传版本各自独立。
 
 `upload_structured_dataset` — 多店整月品项原件，`menuSource.version=2`。
 
@@ -180,7 +182,7 @@
 }
 ```
 
-- 多日 v2 只允许完整的 `item_sales`（按营业日）和完整的 `coupon_redemptions`（按核销/撤销自然日）。`startDate`、`endDate` 都须早于 `observedAt` 的上海日期；含首尾 1-31 天；最多 1000 店，且店数×天数不超过 10000。
-- `store_dish_catalog` 的 v2 只允许同一个实际观测日，可多店；`startDate`、`endDate` 和 `observedAt` 的上海日期须相同。同一 SKU 跨店独立，不能跨店去重、合并或补齐。
-- 多店 XLSX 保留原件，核验所有所选店和日期；来源缺店日单独复查，不能推断为零，也不能抹掉旧分区。
-- 配套下载技能的 v2 evidence 顶层为 `menuSourceVersion: 2`，`expected`、`before`、`after`、`export.scope` 用 `startDate`、`endDate`（`YYYY-MM-DD`）代替 `date`。
+- `item_sales` 按营业日，`coupon_redemptions` 按核销或撤销自然日。外层日期用 YYYYMMDD，连续 1–31 个完整日，首尾均计入，结束日须早于上海观测日。最多 1,000 家店，店数乘天数不超过 10,000。按月导出，平台超限时缩小日期或门店范围。
+- `store_dish_catalog` 可以多店合并，起止日均为实际观测日。每店须有菜品行，套餐表至少包含表头。仅在同店内核对 SKU 唯一性。
+- 配套下载技能的证据文件顶层指定 `menuSourceVersion: 2`，`expected`、`before`、`after`、`export.scope` 用 `startDate`、`endDate`（YYYY-MM-DD）代替 `date`。核对所选正式门店与实际明细的门店集合一致。缺失的店日单独复查，不推断为零，不清除原分区。
+- 同机传输中断且查明原任务仍在上传时，保持原文件、原幂等键和全部参数不变，可在会话有效期内续传。完整交易分区与本次候选摘要不同时（包括原始行号变化），服务以 `MENU_SOURCE_CONFLICT` 拒绝整份批次。核实冲突后单独导出未覆盖范围，不能改写表头或把月报拆成伪造的单日原件。
