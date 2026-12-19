@@ -57,7 +57,7 @@ class SmedcSkillContractTests(unittest.TestCase):
     def test_discovery_names_both_brands_with_the_stable_skill_id(self) -> None:
         metadata = self.skill_text.split("---", 2)[1]
         self.assertIn("name: smedc-mcp\n", metadata)
-        self.assertIn('display_name: "企业智脑 MCP"', self.openai_yaml)
+        self.assertIn('display_name: "企业智脑-MCP"', self.openai_yaml)
         self.assertIn("企业智脑（SMEDC）", metadata)
         self.assertIn("$smedc-mcp", self.openai_yaml)
 

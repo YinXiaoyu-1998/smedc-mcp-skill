@@ -1,4 +1,4 @@
 interface:
-  display_name: "企业智脑 MCP"
+  display_name: "企业智脑-MCP"
   short_description: "企业智脑（SMEDC）：上传与查询资料，协作填报门店巡检问卷，查找菜单分析技能"
   default_prompt: "Use $smedc-mcp to query authorized business data in SMEDC."
