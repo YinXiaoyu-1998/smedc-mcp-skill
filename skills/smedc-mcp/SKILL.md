@@ -298,8 +298,11 @@ For an explicit ZIP, large or resumable delivery, follow [bundle preparation and
 Check the connected launcher, server capability and current store permissions before any
 item-level sales, coupon event, observed store menu or order-linked cost request. Read
 [menu sources, release checks and verified direct downloads](references/menu-analysis.md).
-Keep the approved install pin. Ordinary authorized reads and the existing manual catalog
-and cost-card operations retain their own release requirements.
+Keep the approved install pin. Manual bulk uploads with `menuSource.version=2` require
+a compatible service and approved launcher 0.33.0 or newer. Until release, keep using v1.
+Workflow actions, partial coupon windows and store cost cards always use v1. Ordinary
+authorized reads and the existing manual catalog and cost-card operations retain their
+own release requirements.
 
 ## Combo composition, sales and store confirmations
 

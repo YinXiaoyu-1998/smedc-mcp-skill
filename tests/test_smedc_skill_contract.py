@@ -3,6 +3,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 
@@ -302,8 +303,8 @@ class SmedcSkillContractTests(unittest.TestCase):
             r"`(\w+)` —[^\n]*\n\n```json\n([\s\S]+?)\n```", guide)]
         self.assertEqual([name for name, _ in examples], [
             "describe_structured_dataset_coverage", "download_structured_partitions",
-            "upload_structured_dataset"])
-        coverage, download, upload = [example for _, example in examples]
+            "upload_structured_dataset", "upload_structured_dataset"])
+        coverage, download, upload, bulk = [example for _, example in examples]
         self.assertEqual(set(coverage), {"dataset", "enterpriseName", "storeNameContains"})
         self.assertEqual(set(download), set(coverage) | {"mode", "delivery", "startDate", "endDate", "menuAnalysis"})
         self.assertEqual({key: download[key] for key in coverage}, coverage)
@@ -322,6 +323,20 @@ class SmedcSkillContractTests(unittest.TestCase):
             "observedAt": download["menuAnalysis"]["asOf"],
             "filters": "all_items_sales_and_returns_unsplit",
         })
+
+        self.assertEqual(set(bulk), set(upload))
+        self.assertEqual(bulk["menuSource"]["version"], 2)
+        self.assertEqual(bulk["menuSource"]["filters"], upload["menuSource"]["filters"])
+        stores = bulk["menuSource"]["storeNames"]
+        self.assertEqual(len(set(stores)), len(stores))
+        self.assertGreater(len(stores), 1)
+        start, end = (date.fromisoformat(bulk[key]) for key in ("startDate", "endDate"))
+        self.assertLess(end, date.fromisoformat(bulk["menuSource"]["observedAt"][:10]))
+        days = (end - start).days + 1
+        self.assertTrue(1 < days <= 31)
+        self.assertLessEqual(days * len(stores), 10000)
+        for term in ("候选 0.33.0 尚未发布", "menuSourceVersion: 2", "MENU_SOURCE_CONFLICT", "仍只用 v1"):
+            self.assertIn(term, guide)
 
     def test_archive_tool_table_exposes_only_frozen_public_inputs(self) -> None:
         reference = read(SKILL_ROOT / "references" / "ledger-pdf-tools.md")
