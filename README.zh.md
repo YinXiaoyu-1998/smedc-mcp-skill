@@ -20,6 +20,7 @@
 | 查询人员和部门 | [员工与业务目录](skills/smedc-mcp/references/employee-directory.md) |
 | 按 SKU 更新菜品、归属部门或删除目录行 | [菜品目录批量维护](skills/smedc-mcp/references/dish-catalog.md) |
 | 导入总部套餐、查询实际子菜销售与门店映射 | [套餐组成与销售](skills/smedc-mcp/references/combo-sales.md) |
+| 菜单来源、逐单关联、权限与版本检查 | [菜单数据候选契约，当前安装版本尚不支持](skills/smedc-mcp/references/menu-analysis.md) |
 | 确认上传结果、恢复中断操作与查询任务历史 | [导入回执与任务历史](skills/smedc-mcp/references/job-history.md) |
 | 配置或恢复三项可选定时任务 | [企业工作流](skills/smedc-mcp/references/enterprise-workflows.md) |
 | 填报巡检卷或维护模板 | [巡检工具与权限](skills/smedc-mcp/SKILL.md#inspection-questionnaires) |
@@ -71,6 +72,15 @@
 维护企业全景驾驶舱（`smedc-business-analysis`）、配送台账（`smedc-delivery-ledger`）和独立美团工作流。
 新配套技能由用户选择安装。仅刷新基础 Skill 时保留已安装的配套技能；通用升级按[升级规程](skills/smedc-mcp/references/upgrade-cleanup.md)刷新本机已安装的官方配套 Skill，并处理已有官方任务及所需依赖。
 Companion 使用核心 Skill 批准的 launcher pin，并各自维护业务流程。
+
+[本地菜单分析](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析)按交付物选择。只要 Excel 时，使用菜单分析数据准备（`restaurant-pos-cleaning`）。需要报告时，配合以下任一技能生成一份本地离线 HTML。
+
+- 菜单盈利结构诊断（`menu-profit-diagnosis-sop`）
+- 一帅九将产品结构设计（`yishuai-jiujiang-design`）
+- 菜单 SKU 精简（`menu-sku-slimming`）
+- 菜单季度上新调改（`menu-quarterly-refresh`）
+
+先核实所需入口已在官方配套仓提供且宿主已加载。用户指定的 POS 附件可在本地处理。通过企业智脑读取逐单关联仍需正式发行、批准安装和服务端授权。
 
 ## 维护
 

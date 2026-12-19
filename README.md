@@ -20,6 +20,7 @@ infrastructure or execute business reports.
 | Employee and department lookup | [Employee and business directories](skills/smedc-mcp/references/employee-directory.md) |
 | SKU updates, departments and deletions | [Dish catalog batch writes](skills/smedc-mcp/references/dish-catalog.md) |
 | Headquarters workbooks, combo sales and store mappings | [Combo catalog and sales](skills/smedc-mcp/references/combo-sales.md) |
+| Menu sources, permissions and verified order-level evidence | [Candidate menu contract, unavailable on the current pin](skills/smedc-mcp/references/menu-analysis.md) |
 | Upload status, recovery and Job history | [Import receipts and Job history](skills/smedc-mcp/references/job-history.md) |
 | Configure or recover the three optional scheduled workflows | [Enterprise workflows](skills/smedc-mcp/references/enterprise-workflows.md) |
 | Fill an inspection sheet or maintain a template | [Inspection questionnaires](skills/smedc-mcp/SKILL.md#inspection-questionnaires) |
@@ -73,6 +74,19 @@ self-check alone does not prove the host has reconnected to the new launcher.
 企业全景驾驶舱 (`smedc-business-analysis`), delivery ledger (`smedc-delivery-ledger`) and independent Meituan workflows. Install only
 requested companions. A core Skill-only refresh leaves companions in place. The [general upgrade procedure](skills/smedc-mcp/references/upgrade-cleanup.md) refreshes installed companions and updates existing tasks. Companions
 use this core Skill's approved launcher pin while owning their business workflows.
+
+For [local menu analysis](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析), use
+`restaurant-pos-cleaning` for data preparation and optional Excel delivery. For one offline
+HTML report, pair it with the requested companion.
+
+- `menu-profit-diagnosis-sop` reviews menu profitability.
+- `yishuai-jiujiang-design` compares core dishes and supporting products.
+- `menu-sku-slimming` reviews candidates for SKU reduction.
+- `menu-quarterly-refresh` plans quarterly menu changes.
+
+Verify availability in the official companion repository and the host's loaded copies.
+Explicitly selected POS attachments can be processed locally. Order-linked SMEDC downloads
+remain subject to the approved launcher release, matching service and current authorization.
 
 ## Maintenance
 

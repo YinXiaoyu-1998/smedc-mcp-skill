@@ -28,7 +28,9 @@ In 自动任务 → 每日美团入库, select the stores and datasets to collec
 
 For review operations, use workflow package 1.0.20 or a compatible newer patch. Collect and sync all selected stores and channels. Only stores with automatic replies enabled and included in the reply whitelist qualify for drafting, new-draft email and automatic publication. Email also requires enabled draft notifications. Do not request approval for collection-only reviews.
 
-Register the actual workflow package version. Runs started on configuration-only packages retain their exact pin. An upgraded host can recover earlier v1 snapshots after reconciling their original action inventory and receipts.
+Register the actual workflow package version. Preserve each frozen run and original action inventory.
+Use the original package unless the deployed service explicitly permits compatible recovery.
+The candidate 1.1.0 package can reconcile earlier 1.0.x snapshots with their original settings.
 
 Choose the configuration query according to the
 [core release boundary](../SKILL.md#business-permission-tools-and-release-boundary).
@@ -51,6 +53,58 @@ requirement.
 Configuration changes use `prepare_enterprise_workflow_change` and `save_enterprise_workflow` with
 server previews plus expected configuration/integration/control versions. Read the matching schemas.
 The companion owns the bounded installation, lease, action, recovery and migration recipes.
+
+### Menu sources (release gated)
+
+The [menu data guide](menu-analysis.md) describes a candidate contract. The current approved
+pin cannot run it. After publication and approval, verify launcher 0.32.0 or newer, live
+`enterprise-workflows-v1` capability 1.2.0, configuration schema 1, and companion workflow
+package 1.1.0 together. The service's shared `minimumLauncherVersion` of 0.29.0 only describes
+the older compatibility floor. Check the assigned device's actual registered versions, package
+hashes, refreshed permissions and host readiness. Codex and WorkBuddy use their respective
+companion adapters. Leave existing installations and schedules intact when a requirement is missing.
+
+- Use the saved `meituan-daily-ingestion` task. Existing datasets remain unchanged. Select only
+  requested sources in `configuration.datasets`. Any new source requires `menuVersion: 1`.
+  Selecting either headquarters source also requires an explicit `hqAccountRef`. Check the
+  frozen ERP account, enterprise, group and exact store mapping. Preserve the ERP label in the
+  original and in `menuSource.storeNames`. A bound workflow action uses the formal store name.
+  Do not save new fields from an older editor or drop unknown fields on update.
+- `item_sales` uses the previous complete business day. `coupon_redemptions` uses the previous
+  complete event day and rechecks one day earlier. The separate `coupon_redemptions_partial`
+  upload covers Shanghai midnight up to the exclusive current cutoff. It is derived from the
+  redemption selection. A later complete event day supersedes the temporary coverage.
+- Within that same task, check `store_dish_catalog` and `store_cost_cards` independently per store. Check `dish_catalog` and
+  `cost_cards` once per selected headquarters account. Use the snapshot's Shanghai
+  `executionDate` and Monday `weekStart`, including weeks spanning calendar years.
+  Run on Monday when possible. On the next actual run that week, only collect missing or
+  conclusively failed scopes. A new store does not reopen a completed headquarters check.
+- Read `get_workflow_status` for the original `workflowId` and `runId`. Compare
+  `weeklyUpdates` by dataset, account, store or headquarters, Monday and any `refreshId`.
+  Collect `due`, retry `failed` with the original action ID after confirming failure, reconcile
+  `pending` and skip `confirmed`. Missing status blocks the affected weekly scope. Count
+  successful checks separately from changed content. Never relabel today's observations as
+  last week's. A separately requested one-time weekly refresh uses `prepare_backfill` under
+  `manage_workflow_run` with the prior-day window and `refreshWeekly: true`. Require the
+  server preview and confirmation before starting it. Preserve `refreshId`. Ordinary approved
+  backfills cover only their explicit complete days.
+- Reconcile the original frozen run and action inventory before collecting. Recheck live control,
+  assignment, lease, scope and eligibility before dispatch. Use the companion's claimed
+  `workflowAction` binding for each upload. For headquarters use `upsert_dish_catalog` with
+  `enterpriseName`, `workbookPath` and that binding. Check `record_workflow_action` with
+  operation `get` first. Only the original unresolved catalog action may continue matching
+  batches during its eligible execution day, with identical bytes, the same run and fresh
+  authorization. Require the final confirmed action. Never send deletions in a weekly check.
+- For partitions (including store cost cards) and group cost cards, reconcile the linked [typed import receipt](job-history.md)
+  and then the central action. A zero-row source requires real `observed_zero` evidence and
+  `evidenceHash`. Use the companion's `menu-zero` result for the bound `zeroSource`, including
+  account, ERP name, date, actual filters and completeness. A partial window only covers its tail.
+  A response containing `zeroConflicts` keeps the run open. Recheck the exact source before explicit
+  confirmation. Never copy a conflict hash automatically or re-upload to force replacement.
+  A verified final action/job publication remains usable after the original job details expire.
+  Retain pending originals. Clean up only the matching confirmed file and hash.
+  A blocked source leaves independent branches runnable. No unapproved historical collection,
+  account changes, archive restoration or second weekly schedule.
 
 ### Weekly report delivery settings
 

@@ -1,5 +1,7 @@
 import re
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -223,6 +225,100 @@ class SmedcSkillContractTests(unittest.TestCase):
             "valid empty extract", "operator-only", "last consumer", "Range download is the default",
         ]:
             self.assertIn(contract, guide)
+
+    def test_candidate_menu_contract_preserves_release_and_workflow_boundaries(self) -> None:
+        refs = SKILL_ROOT / "references"
+        menu = read(refs / "menu-analysis.md")
+        workflow = read(refs / "enterprise-workflows.md").split(
+            "### Menu sources (release gated)", 1)[1].split("### Weekly report", 1)[0]
+        self.assertIn("references/menu-analysis.md", self.skill_text)
+        self.assertIn("0.32.0 尚未发行", menu)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.31.1", self.skill_text)
+        self.assertFalse(launcher_versions(menu + workflow))
+        for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
+                     "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",
+                     "due", "failed", "pending", "confirmed", "workflowAction", "observed_zero"):
+            self.assertIn(term, workflow)
+        for dataset in ("item_sales", "coupon_redemptions", "store_dish_catalog", "dish_catalog", "cost_cards"):
+            self.assertIn("download-meituan-" + dataset.replace("_", "-"), menu)
+            self.assertIn(dataset, workflow)
+        self.assertIn("store_cost_cards", workflow)
+        for term in ("store_cost_cards", "all_store_cost_cards", "storeCard.unitCost", "item.exclusion", "coupon_redemptions_partial", "get_my_permissions", "list_structured_datasets",
+                     "menuAnalysis.file", "schemaVersion: 2", "menu-relations.v2", "authorizationScope", "storeScope", "默认收起", "Agent 主动分析", "fingerprint",
+                     "byteSize", "checksumSha256", "rowCount", "31 个门店日", "MENU_SOURCE_CHANGED",
+                     "MENU_RANGE_LIMIT", "MENU_ACCESS_DENIED", "MENU_INTEGRITY_ERROR", "eventCoverage"):
+            self.assertIn(term, menu)
+
+    def test_menu_companions_resolve_from_the_core_skill_alone(self) -> None:
+        ids = {"restaurant-pos-cleaning", "menu-profit-diagnosis-sop",
+               "yishuai-jiujiang-design", "menu-sku-slimming", "menu-quarterly-refresh"}
+        with tempfile.TemporaryDirectory() as folder:
+            # The core installation has no repository READMEs or companion scripts.
+            installed = Path(folder) / "smedc-mcp"
+            shutil.copytree(SKILL_ROOT, installed)
+            entry = read(installed / "SKILL.md")
+            routing = section(entry, "Optional Companion Skills")
+            path, anchor = re.search(
+                r"\[menu companion guide\]\(([^#]+)#([^)]+)\)", routing
+            ).groups()
+            guide_path = (installed / path).resolve()
+            self.assertTrue(guide_path.is_relative_to(installed.resolve()))
+            local = section(read(guide_path), anchor)
+            self.assertEqual(set(re.findall(r"^\| [^|]+ \| +`([a-z-]+)` +\|", local, re.M)), ids)
+            for skill_id in ids:
+                for document in (routing, self.readme_text, self.readme_zh_text):
+                    with self.subTest(skill_id=skill_id):
+                        self.assertIn(f"`{skill_id}`", document)
+            self.assertIn("生成报告需要准备技能和用户选择的一个报告技能", local)
+            self.assertIn("用户指定的 Excel 或 CSV 优先", local)
+            self.assertIn("菜单分析", read(installed / "agents/openai.yaml"))
+            for command in (
+                "python3 scripts/prepare.py --config CONFIG.json --output NEW_DIR [--excel]",
+                "python3 scripts/build_report.py --facts FACTS.json --output OUT.html [--answers ANSWERS.json]",
+            ):
+                self.assertIn(f"`{command}`", local)
+                self.assertFalse((installed / command.split()[1]).exists())
+
+    def test_menu_reuse_requires_live_access_and_separates_simulation(self) -> None:
+        guide = read(SKILL_ROOT / "references/menu-analysis.md")
+        local = section(guide, "本地菜单分析")
+        refresh = local.split("### 换报告前复核", 1)[1]
+        for condition in ("smedc_get_current_user", "get_my_permissions", "停止使用受影响的缓存",
+                          "asOf", "fingerprint", "重新领取受影响的分区", "用户明确选择",
+                          "store_dish_catalog", "store_cost_cards", "不带 `menuAnalysis`",
+                          "simulation.date", "simulation.confirmed", "模拟不能证明历史实际毛利"):
+            with self.subTest(condition=condition):
+                self.assertIn(condition, refresh)
+        self.assertIn("不用 `search_document_evidence`", local)
+        self.assertIn("不写入长期记忆", local)
+        self.assertFalse(launcher_versions(local))
+
+    def test_menu_examples_bind_the_same_scope_and_use_only_direct_delivery(self) -> None:
+        guide = read(SKILL_ROOT / "references/menu-analysis.md")
+        examples = [(name, json.loads(raw)) for name, raw in re.findall(
+            r"`(\w+)` —[^\n]*\n\n```json\n([\s\S]+?)\n```", guide)]
+        self.assertEqual([name for name, _ in examples], [
+            "describe_structured_dataset_coverage", "download_structured_partitions",
+            "upload_structured_dataset"])
+        coverage, download, upload = [example for _, example in examples]
+        self.assertEqual(set(coverage), {"dataset", "enterpriseName", "storeNameContains"})
+        self.assertEqual(set(download), set(coverage) | {"mode", "delivery", "startDate", "endDate", "menuAnalysis"})
+        self.assertEqual({key: download[key] for key in coverage}, coverage)
+        self.assertEqual((download["dataset"], download["mode"], download["delivery"]),
+                         ("item_sales", "range", "direct"))
+        self.assertEqual(download["menuAnalysis"], {"version": 2, "asOf": "2026-12-18T06:00:00+08:00"})
+        self.assertEqual(set(upload), {"dataset", "enterpriseName", "startDate", "endDate",
+                                       "idempotencyKey", "file", "menuSource"})
+        for key in ("dataset", "enterpriseName", "startDate", "endDate"):
+            self.assertEqual(upload[key], download[key])
+        self.assertEqual(upload["startDate"], upload["endDate"])
+        self.assertTrue(Path(upload["file"]["filePath"]).is_absolute())
+        self.assertEqual(upload["file"]["encoding"], "path")
+        self.assertEqual(upload["menuSource"], {
+            "version": 1, "storeNames": coverage["storeNameContains"], "rowCount": 5,
+            "observedAt": download["menuAnalysis"]["asOf"],
+            "filters": "all_items_sales_and_returns_unsplit",
+        })
 
     def test_archive_tool_table_exposes_only_frozen_public_inputs(self) -> None:
         reference = read(SKILL_ROOT / "references" / "ledger-pdf-tools.md")

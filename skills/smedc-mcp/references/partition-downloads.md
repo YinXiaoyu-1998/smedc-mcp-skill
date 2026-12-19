@@ -1,5 +1,8 @@
 # Partition downloads
 
+For the candidate menu datasets, first check the [menu release and permission requirements](menu-analysis.md).
+They require direct delivery. Only an `item_sales` range accepts the optional `menuAnalysis` branch.
+
 ## Filtered Partition Range Downloads (Release Gated)
 
 Filtered coverage and range downloads require Launcher `0.8.0` or newer and matching filtered range

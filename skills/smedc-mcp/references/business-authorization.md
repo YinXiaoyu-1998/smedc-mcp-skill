@@ -23,6 +23,11 @@ For enterprise onboarding or adding an account, the primary entry is the verifie
 The current service implements the UI; users may also explicitly choose these authorized MCP tools. JSON remains an
 optional internal record, never a required user form.
 
+The candidate [menu sources](menu-analysis.md) require separate store-level configuration and
+grants for `item_sales`, `coupon_redemptions`, `store_dish_catalog` and `store_cost_cards`. The partial event
+window uses the redemption category. Existing group-level catalog and cost-card permissions
+are independent. Leave the new categories unconfigured until explicitly selected.
+
 ## Store review enterprises
 
 For the pinned launcher and its matching service, `get_my_permissions {}` also returns
