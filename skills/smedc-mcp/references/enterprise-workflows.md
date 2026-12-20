@@ -147,9 +147,11 @@ fails, leave settings intact and report the missing requirement. Never fall back
    A new subscription can replace an existing connection. Confirm the impact before connecting.
    Use the same UI to disable a connection or revoke a binding.
    Keep secrets and pairing codes out of agent chat, MCP, logs and snapshots.
-2. Select the group or individual and allowed stores. Have the user send the one-time code
-   by mentioning the bot in that group or messaging it privately. The administrator must verify
-   the original conversation and scope before confirming the pending binding. With explicit
+2. Select the group or individual and allowed stores. Have the user send the binding command
+   and a fresh six-digit comparison number by mentioning the bot in the group or messaging it
+   privately. Never reuse a password or sign-in code. The initiating administrator checks the
+   conversation and scope, enters that number in the management UI, and verifies the result
+   is bound. A pending or expired result does not authorize use. With explicit
    approval, test the fixed sample text and HTML attachment in that conversation. Recheck both
    after rotation. Each target must cover every store in the report.
 3. Reconcile old and in-flight runs with their original sender. Switch only with administrator
@@ -186,6 +188,10 @@ and `attachment` per frozen target. Report missing or pending parts, failed or b
 and available action IDs. Leave retries to the service. For unknown results, require audited
 administrator reconciliation in the original conversation. Never replay confirmed parts.
 Provider confirmation indicates acceptance only and does not establish that anyone read it.
+After explicit operator confirmation and status review, the same handoff with
+`retryFailed: true` and the identical file can requeue exhausted, explicitly failed parts
+or restore an expired private copy for unsent parts. Never request it automatically or use
+it to resolve uncertain sends. The original installation and current authorization must still match.
 
 ### Run recovery and migration
 
