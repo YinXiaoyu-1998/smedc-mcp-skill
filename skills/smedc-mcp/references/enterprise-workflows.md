@@ -114,7 +114,7 @@ saved settings. With both channels disabled, the verified HTML report stays on t
 
 For enabled WeCom delivery, read `configuration.wecomDelivery.mode` before selecting candidates. For execution and recovery,
 use the frozen run's mode. Omitted mode in a legacy configuration or explicit `host` selects the
-host instructions below. For `server`, use only the candidate procedure below. If the mode is
+host instructions below. For `server`, use the server handoff procedure below. If the mode is
 unknown or the client cannot preserve it, stop and report the compatibility gap.
 
 #### Host delivery
@@ -133,10 +133,9 @@ The host owns the bot secret and the WeCom connection. Candidate registration ca
 reachable conversation metadata. The saved delivery configuration identifies the selected bot and conversations.
 Consult the companion workflow for channel-specific readiness, attachment delivery and recovery.
 
-#### Server delivery (candidate only)
+#### Server delivery (launcher 0.34.0)
 
-This candidate does not establish deployment. The approved launcher 0.33.0 cannot perform
-this handoff. Keep the approved pin.
+Use the approved launcher pin. Launcher 0.33.0 cannot perform this handoff.
 Before enabling, verify an independently released and approved launcher 0.34.0 or newer,
 workflow package 1.2.0 or newer on the assigned installation, and live `serverWecom: true`
 from the workflow list. Verify the connected launcher exposes `handoff_weekly`. If any check
@@ -153,7 +152,9 @@ fails, leave settings intact and report the missing requirement. Never fall back
    conversation and scope, enters that number in the management UI, and verifies the result
    is bound. A pending or expired result does not authorize use. With explicit
    approval, test the fixed sample text and HTML attachment in that conversation. Recheck both
-   after rotation. Each target must cover every store in the report.
+   after rotation. Each target must cover every store in the report. Successful server weekly
+   sends refresh the 30-day eligibility window separately for text and attachments on that
+   conversation. Do not send unsolicited test messages to renew either capability.
 3. Reconcile old and in-flight runs with their original sender. Switch only with administrator
    confirmation for a future report week. Use only `serverWecomDiscovery` from the weekly detail.
    Set `wecomDelivery.mode` to `server`, `botId` to the public connection ID, `targets[].chatId`

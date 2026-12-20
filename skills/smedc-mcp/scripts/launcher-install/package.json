@@ -2,6 +2,6 @@
   "name": "smedc-launcher-install",
   "private": true,
   "dependencies": {
-    "smedc-mcp-launcher": "0.33.0"
+    "smedc-mcp-launcher": "0.34.0"
   }
 }
