@@ -112,6 +112,13 @@ Use the official settings entry or the existing prepare/confirm/save tools. Show
 the selected channels, sending identities, stores and recipients before confirmation. Read back the
 saved settings. With both channels disabled, the verified HTML report stays on the assigned host.
 
+For enabled WeCom delivery, read `configuration.wecomDelivery.mode` before selecting candidates. For execution and recovery,
+use the frozen run's mode. Omitted mode in a legacy configuration or explicit `host` selects the
+host instructions below. For `server`, use only the candidate procedure below. If the mode is
+unknown or the client cannot preserve it, stop and report the compatibility gap.
+
+#### Host delivery
+
 For 企业微信 delivery, verify support in the connected launcher, service and installed workflow
 package. Consult the core
 Skill’s approved release pin before installing a launcher. If the installed combination lacks these
@@ -125,6 +132,60 @@ installation or update procedure to refresh them. Recheck the selection when swi
 The host owns the bot secret and the WeCom connection. Candidate registration carries the bot and
 reachable conversation metadata. The saved delivery configuration identifies the selected bot and conversations.
 Consult the companion workflow for channel-specific readiness, attachment delivery and recovery.
+
+#### Server delivery (candidate only)
+
+This candidate does not establish deployment. The approved launcher 0.33.0 cannot perform
+this handoff. Keep the approved pin.
+Before enabling, verify an independently released and approved launcher 0.34.0 or newer,
+workflow package 1.2.0 or newer on the assigned installation, and live `serverWecom: true`
+from the workflow list. Verify the connected launcher exposes `handoff_weekly`. If any check
+fails, leave settings intact and report the missing requirement. Never fall back to host sending.
+
+1. Direct the administrator to the official 自动任务 entry for the selected business enterprise.
+   Only the administrator enters Bot ID and Secret or rotates credentials in the management UI.
+   A new subscription can replace an existing connection. Confirm the impact before connecting.
+   Use the same UI to disable a connection or revoke a binding.
+   Keep secrets and pairing codes out of agent chat, MCP, logs and snapshots.
+2. Select the group or individual and allowed stores. Have the user send the one-time code
+   by mentioning the bot in that group or messaging it privately. The administrator must verify
+   the original conversation and scope before confirming the pending binding. With explicit
+   approval, test the fixed sample text and HTML attachment in that conversation. Recheck both
+   after rotation. Each target must cover every store in the report.
+3. Reconcile old and in-flight runs with their original sender. Switch only with administrator
+   confirmation for a future report week. Use only `serverWecomDiscovery` from the weekly detail.
+   Set `wecomDelivery.mode` to `server`, `botId` to the public connection ID, `targets[].chatId`
+   to each public binding ID and `effectiveFrom` to the first report week's Monday (`YYYY-MM-DD`).
+   Never infer IDs from names, host discovery or raw provider IDs. Reselect targets after a bot
+   change. Preserve `configuration.delivery`, the schedule and paused state. Preview, confirm,
+   save and read back the mode, week and targets. Never switch senders within a frozen run.
+
+The assigned host still schedules, generates, verifies and retains the final natural-week
+企业全景驾驶舱 HTML. Optional Gmail delivery remains independent and uses the same bytes.
+For server mode, the companion uses the official launcher with the current run binding.
+
+```text
+manage_workflow_run { workflowId, operation: { kind: "handoff_weekly", installationId,
+  runId, assignmentEpoch, controlVersion, artifactHash, filePath } }
+```
+
+Use the assigned host's installation ID, the absolute path to the nonempty final HTML
+(up to 20 MiB) and its SHA-256 hex digest. The launcher transfers the file. Never supply
+file contents in chat, URLs, credentials, recipients or message text. Do not invoke the WeCom
+CLI or register host WeCom intents or receipts, including during recovery.
+
+Check the returned `runId` and `wecomHandoff`. On response loss, read `get_workflow_status`
+with the original `workflowId` and `runId` and inspect the matching `runs[].wecomHandoff`
+before any retry. Only a matching `artifactHash` with state `accepted`, `confirmed`, `partial`,
+`unknown` or `blocked` proves server ownership. For `pending`, absent evidence or conflicting
+bytes, retain the original and reconcile the same run. Never blindly resubmit or replace it.
+
+After takeover, finish normal host duties and submit the usual finish operation. The service
+determines the overall result, which may still be partial. Check `parts` for both `message`
+and `attachment` per frozen target. Report missing or pending parts, failed or blocked reasons
+and available action IDs. Leave retries to the service. For unknown results, require audited
+administrator reconciliation in the original conversation. Never replay confirmed parts.
+Provider confirmation indicates acceptance only and does not establish that anyone read it.
 
 ### Run recovery and migration
 
