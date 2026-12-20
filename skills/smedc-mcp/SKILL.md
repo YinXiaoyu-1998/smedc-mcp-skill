@@ -18,7 +18,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.32.0
+  launcher-package: smedc-mcp-launcher@0.33.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -299,7 +299,7 @@ Check the connected launcher, server capability and current store permissions be
 item-level sales, coupon event, observed store menu or order-linked cost request. Read
 [menu sources, release checks and verified direct downloads](references/menu-analysis.md).
 Keep the approved install pin. Manual bulk uploads with `menuSource.version=2` require
-a compatible service and approved launcher 0.33.0 or newer. Until release, keep using v1.
+a compatible service and approved launcher 0.33.0 or newer.
 Workflow actions, partial coupon windows and store cost cards always use v1. Ordinary
 authorized reads and the existing manual catalog and cost-card operations retain their
 own release requirements.
