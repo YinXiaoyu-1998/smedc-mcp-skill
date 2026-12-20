@@ -234,10 +234,10 @@ class SmedcSkillContractTests(unittest.TestCase):
         workflow = read(refs / "enterprise-workflows.md").split(
             "### Menu sources (release gated)", 1)[1].split("### Weekly report", 1)[0]
         self.assertIn("references/menu-analysis.md", self.skill_text)
-        self.assertIn("Launcher 0.32.0 已发布", menu)
+        self.assertIn("Launcher 0.33.0 已发布", menu)
         self.assertIn("trace.json", menu)
         self.assertNotIn("pin cannot run it", workflow)
-        self.assertIn("launcher-package: smedc-mcp-launcher@0.32.0", self.skill_text)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.33.0", self.skill_text)
         self.assertFalse(launcher_versions(menu + workflow))
         for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
                      "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",
@@ -335,7 +335,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         days = (end - start).days + 1
         self.assertTrue(1 < days <= 31)
         self.assertLessEqual(days * len(stores), 10000)
-        for term in ("候选 0.33.0 尚未发布", "menuSourceVersion: 2", "MENU_SOURCE_CONFLICT", "仍只用 v1"):
+        for term in ("Launcher 0.33.0 支持批量补采", "menuSourceVersion: 2", "MENU_SOURCE_CONFLICT", "仍只用 v1"):
             self.assertIn(term, guide)
 
     def test_archive_tool_table_exposes_only_frozen_public_inputs(self) -> None:

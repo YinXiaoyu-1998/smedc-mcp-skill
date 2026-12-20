@@ -1,6 +1,6 @@
 # 菜单经营数据与逐单关联
 
-**Launcher 0.32.0 已发布，支持菜单分区和逐单关联。** 按[核心 Skill 元数据](../SKILL.md)中的精确版本安装。使用前核对当前宿主已加载的版本、服务能力和实际授权。不要安装 npm latest 或绕过官方 launcher 请求服务。
+**Launcher 0.33.0 已发布，支持菜单分区和逐单关联。** 按[核心 Skill 元数据](../SKILL.md)中的精确版本安装。使用前核对当前宿主已加载的版本、服务能力和实际授权。不要安装 npm latest 或绕过官方 launcher 请求服务。
 
 ## 本地菜单分析
 
@@ -155,7 +155,7 @@ v1 只接受单日，起止日期相同。完整交易日必须早于观测日�
 
 ### 多店整月手动补采
 
-**候选 0.33.0 尚未发布。** 当前批准的 0.32.0 只支持上传 v1。服务部署、发行和批准升级后，核实已连接的 `upload_structured_dataset` 支持 `menuSource.version=2`，且 `list_structured_datasets` 中该数据集的 `menuSourceVersions` 包含 2，再使用下例。下载时的 `menuAnalysis.version` 与上传版本各自独立。
+**Launcher 0.33.0 支持批量补采。** 先核实已连接的 `upload_structured_dataset` 支持 `menuSource.version=2`，且 `list_structured_datasets` 中该数据集的 `menuSourceVersions` 包含 2，再使用下例。下载时的 `menuAnalysis.version` 与上传版本各自独立。
 
 `upload_structured_dataset` — 多店整月品项原件，`menuSource.version=2`。
 
