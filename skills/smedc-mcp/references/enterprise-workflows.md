@@ -249,3 +249,12 @@ New workflow in-store uploads explicitly declare `settled_only` only with the co
 contract. Old published clients remain on their documented compatibility path until explicit cutover;
 never omit the new field to bypass a workflow requirement, infer historical order scope, modify an
 original workbook or treat a missing store/day as zero.
+
+### Business WeCom notifications (phase 1 follow-up)
+
+Keep the approved installation pin. Only enable the new workflow settings after release and verification of launcher 0.35.0, workflow package 1.3.0 and the matching service. Verify the assigned installation, `serverWecom: true`, the workflow detail's `serverWecomDiscovery` and the `handoff_review` operation. Capability version 1.2.0 alone cannot prove support. Use the management page to select bound conversations. A conversation label carries no business restrictions.
+
+- In 自动任务 → 评价处理, email and WeCom are independent. Use the same eligible new drafts for both. For WeCom, select stores within the automatic reply whitelist for each group of recipients. Skip empty groups. Before publication, sync the verified original reviews and confirm the current run's `review_sync` action using `smedc_readback`. The companion submits `manage_workflow_run` with `operation.kind=handoff_review`, the run binding, `syncActionId`, `recordId`, `feedbackId` and `draft`. Up to 19 more items may be provided in `additionalDrafts`. Never pass destinations, a custom message or robot credentials. The draft is not a published merchant reply. The service deduplicates each review per conversation.
+- In 自动任务 → 每日美团入库, select the recipients of the entire scheduled result. Report true per-dataset observations and unresolved items. Only a final `finish` triggers the summary, including failed or blocked runs. Saving progress, resuming and manual backfills do not trigger it. Never attach originals or send a separate host notification.
+- In 台账下载中心, an enterprise administrator may configure store-to-conversation rules independently of personal PDF access. The enterprise retains these rules when administrators change. Only eligible PDFs published by daily reconciliation are sent. Manual regeneration and operator backfills are excluded. Personal PDF access still requires current grants.
+- Inspect delivery receipts at the corresponding management entry. A handoff is not proof of receipt. Reconcile uncertain results in the original conversation before any recovery. Keep the weekly route and the original mail configuration independent.
