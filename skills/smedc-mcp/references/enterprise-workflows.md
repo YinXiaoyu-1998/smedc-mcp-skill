@@ -141,18 +141,20 @@ workflow package 1.2.0 or newer on the assigned installation, and live `serverWe
 from the workflow list. Verify the connected launcher exposes `handoff_weekly`. If any check
 fails, leave settings intact and report the missing requirement. Never fall back to host sending.
 
-1. Direct the administrator to the official 自动任务 entry for the selected business enterprise.
+1. Open 管理设置 → 第三方接入 → 企业微信连接 for the selected business enterprise.
+   The connection belongs to the enterprise and does not require a task or any registered stores.
    Only the administrator enters Bot ID and Secret or rotates credentials in the management UI.
    A new subscription can replace an existing connection. Confirm the impact before connecting.
    Use the same UI to disable a connection or revoke a binding.
    Keep secrets and pairing codes out of agent chat, MCP, logs and snapshots.
-2. Select the group or individual and allowed stores. Have the user send the binding command
+2. Choose a group or individual and enter a conversation label. Have the user send the binding command
    and a fresh six-digit comparison number by mentioning the bot in the group or messaging it
    privately. Never reuse a password or sign-in code. The initiating administrator checks the
-   conversation and scope, enters that number in the management UI, and verifies the result
+   original conversation, enters that number in the management UI, and verifies the result
    is bound. A pending or expired result does not authorize use. With explicit
    approval, test the fixed sample text and HTML attachment in that conversation. Recheck both
-   after rotation. Each target must cover every store in the report. Successful server weekly
+   after rotation. Bindings have no store scope. The administrator selects the recipients
+   of the full report in 自动任务 → 企业全景驾驶舱（自然周）. Successful server weekly
    sends refresh the 30-day eligibility window separately for text and attachments on that
    conversation. Do not send unsolicited test messages to renew either capability.
 3. Reconcile old and in-flight runs with their original sender. Switch only with administrator
