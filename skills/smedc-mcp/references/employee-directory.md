@@ -34,7 +34,7 @@ items use their returned ID and `version` as `expectedVersion`. On conflict, rer
 and compare changes before retrying. Retirement of a store or department with active employee
 assignments is blocked.
 
-Store-owned writes use the exact confirmed official name. If an original report uses a different
+Monthly profit statements use only the returned directory UUID and version. For other name-based store writes use the exact confirmed official name. If an original report uses a different
 name, return the service's validation failure and source location so the submitter can correct the
 source. Review workflows use their existing platform mapping before submitting the SMEDC
 `storeName`.

@@ -1,7 +1,7 @@
 ---
 name: smedc-mcp
 description: >-
-  上传文件到企业智脑（SMEDC），或查询其中的资料和营业额：当员工要求把文件/文档/表格上传到
+  将门店利润表在本地清洗后按门店 UUID 写入企业智脑（SMEDC），查询月度财务数据，或上传其他资料，或查询其中的资料和营业额：当员工要求把文件/文档/表格上传到
   企业数据中枢、企业资料中枢、企业知识库或企业数据库，或想基于已上传的企业资料提问业务问题时使用。
   核对逐单品项、核销、门店菜单观测和候选成本时先检查菜单数据的版本与权限。
   需要菜单分析数据准备、盈利结构诊断、一帅九将、SKU 精简或季度上新时，按需求找到对应的本地配套技能。
@@ -54,6 +54,12 @@ and require the matching service rollout.
 Use [employee and business directories](references/employee-directory.md) only after the connected
 launcher discovers the tools and the operator has confirmed the matching service is available.
 Account permission calls also use the account field declared by the connected release.
+
+## Monthly profit statements (release gated)
+
+For 门店利润表, use [monthly profit statements](references/profit-statements.md) and the
+local `smedc-profit-statements` companion. Only send normalized JSON with directory UUIDs.
+Never upload the original. The candidate contract requires a matching approved release.
 
 ## Cost Cards (Published Launcher, Service Gated)
 
