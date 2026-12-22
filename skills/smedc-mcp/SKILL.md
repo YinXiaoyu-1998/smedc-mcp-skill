@@ -18,7 +18,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.35.0
+  launcher-package: smedc-mcp-launcher@0.36.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -59,7 +59,7 @@ Account permission calls also use the account field declared by the connected re
 
 For 门店利润表, use [monthly profit statements](references/profit-statements.md) and the
 local `smedc-profit-statements` companion. Only send normalized JSON with directory UUIDs.
-Never upload the original. The candidate contract requires a matching approved release.
+Never upload the original. Launcher 0.36.0 also requires the matching service and explicit tenant authorization.
 
 ## Cost Cards (Published Launcher, Service Gated)
 
