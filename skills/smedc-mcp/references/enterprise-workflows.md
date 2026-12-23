@@ -63,6 +63,30 @@ Configuration changes use `prepare_enterprise_workflow_change` and `save_enterpr
 server previews plus expected configuration/integration/control versions. Read the matching schemas.
 The companion owns the bounded installation, lease, action, recovery and migration recipes.
 
+### Paged daily ingestion summaries (release gated)
+
+Use the companion's `recordSummary`, `closeRun` and `readSummary` on a compatible host.
+Check for the candidate launcher 0.37.0 or later and matching service support before using
+`summaryBatch` or `summaryPage`. A single summary request still accepts at most 100 observations
+and unresolved items combined and 262144 bytes of UTF-8 JSON. A larger summary is one snapshot
+with up to 2048 pages and 32 MiB. Keep the full input if the feature is unavailable.
+
+Each `manage_workflow_run` operation carries the current binding, `summary` page and
+`summaryBatch` with `target` (record_summary or finish), zero-based `index`, `pageCount`,
+`totalItems` and `summaryHash`. Hash the entire compact, recursively key-sorted JSON in UTF-8
+with SHA-256 (lowercase hex). Preserve array order, observations before unresolved items, and
+the same phase, status and cleanup throughout. Use one observation per dataset, exact store
+and date. Use `record_summary` until the last page, then use the target. Verify the run ID and
+batch fields on each intermediate receipt. Only the final validated page commits the snapshot.
+Separate unpaged calls replace the prior summary.
+
+On interruption, read the bound run before continuing. Resume an unfinished batch with the
+same content and binding. Identical prefix pages are idempotent. Page zero of a different batch
+replaces unfinished staging. For `runs[].summaryPage`, continue `get_workflow_status` with
+`workflowId`, `runId` and `summaryPage: {summaryHash, offset: nextOffset}` until `nextOffset`
+is null. Verify the full count, hash and closure state. Never combine different snapshots or
+repeat business uploads to repair a summary.
+
 ### Menu sources (release gated)
 
 For [menu data](menu-analysis.md), verify launcher 0.32.0 or newer, live
