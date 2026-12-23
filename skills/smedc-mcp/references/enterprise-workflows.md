@@ -45,6 +45,15 @@ Use a compatible approved launcher with the matching service:
 
 Use `get_workflow_status` to inspect installation, run and migration state.
 
+For `manage_workflow_installation` → `record_checks`, `firstRunVerification: "verified"`
+requires a completed successful run for this installation and the current workflow package,
+configuration and shared integration versions. After a configuration or mapping change, read
+the current installation in `get_workflow_status`. Use `not_run` for a new scope until it runs,
+even when a previous version succeeded. Keep the original timestamps of actual readiness checks.
+If the service reports `WORKFLOW_VERSION_CONFLICT` for missing verification evidence, reload the
+binding and status before submitting corrected checks. Never retry the unchanged assertion or
+start another run to replace an unfinished one.
+
 Verify live capability through the list response. Open the returned “自动任务” entry, reuse existing
 settings, and let the user inspect precise store mappings, recipients, publishing stores, named
 groups and changes. Saving a paused draft or migration must not activate execution or a new order-scope
