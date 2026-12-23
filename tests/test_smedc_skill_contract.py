@@ -237,7 +237,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertIn("Launcher 0.33.0 已发布", menu)
         self.assertIn("trace.json", menu)
         self.assertNotIn("pin cannot run it", workflow)
-        self.assertIn("launcher-package: smedc-mcp-launcher@0.36.0", self.skill_text)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.37.0", self.skill_text)
         self.assertFalse(launcher_versions(menu + workflow))
         for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
                      "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",
