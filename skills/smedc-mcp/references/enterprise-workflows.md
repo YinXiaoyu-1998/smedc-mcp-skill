@@ -66,7 +66,7 @@ The companion owns the bounded installation, lease, action, recovery and migrati
 ### Paged daily ingestion summaries (release gated)
 
 Use the companion's `recordSummary`, `closeRun` and `readSummary` on a compatible host.
-Check for the candidate launcher 0.37.0 or later and matching service support before using
+Check for the published launcher 0.37.0 or later and matching service support before using
 `summaryBatch` or `summaryPage`. A single summary request still accepts at most 100 observations
 and unresolved items combined and 262144 bytes of UTF-8 JSON. A larger summary is one snapshot
 with up to 2048 pages and 32 MiB. Keep the full input if the feature is unavailable.
@@ -285,7 +285,7 @@ original workbook or treat a missing store/day as zero.
 
 ### Business WeCom notifications (phase 1 follow-up)
 
-Keep the approved installation pin. Launcher 0.36.0 is published and verified. Enable notifications only after confirming the assigned computer uses launcher 0.35.0 and workflow package 1.3.0 or compatible newer releases with the matching service. Verify the assigned installation, `serverWecom: true`, the workflow detail's `serverWecomDiscovery` and the `handoff_review` operation. Capability version 1.2.0 alone cannot prove support. Use the management page to select bound conversations. A conversation label carries no business restrictions.
+Keep the approved installation pin. Launcher 0.37.0 is published and verified. Enable notifications only after confirming the assigned computer uses launcher 0.35.0 and workflow package 1.3.0 or compatible newer releases with the matching service. Verify the assigned installation, `serverWecom: true`, the workflow detail's `serverWecomDiscovery` and the `handoff_review` operation. Capability version 1.2.0 alone cannot prove support. Use the management page to select bound conversations. A conversation label carries no business restrictions.
 
 - In 自动任务 → 评价处理, email and WeCom are independent. Use the same eligible new drafts for both. For WeCom, select stores within the automatic reply whitelist for each group of recipients. Skip empty groups. Before publication, sync the verified original reviews and confirm the current run's `review_sync` action using `smedc_readback`. The companion submits `manage_workflow_run` with `operation.kind=handoff_review`, the run binding, `syncActionId`, `recordId`, `feedbackId` and `draft`. Up to 19 more items may be provided in `additionalDrafts`. Never pass destinations, a custom message or robot credentials. The draft is not a published merchant reply. The service deduplicates each review per conversation.
 - In 自动任务 → 每日美团入库, select the recipients of the entire scheduled result. Report true per-dataset observations and unresolved items. Only a final `finish` triggers the summary, including failed or blocked runs. Saving progress, resuming and manual backfills do not trigger it. Never attach originals or send a separate host notification.
