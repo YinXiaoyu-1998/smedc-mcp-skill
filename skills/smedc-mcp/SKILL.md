@@ -6,6 +6,7 @@ description: >-
   核对逐单品项、核销、门店菜单观测和候选成本时先检查菜单数据的版本与权限。
   需要菜单分析数据准备、盈利结构诊断、一帅九将、SKU 精简或季度上新时，按需求找到对应的本地配套技能。
   员工要维护总部套餐、查询实际售出的套餐子菜或核对其部门归属时也使用本技能。
+  用户要查看或维护企业智脑（SMEDC）门店资料（位置楼层、面积、租金或平面图附件）时也使用本技能。
   用户要求更新 smedc-mcp 或 smedc-mcp-skill 这个 skill 时也使用本技能。
   用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
   用户查询组织保质期对照表、管理员上传物品保质期 CSV 时也使用本技能。
@@ -78,6 +79,15 @@ reply publication or change companion approval rules. The pinned launcher includ
 platform reply-status extension (`replyStatus` / `replyStatuses`) and optional platform identity
 (`feedbackId`); use them only after confirming the
 matching service rollout and tenant configuration. Local draft/approval labels are not service states.
+
+## Store Profiles (Candidate, Release Gated)
+
+For store address, floor, area, rent or floor-plan attachment work, read
+[store profiles](references/store-profiles.md). These candidate tools must be actually discovered
+by the current approved launcher and matching service; this reference does not establish
+availability, and the existing launcher pin stays unchanged. Ordinary employees need no
+inspection or admin permission. Check the live `store_profiles` permission and `canWrite`;
+an `allStores` selection is dynamic read-only.
 
 ## Enterprise Onboarding And New Account Permissions
 
