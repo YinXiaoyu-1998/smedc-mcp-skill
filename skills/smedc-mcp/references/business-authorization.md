@@ -48,6 +48,20 @@ before configuring its stores or review grants; `ENTERPRISE_NAME_CONFLICT` requi
 not a silent rename or merge. Existing MCP store updates still use a saved enterprise key. These
 errors do not authorize changing grants, category levels or tenant mode.
 
+## Store profile candidates
+
+After the current approved launcher and matching service actually discover the candidate
+store-profile tools, `get_my_permissions {}` also returns
+`storeProfileEnterprises: {read:[{enterpriseKey,enterpriseName}], write:[{enterpriseKey,enterpriseName}]}`.
+Use `read` for queries and `write` for changes or uploads. Validate an explicit enterprise
+against that operation's list; if unnamed, use a sole candidate and report it, ask when several
+exist, and report unavailable when none exist. Never infer enterprise identity from the other
+list or a historical key. The shared fixed category is `store_profiles`; roles do not grant it
+by default. Ordinary employees need no inspection or admin permission. `canWrite` requires
+current read access, that store's explicit write permission and an in-use store. The `allStores`
+scope is dynamic and read-only. Administrator account settings use a Web-only three-tier
+store-profile setting. See [store profiles](store-profiles.md) for details.
+
 ## Upload inputs
 
 These transport fields are bundled in the approved launcher and need the matching service
@@ -133,11 +147,18 @@ intake, use the current official name from the business directory, even when the
 
 | Purpose                         | Tool and parameters                                                                                                                              |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Replace account configuration   | `update_account_permissions { userAccountId, expectedVersion, clearance, grants }`                                                               |
+| Replace account configuration   | `update_account_permissions { userAccountId, expectedVersion, clearance, grants, confirmLoseFutureStores? }`                                     |
 | Update a store                  | `update_business_store { enterpriseKey, name, expectedVersion }`                                                                                 |
 | Evidence attributes             | `update_evidence_document_attributes { documentId, expectedVersion, categoryId, fileConfidentialityLevel, scopes, historicalSupplementReason? }` |
 | Safe evidence management status | `get_evidence_document_management_status { documentId }`                                                                                         |
 | Read suspension                 | `suspend_authorization_reads { expectedVersion, confirm: true }`                                                                                 |
+
+`update_account_permissions` replaces the account's complete `grants` list; it is not a merge or
+patch. The full replacement also prunes write permissions whose store read coverage is gone,
+including inspection and store-profile writes. `grants: []` truly removes all business grants and related store writes. Independent template management remains. When a replacement narrows a
+dynamic inspection or store profile `allStores` scope to a nonempty fixed subset, pass `confirmLoseFutureStores: true`; even listing
+every current store loses future-store coverage. Re-read the live account and its version before
+writing, and never blindly retry a conflict or an unknown outcome.
 
 Read current directories/configuration before writing. The service registers fixed categories at
 onboarding and through release migration for existing organizations. Registration preserves existing
@@ -146,9 +167,12 @@ grants. New organizations start in enabled mode. Use IDs returned by the categor
 `fixed:…` IDs or create an evidence category to replace a missing fixed category. If the service
 still reports a missing fixed category, report incomplete service initialization to its operator.
 Readable fixed categories require administrator-declared levels. In the directory candidate,
-`employee_profiles` requires its own level and grant for reading employee records. `delivery_ledger`
-retains its internal category identity and complete enterprise/store/source associations, without
-an administrator level or ordinary read grant. `ledger_pdf` keeps its own level and grants;
+`employee_profiles` requires its own level and grant for reading employee records. `store_profiles`
+requires its own level and store grants; roles do not grant it by default. Its writes also need
+current read coverage, the store's explicit write permission and an in-use store, and `allStores`
+is dynamic read-only. `delivery_ledger` retains its internal category identity and complete
+enterprise/store/source associations, without an administrator level or ordinary read grant.
+`ledger_pdf` keeps its own level and grants;
 existing stored internal levels are preserved and never open raw-ledger reads.
 Missing internal categories require operator attention.
 
