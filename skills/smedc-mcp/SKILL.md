@@ -498,12 +498,14 @@ needed, call `smedc_login` once. A memory-only launcher needs a fresh login afte
 - When present, `deviceLoginState` describes the device request on this connection.
   For `pending`, keep waiting without another browser or a business call, even if an
   older session exists. For `expired` or `failed`, stop waiting, explain the outcome
-  and resume only on an explicit new sign-in request. No link or pairing code is
+  and resume only on an explicit new sign-in request. A previous account may still
+  be authenticated. Never treat that as a successful switch or continue the intended
+  new account's work under the previous identity. No link or pairing code is
   needed for a status check. Older launchers omit this field: keep track of any
   pairing you already started and use the bounded check below.
 - The launcher polls in the background. Recheck `smedc_auth_status` on this connection
   during a bounded wait and when the employee returns. Do not start a second login.
-  Only `authenticated: true` confirms a session. If still unconfirmed at the end of the wait,
+  Require `authenticated: true` without a pending, failed, expired or activation state. If still unconfirmed at the end of the wait,
   report the pending step and keep the original request for resumption.
 - On `activationRequired: true` or `ACCOUNT_NOT_ACTIVATED`, stop automatic retries. Direct
   the employee to the activation contact on the official page, then sign in after activation.
