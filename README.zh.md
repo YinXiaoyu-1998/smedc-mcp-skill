@@ -4,6 +4,8 @@
 已验证的安装包版本见核心 Skill 元数据。
 当前安装权威入口为 [SKILL.md](skills/smedc-mcp/SKILL.md)。[English](README.md)。
 
+想确认能否使用，直接问智能体“这台电脑上的企业智脑能用吗？”它会检查本机安装、当前连接和实际加载的工具。检查本身不会启动登录或升级。使用在线功能时，如需登录，只在官方页面核对设备并确认，回到原会话即可继续。
+
 ## 范围与文档
 
 核心 Skill 负责官方 launcher 安装、浏览器登录、受权上传／查询和错误恢复。
@@ -20,7 +22,7 @@
 | 查询人员和部门 | [员工与业务目录](skills/smedc-mcp/references/employee-directory.md) |
 | 按 SKU 更新菜品、归属部门或删除目录行 | [菜品目录批量维护](skills/smedc-mcp/references/dish-catalog.md) |
 | 导入总部套餐、查询实际子菜销售与门店映射 | [套餐组成与销售](skills/smedc-mcp/references/combo-sales.md) |
-| 菜单来源、逐单关联、权限与版本检查 | [菜单数据候选契约，当前安装版本尚不支持](skills/smedc-mcp/references/menu-analysis.md) |
+| 菜单来源、逐单关联、权限与版本检查 | [菜单数据与逐单关联使用条件](skills/smedc-mcp/references/menu-analysis.md) |
 | 确认上传结果、恢复中断操作与查询任务历史 | [导入回执与任务历史](skills/smedc-mcp/references/job-history.md) |
 | 配置或恢复三项可选定时任务 | [企业工作流](skills/smedc-mcp/references/enterprise-workflows.md) |
 | 填报巡检卷或维护模板 | [巡检工具与权限](skills/smedc-mcp/SKILL.md#inspection-questionnaires) |

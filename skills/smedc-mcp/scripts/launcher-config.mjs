@@ -248,6 +248,7 @@ async function preflight(layout, lockHash) {
     return {
       ok: true,
       generation: path.basename(layout.prefix),
+      activationRecorded: readSlot(layout, "active.json", lockHash)?.prefix === layout.prefix,
       nodeVersion: layout.nodeVersion,
       launcherVersion: layout.version,
       serviceOrigin: origin,
@@ -441,7 +442,12 @@ async function main(op) {
   if (op === "inventory") return inventory(target);
   if (op === "install" || op === "activate") {
     const mutex = path.join(target.root, "runtime", "install.lock");
-    mkdirSync(mutex, { mode: 0o700 });
+    try {
+      mkdirSync(mutex, { mode: 0o700 });
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      throw new Error("Launcher installation locked. Check the existing upgrade before resuming.");
+    }
     try {
       const current = resolve();
       if (current) {
@@ -459,6 +465,7 @@ async function main(op) {
               "Recheck the exact generation before activating"
             );
             save(current, "active.json", lockHash);
+            result.activationRecorded = true;
             rmSync(path.join(current.root, "runtime", "prepared.json"), { force: true });
           }
           return result;
