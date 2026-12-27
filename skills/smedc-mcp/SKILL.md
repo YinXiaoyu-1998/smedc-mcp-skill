@@ -495,6 +495,12 @@ needed, call `smedc_login` once. A memory-only launcher needs a fresh login afte
   not open, provide the returned first-party `verificationUriComplete` once in the employee's
   private channel. If unavailable, provide `verificationUri` with the displayed pairing
   `userCode`. Never ask them to send a code back, paste credentials, or share the link.
+- When present, `deviceLoginState` describes the device request on this connection.
+  For `pending`, keep waiting without another browser or a business call, even if an
+  older session exists. For `expired` or `failed`, stop waiting, explain the outcome
+  and resume only on an explicit new sign-in request. No link or pairing code is
+  needed for a status check. Older launchers omit this field: keep track of any
+  pairing you already started and use the bounded check below.
 - The launcher polls in the background. Recheck `smedc_auth_status` on this connection
   during a bounded wait and when the employee returns. Do not start a second login.
   Only `authenticated: true` confirms a session. If still unconfirmed at the end of the wait,
@@ -509,7 +515,8 @@ Use the platform bootstrap’s `config` output for the complete stdio entry and 
 
 ## Browser Login And Normal Use
 
-Check `smedc_auth_status` when the session is unknown. Reuse an authenticated session.
+Check `smedc_auth_status` when the session is unknown. Handle a reported pending, expired
+or failed device request first. Otherwise reuse an authenticated session.
 For an interactive online request, follow [device login](#device-code-login-flow) on
 `authenticated: false` without an activation block or pending pairing, or when the
 business tool returns `AUTHENTICATION_REQUIRED`. Keep local-only and unattended work
