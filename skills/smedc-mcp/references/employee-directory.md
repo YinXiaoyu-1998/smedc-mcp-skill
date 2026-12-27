@@ -38,3 +38,25 @@ Monthly profit statements use only the returned directory UUID and version. For 
 name, return the service's validation failure and source location so the submitter can correct the
 source. Review workflows use their existing platform mapping before submitting the SMEDC
 `storeName`.
+
+## Attendance identity
+
+With launcher 0.39.0 or later and matching service support, current administrators who
+can edit the selected employee's record can manage that employee's attendance identities.
+Use the existing directory tools with the same `request` envelope.
+
+- Call `query_employee_directory` with `action: "identity"`, `enterpriseKey` and
+  `employeeUid`. Use the returned identity `version`, eligible login accounts and WeCom
+  status. Choose the account explicitly and resolve ambiguous identities before writing.
+- Call `manage_employee_directory` with `action: "bind_account"`, the same enterprise
+  and employee, `expectedVersion` from the identity read and the selected `userAccountId`.
+  Explicitly pass `userAccountId: null` to remove the account binding.
+- Use `pair_wecom` or `unbind_wecom` with the same enterprise, employee and current
+  identity `expectedVersion`. Share the returned short-lived pairing code only with
+  the selected employee. They send `绑定打卡 <配对码>` in a private chat to this enterprise's
+  selected attendance robot. After pairing they send `打卡` alone to record a punch.
+  Re-read `identity` to confirm pairing. Keep codes out of shared notes and logs.
+
+The employee record keeps the same UID. Attendance identity and live store workforce
+permissions are checked separately. For ordinary attendance and self-service, see
+[workforce and self-service punches](workforce.md).

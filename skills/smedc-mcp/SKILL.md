@@ -7,6 +7,7 @@ description: >-
   需要菜单分析数据准备、盈利结构诊断、一帅九将、SKU 精简或季度上新时，按需求找到对应的本地配套技能。
   员工要维护总部套餐、查询实际售出的套餐子菜或核对其部门归属时也使用本技能。
   用户要查看或维护企业智脑（SMEDC）门店资料（位置楼层、面积、租金或平面图附件）时也使用本技能。
+  用户要管理门店排班、核对考勤、审批补卡或本人打卡时也使用本技能。
   用户要求更新 smedc-mcp 或 smedc-mcp-skill 这个 skill 时也使用本技能。
   用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
   用户查询组织保质期对照表、管理员上传物品保质期 CSV 时也使用本技能。
@@ -87,6 +88,14 @@ For store address, floor, area, rent or floor-plan attachments, read
 Verify the matching service and live grants before use. Ordinary employees need no
 inspection or admin permission. Check each store's `canWrite` before editing.
 Dynamic all-store read access never grants write access by itself.
+
+## Workforce and self-service punches
+
+For store scheduling, attendance, corrections or an employee asking to punch now, use
+[workforce and self-service punches](references/workforce.md). Confirm the connected host
+advertises the requested action and the service returns the current scope. Attendance
+identity pairing is documented under [employee directories](references/employee-directory.md).
+Dated business-day rules are maintained under [store profiles](references/store-profiles.md).
 
 ## Enterprise Onboarding And New Account Permissions
 
