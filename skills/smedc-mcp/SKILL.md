@@ -19,7 +19,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.37.0
+  launcher-package: smedc-mcp-launcher@0.38.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -80,14 +80,13 @@ platform reply-status extension (`replyStatus` / `replyStatuses`) and optional p
 (`feedbackId`); use them only after confirming the
 matching service rollout and tenant configuration. Local draft/approval labels are not service states.
 
-## Store Profiles (Candidate, Release Gated)
+## Store profiles
 
-For store address, floor, area, rent or floor-plan attachment work, read
-[store profiles](references/store-profiles.md). These candidate tools must be actually discovered
-by the current approved launcher and matching service; this reference does not establish
-availability, and the existing launcher pin stays unchanged. Ordinary employees need no
-inspection or admin permission. Check the live `store_profiles` permission and `canWrite`;
-an `allStores` selection is dynamic read-only.
+For store address, floor, area, rent or floor-plan attachments, read
+[store profiles](references/store-profiles.md). The pinned launcher supports these tools.
+Verify the matching service and live grants before use. Ordinary employees need no
+inspection or admin permission. Check each store's `canWrite` before editing.
+Dynamic all-store read access never grants write access by itself.
 
 ## Enterprise Onboarding And New Account Permissions
 
