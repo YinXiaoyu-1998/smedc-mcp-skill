@@ -50,8 +50,7 @@ errors do not authorize changing grants, category levels or tenant mode.
 
 ## Store profile candidates
 
-After the current approved launcher and matching service actually discover the candidate
-store-profile tools, `get_my_permissions {}` also returns
+With a matching launcher and service, `get_my_permissions {}` also returns
 `storeProfileEnterprises: {read:[{enterpriseKey,enterpriseName}], write:[{enterpriseKey,enterpriseName}]}`.
 Use `read` for queries and `write` for changes or uploads. Validate an explicit enterprise
 against that operation's list; if unnamed, use a sole candidate and report it, ask when several

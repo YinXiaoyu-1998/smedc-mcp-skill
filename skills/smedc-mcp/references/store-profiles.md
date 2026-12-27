@@ -1,9 +1,9 @@
 # 门店资料（store_profiles）
 
-这些是候选工具。只有当前已批准的 launcher 与匹配服务实际发现 `query_store_profiles`、
-`manage_store_profile`、`upload_store_profile_attachment` 和
-`get_store_profile_attachment_download_url` 及相应输入分支后才可使用。保持核心 Skill 的现有
-launcher pin；本文不证明发布、部署或租户已启用，缺少工具或字段时报告版本缺口，不得绕过
+官方 launcher 0.38.0 起支持门店资料。先确认工具发现、服务版本和本人权限。
+查询用 `query_store_profiles`，维护用 `manage_store_profile`，上传用
+`upload_store_profile_attachment`，签发临时链接用
+`get_store_profile_attachment_download_url`。缺少工具或字段时说明版本缺口，不绕过
 launcher 直接请求服务。
 
 ## 权限与候选企业
