@@ -26,7 +26,20 @@ Configuration-only workflow capability 1.1.0 requires launcher 0.29.0 and workfl
 
 In 自动任务 → 每日美团入库, select the stores and datasets to collect, including 套餐销售统计 when needed. Submit each verified single-day original with its workflow upload binding and check for `published`. Employee reads of combo sales require the corresponding same-store `dishes` permission and clearance.
 
-For review operations, use workflow package 1.0.20 or a compatible newer patch. Collect and sync all selected stores and channels. Only stores with automatic replies enabled and included in the reply whitelist qualify for drafting, new-draft email and automatic publication. Email also requires enabled draft notifications. Do not request approval for collection-only reviews.
+For review operations, use workflow package 1.0.20 or a compatible newer patch. Collect and sync all selected stores and channels. Only stores with automatic replies enabled and included in the reply whitelist qualify for drafting, configured WeCom draft notifications and automatic publication. Do not request approval for collection-only reviews.
+
+Workflow email is disabled for all three tasks, including retries, migrations and recovery
+of older runs. Check `capability.workflowMail` for the service policy. A missing flag on an older
+service never authorizes email. Keep `draftNotification.enabled` and `delivery.enabled` false.
+Preserve historical addresses when editing unrelated settings. On `WORKFLOW_EMAIL_DISABLED`,
+explain “自动任务暂不支持邮件通知，请使用企业微信” and obtain a fresh preview with email off.
+Never connect a mailbox, request mail permissions, send messages by email or search sent mail.
+Read existing action receipts through the official workflow status tool. Preserve confirmed and
+unknown results without redispatch. Never mark unsent mail as delivered.
+
+Use only the configured `wecomNotification` or `wecomDelivery` targets. A missing or failed
+handoff never enables another channel. Keep local outputs even when delivery is disabled.
+Account activation, password and sign-in messages are separate system functions.
 
 Register the actual workflow package version. Preserve each frozen run and original action inventory.
 Use the original package unless the deployed service explicitly permits compatible recovery.
@@ -199,7 +212,7 @@ fails, leave settings intact and report the missing requirement. Never fall back
    save and read back the mode, week and targets. Never switch senders within a frozen run.
 
 The assigned host still schedules, generates, verifies and retains the final natural-week
-企业全景驾驶舱 HTML. Optional Gmail delivery remains independent and uses the same bytes.
+企业全景驾驶舱 HTML.
 For server mode, the companion uses the official launcher with the current run binding.
 
 ```text
@@ -259,13 +272,13 @@ with the current verified assignment/control binding returned by the service. It
 and snapshot remain fixed. Restrictive settings apply before the next new action and accumulate
 for unfinished runs; later expansion applies to a new run. Follow the companion's recovery recipe.
 
-First release supports macOS, Codex standalone local cron, IAB and authorized Gmail. Lack of
-Meituan login does not block basic SMEDC. Lack of Gmail does not block local report generation.
-Preparation checks and first real-run verification are separate; do not send test mail or publish
+First release supports macOS, Codex standalone local cron and IAB. Lack of
+Meituan login does not block basic SMEDC.
+Preparation checks and first real-run verification are separate; do not send test notifications or publish
 customer replies merely to test setup. Scheduled runs do not update their own package.
 
 A replacement computer reads existing central enterprise, store, delivery and group settings
-and confirmed receipts; only its local login, browser/mail connection, workspace and host task are
+and confirmed receipts; only its local login, browser connection, workspace and host task are
 new. It does not re-onboard the enterprise. Old-machine takeover and private three-task migration
 require the companion's source-bound preview, complete paged receipt import/readback, explicit
 assignment handoff and host readback. Do not replace or pause existing tasks during development
@@ -287,7 +300,7 @@ original workbook or treat a missing store/day as zero.
 
 Keep the approved installation pin. Launcher 0.37.0 is published and verified. Enable notifications only after confirming the assigned computer uses launcher 0.35.0 and workflow package 1.3.0 or compatible newer releases with the matching service. Verify the assigned installation, `serverWecom: true`, the workflow detail's `serverWecomDiscovery` and the `handoff_review` operation. Capability version 1.2.0 alone cannot prove support. Use the management page to select bound conversations. A conversation label carries no business restrictions.
 
-- In 自动任务 → 评价处理, email and WeCom are independent. Use the same eligible new drafts for both. For WeCom, select stores within the automatic reply whitelist for each group of recipients. Skip empty groups. Before publication, sync the verified original reviews and confirm the current run's `review_sync` action using `smedc_readback`. The companion submits `manage_workflow_run` with `operation.kind=handoff_review`, the run binding, `syncActionId`, `recordId`, `feedbackId` and `draft`. Up to 19 more items may be provided in `additionalDrafts`. Never pass destinations, a custom message or robot credentials. The draft is not a published merchant reply. The service deduplicates each review per conversation.
+- In 自动任务 → 评价处理, for new drafts, select stores within the automatic reply whitelist for each group of recipients. Skip empty groups. Before publication, sync the verified original reviews and confirm the current run's `review_sync` action using `smedc_readback`. The companion submits `manage_workflow_run` with `operation.kind=handoff_review`, the run binding, `syncActionId`, `recordId`, `feedbackId` and `draft`. Up to 19 more items may be provided in `additionalDrafts`. Never pass destinations, a custom message or robot credentials. The draft is not a published merchant reply. The service deduplicates each review per conversation.
 - In 自动任务 → 每日美团入库, select the recipients of the entire scheduled result. Report true per-dataset observations and unresolved items. Only a final `finish` triggers the summary, including failed or blocked runs. Saving progress, resuming and manual backfills do not trigger it. Never attach originals or send a separate host notification.
 - In 台账下载中心, an enterprise administrator may configure store-to-conversation rules independently of personal PDF access. The enterprise retains these rules when administrators change. Only eligible PDFs published by daily reconciliation are sent. Manual regeneration and operator backfills are excluded. Personal PDF access still requires current grants.
-- Inspect delivery receipts at the corresponding management entry. A handoff is not proof of receipt. Reconcile uncertain results in the original conversation before any recovery. Keep the weekly route and the original mail configuration independent.
+- Inspect delivery receipts at the corresponding management entry. A handoff is not proof of receipt. Reconcile uncertain results in the original conversation before any recovery.
