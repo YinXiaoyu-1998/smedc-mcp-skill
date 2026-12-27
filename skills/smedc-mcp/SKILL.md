@@ -552,17 +552,17 @@ Report the launcher's typed error in the employee’s language. For an inaccessi
 
 ## Typed Recovery
 
-| Condition                                     | Required response                                                                                                                                           |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `authentication_required`                     | Follow [device login](#device-code-login-flow) for interactive work. Retry the rejected operation only after confirmation, once.                              |
-| Browser cancelled, timed out, or login failed | Report the safe outcome. Do not reopen the browser automatically or retry the business operation.                                                           |
-| `service_unavailable`                         | Report that the official service cannot be reached. Do not start, repair, or diagnose service infrastructure.                                               |
-| `UPLOAD_ADMIN_REQUIRED`                       | Explain that the operation requires admin; nonretryable. Do not re-login, retry, read the file, or change clearance.                                        |
-| `DATASET_UPLOAD_RETIRED`                      | Dish-catalog file uploads are retired; do not retry the upload. For an authorized admin catalog change, read the local file and use `upsert_dish_catalog`.  |
-| `DISH_CATALOG_*` validation error             | Report the returned field and zero-based `rowIndexes`; correct the local rows or department names before resubmitting. Never drop rows silently.            |
-| `forbidden` or not-found                      | Treat the resource as unavailable to this employee; do not infer hidden data.                                                                               |
+| Condition                                     | Required response                                                                                                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `authentication_required`                     | Follow [device login](#device-code-login-flow) for interactive work. Retry the rejected operation only after confirmation, once.                           |
+| Browser cancelled, timed out, or login failed | Report the safe outcome. Do not reopen the browser automatically or retry the business operation.                                                          |
+| `service_unavailable`                         | Report that the official service cannot be reached. Do not start, repair, or diagnose service infrastructure.                                              |
+| `UPLOAD_ADMIN_REQUIRED`                       | Explain that the operation requires admin; nonretryable. Do not re-login, retry, read the file, or change clearance.                                       |
+| `DATASET_UPLOAD_RETIRED`                      | Dish-catalog file uploads are retired; do not retry the upload. For an authorized admin catalog change, read the local file and use `upsert_dish_catalog`. |
+| `DISH_CATALOG_*` validation error             | Report the returned field and zero-based `rowIndexes`; correct the local rows or department names before resubmitting. Never drop rows silently.           |
+| `forbidden` or not-found                      | Treat the resource as unavailable to this employee; do not infer hidden data.                                                                              |
 | `launcher_upgrade_required`                   | Explain the required update. Once authorized, follow upgrade and cleanup with the approved pin, verify reconnection and retry the rejected operation once. |
-| Local configuration/self-check failure        | Restore the backup only when the agent can do so safely; otherwise report the focused configuration failure. Never delete unrelated entries.                |
+| Local configuration/self-check failure        | Restore the backup only when the agent can do so safely; otherwise report the focused configuration failure. Never delete unrelated entries.               |
 
 ## Removal And Complete Uninstall
 
