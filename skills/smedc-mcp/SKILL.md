@@ -11,7 +11,7 @@ description: >-
   用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
   用户查询组织保质期对照表、管理员上传物品保质期 CSV 时也使用本技能。
   用户询问企业智脑门店巡检问卷、巡检照片或巡检配套 Skill 时也使用本技能。
-  安装或升级企业智脑（SMEDC）、选择企业自动任务或换电脑恢复工作流时也使用本技能。
+  安装、检查连接、登录、退出或升级企业智脑（SMEDC）、选择企业自动任务或换电脑恢复工作流时也使用本技能。
   企业入驻资料准备、新账号业务授权与管理员 MCP 权限配置时也使用本技能；不负责创建组织、账号或处理密码。
   Also use when users ask about optional SMEDC analysis, reporting, inspection, or extension skills.
   Also covers updating this skill from its official GitHub source and installing, configuring,
@@ -127,13 +127,16 @@ and any existing task definitions before reporting success.
 
 ## Optional Enterprise Workflows
 
-For first-time setup, optional automatic tasks, weekly report delivery settings (email or WeCom),
+For first-time setup, optional automatic tasks, weekly report delivery through WeCom,
 paused workflow recovery or another computer, read
 [enterprise workflow setup and release checks](references/enterprise-workflows.md). Introduce the
 three independently selectable workflows and report their status; basic SMEDC installation does
 not silently install them or create tasks. The companion owns their versioned runtime and complete
-private migration. Match the approved launcher and workflow package to the live service capability before setup or execution. Capability 1.1.0 uses the saved business configuration and current account permissions for each action. Upgrade existing automatic tasks in place with workflow package 1.0.19 or a compatible newer patch, preserving the registered installation and local schedules. Installation does not
-activate workflows or migrate existing tasks.
+private migration. Match the approved launcher and current companion manifest to the live service
+capability. Keep the registered installation and local schedules during an in-place upgrade.
+Each action uses the saved business configuration and current account permissions. Workflow
+email is disabled, including for recovery. Installation does not activate workflows or migrate
+existing tasks.
 
 ## Inspection Questionnaires
 
@@ -437,6 +440,13 @@ across all in-scope hosts. The agent performs setup without administrator access
 Node/npm installation, or changes to PATH. Never use a host's node, npx, global package or
 an old launcher shim as a fallback.
 
+For “装好了吗” or “能用吗”, inspect the host's loaded Skill, run the verified local
+`preflight`, compare the host entry and check live tool discovery. Report only the relevant
+stage and the next action in the employee's language. Check the session and the specific
+permission only for a requested online task. A status question alone never starts login,
+installation, upgrades or new workflows. Do not ask employees to find versions or paths
+the host can inspect.
+
 From the verified Skill directory run the platform bootstrap. Replace `install` with the
 other operations below as needed. Respect the host's execution policy.
 
@@ -454,8 +464,11 @@ sh scripts/bootstrap.sh install
    dependencies into a new directory if needed. It reuses a healthy copy. Require exit 0
    and `ok: true`. Keep the returned `generation` for this upgrade.
 2. **preflight** repeats the local version, native module, stdio handshake and tool checks.
-   It needs no credential and makes no remote service check. **config** emits the complete
-   stdio settings. Use the absolute Node command and both arguments exactly as returned.
+   It needs no credential and makes no remote service check. For both operations,
+   `activationRecorded: false` means the checked generation still needs host verification
+   and activation. A recorded activation alone cannot prove the host is running it.
+   **config** emits the complete stdio settings. Use the absolute Node command and both
+   arguments exactly as returned.
 3. Complete [host configuration and verification](references/host-configuration.md). For a
    general upgrade verify all existing integrations and tasks before cleanup. Run
    `activate <generation>` through the bootstrap only after validating that exact installation.
@@ -473,9 +486,29 @@ stage without credentials. A host's own MCP trust confirmation is separate.
 
 ## Device-Code Login Flow
 
-Use `smedc_login`. The employee confirms the agent identity and enters credentials only on the
-first-party verification page. Surface the link if the launcher cannot open a browser.
-A memory-only launcher needs a fresh login after restart.
+For online work, follow [session checks](#browser-login-and-normal-use) first. If sign-in is
+needed, call `smedc_login` once. A memory-only launcher needs a fresh login after restart.
+
+- `authenticated: false` with `flow: "device"` means the launcher is waiting for the employee.
+  Keep the same connection open. When `openedBrowser` is true, tell them once to check
+  the device name and approve only their own request on the official page. If the page did
+  not open, provide the returned first-party `verificationUriComplete` once in the employee's
+  private channel. If unavailable, provide `verificationUri` with the displayed pairing
+  `userCode`. Never ask them to send a code back, paste credentials, or share the link.
+- When present, `deviceLoginState` describes the device request on this connection.
+  For `pending`, keep waiting without another browser or a business call, even if an
+  older session exists. For `expired` or `failed`, stop waiting, explain the outcome
+  and resume only on an explicit new sign-in request. A previous account may still
+  be authenticated. Never treat that as a successful switch or continue the intended
+  new account's work under the previous identity. No link or pairing code is
+  needed for a status check. Older launchers omit this field: keep track of any
+  pairing you already started and use the bounded check below.
+- The launcher polls in the background. Recheck `smedc_auth_status` on this connection
+  during a bounded wait and when the employee returns. Do not start a second login.
+  Require `authenticated: true` without a pending, failed, expired or activation state. If still unconfirmed at the end of the wait,
+  report the pending step and keep the original request for resumption.
+- On `activationRequired: true` or `ACCOUNT_NOT_ACTIVATED`, stop automatic retries. Direct
+  the employee to the activation contact on the official page, then sign in after activation.
 
 ## Configure The Invoking Agent
 
@@ -484,14 +517,16 @@ Use the platform bootstrap’s `config` output for the complete stdio entry and 
 
 ## Browser Login And Normal Use
 
-Call `smedc_auth_status` before beginning work when the authentication state is unknown.
-If it reports `authentication_required`, call `smedc_login`. The launcher opens the system browser
-when one is available; otherwise it returns a first-party verification link that the agent must
-surface through the employee's current channel. Ask the employee to finish login only on that page
-and never request any credential in chat. The launcher returns only a safe outcome.
+Check `smedc_auth_status` when the session is unknown. Handle a reported pending, expired
+or failed device request first. Otherwise reuse an authenticated session.
+For an interactive online request, follow [device login](#device-code-login-flow) on
+`authenticated: false` without an activation block or pending pairing, or when the
+business tool returns `AUTHENTICATION_REQUIRED`. Keep local-only and unattended work
+free of browser prompts.
 
-After successful login, retry the employee's original business tool call exactly once. Do not
-retry repeatedly after browser cancellation or an unsuccessful login. Use
+Once signed in, continue the original request. Retry an operation explicitly rejected for
+authentication exactly once. For an uncertain write, reconcile its receipt first. Do not
+retry after cancellation or a failed login. Use
 `smedc_logout` only when the employee asks to sign out. With secure-store-backed custody it clears
 the shared SMEDC session for the current OS user, so all agents using that record are signed out.
 With memory-only Linux custody it clears only that launcher process's session; independently
@@ -526,17 +561,17 @@ Report the launcher's typed error in the employee’s language. For an inaccessi
 
 ## Typed Recovery
 
-| Condition                                     | Required response                                                                                                                                           |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `authentication_required`                     | Call `smedc_login`, wait for browser completion, then retry the original business operation once.                                                           |
-| Browser cancelled, timed out, or login failed | Report the safe outcome. Do not reopen the browser automatically or retry the business operation.                                                           |
-| `service_unavailable`                         | Report that the official service cannot be reached. Do not start, repair, or diagnose service infrastructure.                                               |
-| `UPLOAD_ADMIN_REQUIRED`                       | Explain that the operation requires admin; nonretryable. Do not re-login, retry, read the file, or change clearance.                                        |
-| `DATASET_UPLOAD_RETIRED`                      | Dish-catalog file uploads are retired; do not retry the upload. For an authorized admin catalog change, read the local file and use `upsert_dish_catalog`.  |
-| `DISH_CATALOG_*` validation error             | Report the returned field and zero-based `rowIndexes`; correct the local rows or department names before resubmitting. Never drop rows silently.            |
-| `forbidden` or not-found                      | Treat the resource as unavailable to this employee; do not infer hidden data.                                                                               |
-| `launcher_upgrade_required`                   | Install the skill-approved exact launcher version through the upgrade and cleanup procedure; retry the original operation once after verified reconnection. |
-| Local configuration/self-check failure        | Restore the backup only when the agent can do so safely; otherwise report the focused configuration failure. Never delete unrelated entries.                |
+| Condition                                     | Required response                                                                                                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `authentication_required`                     | Follow [device login](#device-code-login-flow) for interactive work. Retry the rejected operation only after confirmation, once.                           |
+| Browser cancelled, timed out, or login failed | Report the safe outcome. Do not reopen the browser automatically or retry the business operation.                                                          |
+| `service_unavailable`                         | Report that the official service cannot be reached. Do not start, repair, or diagnose service infrastructure.                                              |
+| `UPLOAD_ADMIN_REQUIRED`                       | Explain that the operation requires admin; nonretryable. Do not re-login, retry, read the file, or change clearance.                                       |
+| `DATASET_UPLOAD_RETIRED`                      | Dish-catalog file uploads are retired; do not retry the upload. For an authorized admin catalog change, read the local file and use `upsert_dish_catalog`. |
+| `DISH_CATALOG_*` validation error             | Report the returned field and zero-based `rowIndexes`; correct the local rows or department names before resubmitting. Never drop rows silently.           |
+| `forbidden` or not-found                      | Treat the resource as unavailable to this employee; do not infer hidden data.                                                                              |
+| `launcher_upgrade_required`                   | Explain the required update. Once authorized, follow upgrade and cleanup with the approved pin, verify reconnection and retry the rejected operation once. |
+| Local configuration/self-check failure        | Restore the backup only when the agent can do so safely; otherwise report the focused configuration failure. Never delete unrelated entries.               |
 
 ## Removal And Complete Uninstall
 

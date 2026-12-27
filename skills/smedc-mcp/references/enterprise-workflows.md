@@ -22,11 +22,13 @@ then verify live service capability and current administrator authorization befo
 If capability is unavailable, report that service gap. Do not substitute `latest`, raw JSON-RPC
 or a separate credentialed HTTP client.
 
-Configuration-only workflow capability 1.1.0 requires launcher 0.29.0 and workflow package 1.0.19 or a compatible newer patch. Check the approved installation pin and deployed capability before use. If the assigned installation is older, update the existing host tasks and recheck their recorded versions and readiness. Existing accounts keep their ordinary data permissions.
+Check the [current companion requirements](https://github.com/YinXiaoyu-1998/smedc-companion-skills/blob/main/skills/smedc-workflows/references/installation.md),
+the approved installation pin and the deployed capability for the requested action. Do not
+select an old package from a historical capability minimum. If the assigned installation is older, update the existing host tasks and recheck their recorded versions and readiness. Existing accounts keep their ordinary data permissions.
 
 In 自动任务 → 每日美团入库, select the stores and datasets to collect, including 套餐销售统计 when needed. Submit each verified single-day original with its workflow upload binding and check for `published`. Employee reads of combo sales require the corresponding same-store `dishes` permission and clearance.
 
-For review operations, use workflow package 1.0.20 or a compatible newer patch. Collect and sync all selected stores and channels. Only stores with automatic replies enabled and included in the reply whitelist qualify for drafting, configured WeCom draft notifications and automatic publication. Do not request approval for collection-only reviews.
+For review operations, collect and sync all selected stores and channels. Only stores with automatic replies enabled and included in the reply whitelist qualify for drafting, configured WeCom draft notifications and automatic publication. Do not request approval for collection-only reviews.
 
 Workflow email is disabled for all three tasks, including retries, migrations and recovery
 of older runs. Check `capability.workflowMail` for the service policy. A missing flag on an older
