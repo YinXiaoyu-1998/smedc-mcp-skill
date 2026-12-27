@@ -56,6 +56,26 @@ Web 专用的三档门店资料设置（无权限、可读、可修改）；具�
 
 本页示例使用合成 UUID、版本号、名称及路径，实际值取当前目录或查询结果。
 
+## 营业日（launcher 0.39.0 起）
+
+服务支持时，查询添加 `includeBusinessDay: true`。每家店的 `businessDay` 是查询
+`asOf` 生效的规则，未配置时为上海自然日（00:00 至次日 00:00），
+`effectiveFrom` 和规则 `version` 为 `null`。详情的 `businessDayHistory` 随
+`nextCursor` 翻页，含未来版本和被同日更新替代的版本。翻页保留 `asOf`、
+`includeBusinessDay`、门店及其他条件。摘要不展开历史。
+
+单店详情确认 `canWrite` 后，用 `manage_store_profile`，先传
+`command.action: "preview_business_day_rule"`。预览和保存都传
+`enterpriseKey`、`storeId`、`expectedVersion`（详情项的顶层 `version`）、
+`effectiveFrom`（营业日日期）、`startTime`、`endTime`（24 小时制 `HH:mm`）及
+`endDay`（`same_day` 或 `next_day`）。例如 08:00 至次日 03:00 用
+`startTime: "08:00", endTime: "03:00", endDay: "next_day"`。
+
+预览返回完整起止时刻及 `affectedPublishedDates`。确认生效日和受影响的已发布班表后，
+用同一组字段换成 `command.action: "save_business_day_rule"`。按返回日期提示排班人员
+复核重发，历史已发布班表保留原窗口。营业日修改沿用门店资料权限，人事管理可使用当前规则，
+修改权限仍以该店 `canWrite` 为准。
+
 ## 维护
 
 `manage_store_profile` 的入参为 `{ "command": { "action": ..., "enterpriseKey": ...,
