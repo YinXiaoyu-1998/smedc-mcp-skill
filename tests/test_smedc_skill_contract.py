@@ -237,7 +237,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertIn("Launcher 0.33.0 已发布", menu)
         self.assertIn("trace.json", menu)
         self.assertNotIn("pin cannot run it", workflow)
-        self.assertIn("launcher-package: smedc-mcp-launcher@0.39.0", self.skill_text)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.40.0", self.skill_text)
         self.assertFalse(launcher_versions(menu + workflow))
         for term in ("0.32.0", "1.2.0", "1.1.0", "meituan-daily-ingestion", "menuVersion: 1",
                      "hqAccountRef", "weeklyUpdates", "weekStart", "executionDate", "refreshId",
@@ -402,16 +402,16 @@ class SmedcSkillContractTests(unittest.TestCase):
         queries = [payload for name, payload in examples if name == "query_store_reviews" and "feedbackId" in payload]
         self.assertEqual("feedback-test-a", queries[0]["feedbackId"])
 
-    def test_attendance_labor_discovery_is_bilingual_and_candidate_gated(self) -> None:
+    def test_attendance_labor_discovery_is_bilingual_and_service_gated(self) -> None:
         metadata = self.skill_text.split("---", 2)[1]
         for term in ("乐才", "人效", "labor efficiency", "attendance", "smedc-download-lecai-attendance"):
             with self.subTest(term=term):
                 self.assertIn(term, metadata)
         for term in ("考勤", "人效", "labor efficiency"):
             self.assertIn(term, self.openai_yaml)
-        self.assertIn("launcher-package: smedc-mcp-launcher@0.39.0", metadata)
-        self.assertNotIn("smedc-mcp-launcher@0.40.0", self.skill_text)
-        for term in ("0.40.0", "candidate", "matching service", "native host tool discovery"):
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.40.0", metadata)
+        self.assertNotIn("0.40.0 is a candidate", self.skill_text)
+        for term in ("0.40.0", "This Skill installs", "matching service", "native host tool discovery"):
             self.assertIn(term, self.skill_text)
         for document, term in ((self.readme_text, "labor efficiency"), (self.readme_zh_text, "人效")):
             self.assertIn("references/workforce.md", document)
@@ -423,7 +423,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         guide = read(SKILL_ROOT / "references" / "enterprise-workflows.md")
         flat = " ".join(guide.split())
         for term in (
-            "launcher 0.40.0 candidate", "not a claim that it is live",
+            "launcher 0.40.0 or later", "Check the active installation",
             "matching service capability", "native tool discovery",
             "Workflow package 1.4.0", "later compatible package",
             "`meituan-daily-ingestion`", "optional `lecai`", "empty `stores` list",

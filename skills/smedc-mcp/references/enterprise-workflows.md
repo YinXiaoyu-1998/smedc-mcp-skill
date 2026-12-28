@@ -155,11 +155,9 @@ companion adapters. Leave existing installations and schedules intact when a req
 
 <a id="optional-lecai-attendance-source"></a>
 
-### Optional LeCai attendance source (launcher 0.40.0 candidate)
+### Optional LeCai attendance source (launcher 0.40.0 or later)
 
-This is a candidate path for the official launcher 0.40.0, not a claim that it is live. Keep the
-approved pin already in this Skill until a later official Skill revision supplies a new approved
-one. Use it only after the matching service capability and the invoking host's native tool
+Check the active installation before enabling Lecai. Use it only after the matching service capability and the invoking host's native tool
 discovery expose the required source, action and input schema. Otherwise report the version or
 capability gap. Workflow package 1.4.0 or a later compatible package is required. Check the
 companion manifest, assigned installation and live capability together before setup or execution.
