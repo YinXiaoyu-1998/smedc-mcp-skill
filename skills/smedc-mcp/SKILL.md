@@ -208,11 +208,11 @@ access; a companion owns its business-specific analysis and deliverables.
   Give the recommendation, numbers and next action directly. Put methodology and exclusions
   in one collapsed end card. Omit repetitive disclaimers from reports and chat.
 - [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance)
-   downloads and validates LeCai daily attendance, hourly loan details and department attendance
-   reconciliation on the assigned computer for the optional daily-workflow `lecai` source. Use it
-   with workflow package 1.4.0 or a later compatible release. Login stays in the local browser and
-   original workbooks stay local; only the minimal normalized input goes through the workflow-bound
-   import. It is optional and installed only on an explicit request.
+  downloads and validates LeCai daily attendance, hourly loan details and department attendance
+  reconciliation on the assigned computer for the optional daily-workflow `lecai` source. Use it
+  with workflow package 1.4.0 or a later compatible release. Login stays in the local browser and
+  original workbooks stay local; only the minimal normalized input goes through the workflow-bound
+  import. It is optional and installed only on an explicit request.
 - [`smedc-delivery-ledger`](https://github.com/YinXiaoyu-1998/smedc-companion-skills)
   coordinates service-generated daily ledger PDFs, ZIP download preparation, and receipt-linked
   quarantine-certificate photo operations after the archive capability is released and enabled.

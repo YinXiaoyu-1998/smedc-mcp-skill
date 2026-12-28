@@ -57,6 +57,7 @@
 官方 launcher 0.40.0 仍为候选版本。安装版本以核心技能元数据为准。只有另行批准的 pin、匹配的服务能力和宿主原生工具发现都确认所需的 action 与输入分支后，才可使用下列操作；未发现时说明版本或能力缺口，不改 pin、不自行升级，也不绕过工具发现。以下企业、门店、员工、标识和数值都是合成数据和合成样例。
 
 <a id="labor-efficiency-query"></a>
+
 ### 人效查询 `labor_efficiency`
 
 使用 `query_workforce` 的 `request`，例如：
@@ -83,6 +84,7 @@
 - 本查询只返回授权汇总，不提供个人考勤明细。外部考勤、乐才和人效计算不得伪造、回写或修改原生班表、原生打卡或审批。**原生本人打卡隔离**：员工的 `punch`、`mine` 和补卡仍使用原本人绑定及原审批关系；外部身份匹配不改变登录账号、企微配对、本人打卡或审批。
 
 <a id="external-attendance-import"></a>
+
 ### 外部考勤导入（仅已认领工作流）
 
 `manage_workforce` 的 `import_external_attendance` 只接受服务已认领并返回的当前工作流动作，不能用于手工上传、任意日期补采或员工本人打卡。先用 `get_workflow_status` 和冻结动作核对原 `workflowId`、`runId`、`actionId`、`installationId`、`assignmentEpoch`、`controlVersion`，并原样传入 `workflowAction`。不要构造、复用过期或扩大旧动作绑定；只有服务能力和宿主原生工具发现都露出该 action 及输入分支时才可用。

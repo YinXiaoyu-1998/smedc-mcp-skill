@@ -154,6 +154,7 @@ companion adapters. Leave existing installations and schedules intact when a req
   account changes, archive restoration or second weekly schedule.
 
 <a id="optional-lecai-attendance-source"></a>
+
 ### Optional LeCai attendance source (launcher 0.40.0 candidate)
 
 This is a candidate path for the official launcher 0.40.0, not a claim that it is live. Keep the
