@@ -191,9 +191,10 @@ discoveredAt, stores: [{code, path, departments}]}`. Use the same observed UTC t
   old. Any signed-in Lecai operator who covers the target stores may run it. Do not collect
   extra visible stores. Stop affected attendance work on missing or inconsistent scope and
   continue independent Meituan work.
-- `departments[]` entries are `{path, departmentId, provider}`; `provider` is `lecai` or `meituan`.
-  Multiple external departments may map to one SMEDC standard department. These mappings do not
-  override an employee's maintained SMEDC department. Hourly work is an employment type.
+- Optional employee department suggestions use `departments[]` entries of `{path, departmentId}`.
+  Use a discovered Lecai path and an SMEDC department. An empty list is valid. The suggestion
+  helps a person complete an employee profile and cannot change its confirmed department.
+  Sales attribution uses only the authorized SMEDC dish catalog. Report unmatched sales separately.
 
 Check capability `lecai: true` and a compatible workflow service version (1.3.0 or newer).
 A scheduled run keeps `snapshot.window` unchanged and derives optional
