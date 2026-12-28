@@ -79,6 +79,7 @@
 
 - `storeIds` 只传当前已授权的正式门店 UUID。`startDate` 和 `endDate` 为包含端点的日期；`grain` 为 `day`、`half_hour`、`hour` 或 `meal`。`byDepartment` 控制是否按标准部门返回，`departmentIds` 可选地收窄部门。网页和员工 MCP 使用同一查询和结果口径。
 - 响应包含 `action: "labor_efficiency"`、`rows`、`totals`、`nextCursor` 和 `warnings`。每次最多 31 天、93 个店日，逐页按同一条件传 `cursor`，不重复累加 `totals`。每行包含 `storeId`、`day`、`departmentId`、`departmentName`、`bucket`、`source`、`sales`、`orders`、`people`、`seconds`、`plannedSeconds`、`unassignedSeconds`、`unlocatedSeconds`、`unassignedSales`、`salesPerHour`、`ordersPerHour`、`salesPerPerson`、`ordersPerPerson`、`coverage`、`warnings` 和 `version`。`bucket` 为 `day` 或服务返回的时间标签；`source` 为 `lecai` 或 `native`；`coverage` 为 `complete`、`partial` 或 `unavailable`。
+- `seconds` 和 `people` 全部未知时为 `null`。部分可核实时显示已知小计，`unknownPeople` 单列未知人数或人日。真实零按零显示。筛选部门时，`unassigned: true` 的待归属金额和工时另列，不加入选中部门合计。
 - 菜品销售的部门归属只认企业智脑菜品库。按营业日核对菜品编码和规格，无法在授权范围内确认时标为待归属，保留在整店合计中。请核对菜品库的读取权限、匹配情况和部门信息。乐才的部门建议仅用于补全员工档案。
 - 每个店日只采用一种工时来源，不把 `lecai` 与 `native` 相加，也不在所选来源缺失时改用另一方。`plannedSeconds` 是计划工时，不能代替 `seconds`。`seconds`、可定位区间、`unassignedSeconds`、`unlocatedSeconds`、`unassignedSales` 与 `sales`、`orders` 分别解释；`null` 表示未知或不可计算，不能当零，零分母也不产生 0 人效。不要用平均比率倒推合计、均摊缺卡或做完整排名；沿用返回的 `version`、`warnings` 和覆盖说明可比性。
 - 查询前、提交前以及把结果交付给员工或写入报告前，都要复核当前权限。人效使用**当前门店人事授权与所需销售类别授权的交集**（intersection）；管理员身份不隐含数据读取权。无权门店不得进入查询、合计、警告或差额。撤权或出现旧游标后，重新读取并丢弃旧结果，也不从其他权限推断无权内容。
@@ -112,9 +113,9 @@
 ```
 
 - `file.encoding` 为 `path`，`file.path` 指官方 launcher 可在指定电脑读取的规范化 JSON。不要上传原表、截图、登录信息、凭据或无关个人资料，也不要把员工姓名、工号或打卡明细写进日志、摘要和通知。
-- 规范化 JSON 为 `{companyRef, observedAt, days:[{storeId, day, rows:[...]}]}`。`observedAt` 是带时区偏移的完整 ISO 时间。每行含 `externalId`、`name`、`path`、`actualSeconds`、`shifts`、`punches`，以及可选 `identityConflict`、`plannedSeconds`、`dueSeconds`、`status`、`locked`、`confirmed`、`attendancePath`、`employmentType`、`loan`、`homeStoreId`。`actualSeconds` 可为 `null`；`shifts` 与 `punches` 的 `start`、`end` 是带时区的完整 ISO 日期时间或 `null`。保留空端点和跨夜事实，不要发送裸 HH:mm 或改写日期。
+- 规范化 JSON 为 `{companyRef, observedAt, days:[{storeId, day, coverage:[{path, rows, zeroConfirmed?}], rows:[...]}]}`。`observedAt` 是带时区偏移的完整 ISO 时间。每行含 `externalId`、`name`、`path`、`actualSeconds`、`shifts`、`punches`，以及可选 `identityConflict`、`plannedSeconds`、`dueSeconds`、`status`、`locked`、`confirmed`、`attendancePath`、`employmentType`、`loan`、`homeStoreId`。`actualSeconds` 可为 `null`；`shifts` 与 `punches` 的 `start`、`end` 是带时区的完整 ISO 日期时间或 `null`。保留空端点和跨夜事实，不要发送裸 HH:mm 或改写日期。
 - 行的 `path` 必须是已核实的来源路径。`loan: true` 的 `day.storeId` 是实际工作店，行的 `path` 是该工作店路径，且必须提供 `homeStoreId`；只有已核实、互不重叠的借调区间才提交。不能凭推测把同一段投入在两个店都写入。
-- 每批只含同一日的一家或多家门店，借调两端一起提交。规范 JSON 上限 768 KiB，每批最多 100 店，每店最多 1,000 行。只提交已核验的完整日；完整日一行也没有属于缺口，不能提交。部分导出、缺日、未知或未确认都不算已完成的零，也不能清空已有数据。
+- 每批只含同一日的一家或多家门店，借调两端一起提交。规范 JSON 最多 16 MiB、1,000 店、每店 20,000 行。launcher 自动按每块最多 768 KiB、100 店、每店 1,000 行传输，服务核齐所有分块后一次生效。不要手工拆开关联组。逐个来源根节点填写 `coverage`，行数含日结和借调。仅当该节点该日独立核实已经收档且普通日结明确零行，才允许 `zeroConfirmed: true`。部分导出、缺日、未知或未确认都不算已完成的零，也不能清空已有数据。
 - 已认领的动作身份是 `{kind: "attendance", companyRef, storeNames, window: {startDate, endDate}, sourceHash}`。`sourceHash` 是规范化 JSON 文件字节（不含结尾换行）的 SHA-256，每次运行按原轮冻结内容计算；不要另算或改写旧动作的摘要。`window` 的起止日期必须是冻结的 `snapshot.lecaiWindow` 中的同一天。
 - 成功响应为 `{action: "import_external_attendance", receiptId, created, linked, pending, days: [{storeId, day, version, changed, rows}]}`。成功提交会自动确认对应的服务工作流动作，不需要再用 `record_workflow_action` 另记确认。响应丢失或结果不明时，用原 `workflowId` 和 `runId` 调 `get_workflow_status` 查动作索引，用 `record_workflow_action` 的 `get` 回读服务回执并核对原绑定；先查后重试。相同内容不增量累加，晚到的旧批次不能覆盖新版本。
 - 来源配置与七日窗口见[每日任务的乐才来源](enterprise-workflows.md#optional-lecai-attendance-source)。本地下载、字段和验证由 `smedc-download-lecai-attendance` 配套技能负责，工作流包为 1.4.0 或后续兼容版本。

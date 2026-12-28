@@ -83,7 +83,9 @@ enterpriseKey, storeId}`. The response has `issues[]`; each issue has `id`, `ver
 `reason: "linked"` records. Call `manage_employee_directory` `resolve_identity` with the same
 enterprise and store plus the issue `id` and current `expectedVersion`. Pass an existing
 `employeeUid` to link, or `employeeUid: null` to confirm a new person and create a pending
-employee. It returns `{employeeUid}`. Reread the issue after a version conflict and verify the
+employee. A verified name change can be confirmed with the existing UID when the reason is
+`changed`. A transfer does not rewrite previously confirmed store or department history.
+It returns `{employeeUid}`. Reread the issue after a version conflict and verify the
 employee.
 Do not choose by name alone or resolve outside current directory authorization; store workforce
 management permission does not add general directory editing authority.

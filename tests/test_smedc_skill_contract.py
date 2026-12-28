@@ -430,7 +430,8 @@ class SmedcSkillContractTests(unittest.TestCase):
             "companyRef", "accountRef", "storeName", "fromDay", "untilDay",
             "{path, departmentId}", "only the authorized SMEDC dish catalog",
             "exact slash-delimited parent store nodes", "include descendants",
-            "lecaiDiscovery", "operatorName", "orgCodes", "读取乐才门店",
+            "lecaiDiscovery", "operatorName", "orgCodes", "读取乐才门店", "lecaiAware",
+            "operation.expectedVersion", "attendanceCounts", "original file",
             "snapshot.window", "snapshot.lecaiWindow", "window.endDate", "minus 6 days",
             "Only a scheduled run", "backfills", "resumed run",
             "kind: \"attendance\"", "sourceHash",
@@ -462,7 +463,7 @@ class SmedcSkillContractTests(unittest.TestCase):
             "storeId", "day", "departmentId", "departmentName", "bucket", "source",
             "sales", "orders", "people", "seconds", "plannedSeconds", "unassignedSeconds",
             "unlocatedSeconds", "unassignedSales", "salesPerHour", "ordersPerHour",
-            "salesPerPerson", "ordersPerPerson", "coverage", "warnings", "version",
+            "salesPerPerson", "ordersPerPerson", "coverage", "warnings", "version", "unknownPeople",
         ):
             with self.subTest(field=field):
                 self.assertIn(f"`{field}`", guide)
@@ -480,7 +481,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertEqual(imported["file"]["encoding"], "path")
         self.assertTrue(imported["file"]["path"].startswith("/synthetic/"))
         for phrase in ("record_workflow_action", "不含结尾换行", "receiptId", "created",
-                       "linked", "pending", "changed", "rows"):
+                       "linked", "pending", "changed", "rows", "zeroConfirmed", "16 MiB"):
             self.assertIn(phrase, guide)
 
     def test_employee_completion_and_identity_issue_contract_is_documented(self) -> None:

@@ -164,6 +164,14 @@ discovery expose the required source, action and input schema. Otherwise report 
 capability gap. Workflow package 1.4.0 or a later compatible package is required. Check the
 companion manifest, assigned installation and live capability together before setup or execution.
 
+After verifying the local launcher and its tool schema, supply `lecaiAware: true` inside
+`query_enterprise_workflows.query` and at the top level of `get_workflow_status`,
+`record_workflow_action` reads, workflow change previews and saves. The companion native
+adapter uses the verified `officialBinding.launcherVersion` to opt in. Legacy readers receive
+the original 1.2.0 capability and no attendance fields. Keep existing task pins until an
+authorized upgrade. Recheck the selected stores' workforce and employee record grants at
+preview and save. A first activation cannot select dates before the rolling window.
+
 The existing `meituan-daily-ingestion` configuration accepts optional `lecai` in its daily
 configuration. Omitting it on an update preserves the current setting. On first setup, absent means no integration and an empty `stores` list means no collection. It is
 not a shared integration: keep existing daily datasets, historical sources, task identity, local
@@ -173,6 +181,8 @@ source implicitly. The configuration uses:
 - For “读取乐才门店”, use the assigned daily installation before enabling attendance. After
   local sign-in, let `smedc-workflows` compare the organization directory to the attendance
   selector. Use `get_workflow_status` to preserve other checks and first-run verification.
+  Copy the current installation version to `operation.expectedVersion` on every Lecai
+  observation, including failures. On conflict read the latest checks again. Do not retime a stale result.
   Submit `manage_workflow_installation` with `operation.kind=record_checks`, a ready
   `lecai` check and `operation.lecaiDiscovery` containing `{companyName, operatorName?,
 discoveredAt, stores: [{code, path, departments}]}`. Use the same observed UTC timestamp for
@@ -221,6 +231,12 @@ performs the local LeCai daily statement, hourly loan statement and department a
 reconciliation exports. Login stays in the local browser, original workbooks stay local, and
 only the minimal normalized batch reaches the bound workflow. A download alone is not an upload.
 Use `lecaiEnabled: true` when installing the selected daily source. Install this optional companion only on explicit request; reading this section installs nothing.
+
+Read the authorized run's `attendanceCounts` for created, linked, pending and incomplete counts.
+An identity pending on seven days counts once. Do not add daily counts or infer missing records
+when access is reduced. After loss of a response, reconcile the original action. Only resume
+a confirmed rejection or a still-open intent for the exact original file after the service grants
+a fresh claim. Never repeat confirmed writes or redispatch an unknown result.
 
 If LeCai preparation or transfer fails, continue the independent Meituan stages and retain the
 unfinished source scope. Do not add a schedule, silently extend authorization or recipients, or
