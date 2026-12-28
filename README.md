@@ -22,6 +22,8 @@ infrastructure or execute business reports.
 | Enterprise onboarding | [Admin UI entry](skills/smedc-mcp/references/tenant-onboarding.md) |
 | Permissions and controlled management | [Business authorization](skills/smedc-mcp/references/business-authorization.md) |
 | Employee and department lookup | [Employee and business directories](skills/smedc-mcp/references/employee-directory.md) |
+| Store workforce, attendance, labor efficiency and optional LeCai source | [Workforce and attendance](skills/smedc-mcp/references/workforce.md) |
+| Incomplete employee records and identity issues | [Employee and business directories](skills/smedc-mcp/references/employee-directory.md#incomplete-records-and-identity-issues) |
 | SKU updates, departments and deletions | [Dish catalog batch writes](skills/smedc-mcp/references/dish-catalog.md) |
 | Headquarters workbooks, combo sales and store mappings | [Combo catalog and sales](skills/smedc-mcp/references/combo-sales.md) |
 | Menu sources, permissions and verified order-level evidence | [Menu evidence and access requirements](skills/smedc-mcp/references/menu-analysis.md) |
@@ -78,6 +80,12 @@ self-check alone does not prove the host has reconnected to the new launcher.
 企业全景驾驶舱 (`smedc-business-analysis`), delivery ledger (`smedc-delivery-ledger`) and independent Meituan workflows. Install only
 requested companions. A core Skill-only refresh leaves companions in place. The [general upgrade procedure](skills/smedc-mcp/references/upgrade-cleanup.md) refreshes installed companions and updates existing tasks. Companions
 use this core Skill's approved launcher pin while owning their business workflows.
+
+The optional `lecai` attendance source for the existing daily workflow uses the
+[`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance)
+companion for local downloads and validation, together with `smedc-workflows` workflow package
+1.4.0 or a later compatible release. Launcher 0.40.0 is a candidate, not the approved pin. Confirm
+the approved Skill pin, matching service capability and current host tool discovery before use.
 
 For [local menu analysis](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析), use
 `smedc-restaurant-pos-cleaning` for data preparation and optional Excel delivery. For one offline
