@@ -170,13 +170,27 @@ not a shared integration: keep existing daily datasets, historical sources, task
 schedule and the original Meituan window unchanged. Do not create another task or select a
 source implicitly. The configuration uses:
 
-- `companyRef` is a stable cross-account tenant reference, distinct from `accountRef`. Do not use
-  an account name, display name or store name as its identity. `accountRef` references the
-  source login account; credentials stay on the assigned computer.
-- `stores[]` entries are `{storeId, storeName, paths, fromDay, untilDay?}`. `storeId` is the formal
-  store UUID. `paths` are exact slash-delimited parent store nodes and include descendants;
-  `untilDay` is inclusive. Multiple source nodes may resolve to one formal store. Each node has
-  one active target; overlapping parent and child nodes must not double-count.
+- For “读取乐才门店”, use the assigned daily installation before enabling attendance. After
+  local sign-in, let `smedc-workflows` compare the organization directory to the attendance
+  selector. Use `get_workflow_status` to preserve other checks and first-run verification.
+  Submit `manage_workflow_installation` with `operation.kind=record_checks`, a ready
+  `lecai` check and `operation.lecaiDiscovery` containing `{companyName, operatorName?,
+discoveredAt, stores: [{code, path, departments}]}`. Use the same observed UTC timestamp for
+  the check and readback. Report a failed check without the directory when login or access fails.
+  Keep credentials and staff data local. This action does not enable a store.
+- Re-read `query_enterprise_workflows` in detail mode. Show the business name, last observation
+  and visible store names. Ask the administrator to choose and confirm the corresponding SMEDC
+  stores. Use the returned `lecaiDiscovery.companyRef` and `companyName`. Never ask for an internal
+  reference or a typed path. Old `accountRef` values are historical metadata only.
+- `stores[]` entries are `{storeId, storeName, paths, orgCodes, fromDay, untilDay?}`. Use the
+  formal store UUID. Pair each observed path with its organization code at the same index.
+  The exact slash-delimited parent store nodes include descendants. Multiple nodes may resolve
+  to one store without overlap.
+  The last day is inclusive. Refresh the directory on the assigned computer before collection
+  and before adding or extending a mapping. The service accepts observations less than 24 hours
+  old. Any signed-in Lecai operator who covers the target stores may run it. Do not collect
+  extra visible stores. Stop affected attendance work on missing or inconsistent scope and
+  continue independent Meituan work.
 - `departments[]` entries are `{path, departmentId, provider}`; `provider` is `lecai` or `meituan`.
   Multiple external departments may map to one SMEDC standard department. These mappings do not
   override an employee's maintained SMEDC department. Hourly work is an employment type.

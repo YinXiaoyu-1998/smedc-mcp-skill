@@ -429,6 +429,7 @@ class SmedcSkillContractTests(unittest.TestCase):
             "`meituan-daily-ingestion`", "optional `lecai`", "empty `stores` list",
             "companyRef", "accountRef", "storeName", "fromDay", "untilDay", "provider",
             "exact slash-delimited parent store nodes", "include descendants",
+            "lecaiDiscovery", "operatorName", "orgCodes", "读取乐才门店",
             "snapshot.window", "snapshot.lecaiWindow", "window.endDate", "minus 6 days",
             "Only a scheduled run", "backfills", "resumed run",
             "kind: \"attendance\"", "sourceHash",
