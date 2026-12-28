@@ -226,6 +226,11 @@ Use the invoking host’s native stdio connection and the schemas of its discove
 
 ## Admin-Only Uploads (Evidence, Structured, Quarantine)
 
+Document indexing and search can be disabled on the server. If
+`upload_evidence_document` or `search_document_evidence` returns `RAG_DISABLED`,
+report that document retrieval is off. Stop retries and polling for that submission.
+Do not infer that no documents exist. Continue authorized structured data work independently.
+
 For evidence, structured data and quarantine originals, resolve an unknown role with
 `smedc_get_current_user` before reading any local file. Only an active admin may submit these
 uploads. Clearance governs reads: even at level 3, an account with role `employee` must stop before reading the original or attempting these uploads. Report `UPLOAD_ADMIN_REQUIRED` as a final denial. Inspection photo attachment
