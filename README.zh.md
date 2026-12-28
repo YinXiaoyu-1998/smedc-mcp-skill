@@ -77,7 +77,7 @@
 新配套技能由用户选择安装。仅刷新基础 Skill 时保留已安装的配套技能；通用升级按[升级规程](skills/smedc-mcp/references/upgrade-cleanup.md)刷新本机已安装的官方配套 Skill，并处理已有官方任务及所需依赖。
 Companion 使用核心 Skill 批准的 launcher pin，并各自维护业务流程。
 
-每日任务的可选 `lecai` 考勤来源使用配套技能 [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance) 在本机下载和校验，并配合 `smedc-workflows` 工作流包 1.4.0 或后续兼容版本。官方 launcher 0.40.0 仍为候选，并非已批准的 pin；使用前确认已批准的 Skill pin、匹配的服务能力与当前宿主工具发现。
+每日任务的可选 `lecai` 考勤来源使用配套技能 [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance) 在本机下载和校验，并配合 `smedc-workflows` 工作流包 1.4.0 或后续兼容版本。需要官方 launcher 0.40.0 或更新兼容版。使用前核对安装版本、匹配的服务能力与当前宿主工具发现。
 
 [本地菜单分析](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析)按交付物选择。只要 Excel 时，使用菜单分析数据准备（`smedc-restaurant-pos-cleaning`）。需要报告时，配合以下任一技能生成一份本地离线 HTML。
 

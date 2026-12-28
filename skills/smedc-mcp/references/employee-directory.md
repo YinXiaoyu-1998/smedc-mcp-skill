@@ -63,7 +63,7 @@ permissions are checked separately. For ordinary attendance and self-service, se
 
 ## Incomplete records and identity issues
 
-These are candidate branches for the official launcher 0.40.0. Use them only after an approved
+These branches require the official launcher 0.40.0 or later. Use them only after an approved
 launcher pin, matching service capability and the invoking host's native tool discovery expose
 the action and input fields. The current Skill pin alone does not establish availability.
 

@@ -24,7 +24,7 @@ description: >-
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
   credentials or service infrastructure.
 metadata:
-  launcher-package: smedc-mcp-launcher@0.39.0
+  launcher-package: smedc-mcp-launcher@0.40.0
   source-repository: https://github.com/YinXiaoyu-1998/smedc-mcp-skill
   source-path: skills/smedc-mcp
 ---
@@ -61,7 +61,7 @@ Use [employee and business directories](references/employee-directory.md) only a
 launcher discovers the tools and the operator has confirmed the matching service is available.
 Account permission calls also use the account field declared by the connected release.
 
-The candidate employee-directory branches for incomplete records and identity issues
+The employee-directory branches for incomplete records and identity issues
 (`includeIncomplete`, `incompleteOnly`, `list_identity_issues`, `resolve_identity`) require the
 additional launcher 0.40.0 service and tool-discovery gates in
 [incomplete records and identity issues](references/employee-directory.md#incomplete-records-and-identity-issues).
@@ -98,7 +98,7 @@ Verify the matching service and live grants before use. Ordinary employees need 
 inspection or admin permission. Check each store's `canWrite` before editing.
 Dynamic all-store read access never grants write access by itself.
 
-## Workforce, Attendance Sources And Labor Efficiency (0.40.0 Candidate)
+## Workforce, Attendance Sources And Labor Efficiency (0.40.0)
 
 For store scheduling, attendance corrections, an employee asking to punch now, labor-efficiency
 queries or the optional LeCai attendance source, use
@@ -110,7 +110,7 @@ business-day rules are maintained under [store profiles](references/store-profil
 The optional `lecai` source for the existing daily workflow and workflow package 1.4.0 or a later
 compatible package are described under
 [enterprise workflows](references/enterprise-workflows.md#optional-lecai-attendance-source).
-Launcher 0.40.0 is a candidate, not the approved pin recorded in this Skill. Use the new
+This Skill installs launcher 0.40.0. Use the new
 `labor_efficiency`, `import_external_attendance`, `list_identity_issues` and `resolve_identity`
 branches only after an approved launcher, a matching service and native host tool discovery
 expose the exact action and input schema. Otherwise report the version or capability gap; do not
@@ -173,7 +173,7 @@ email is disabled, including for recovery. Installation does not activate workfl
 existing tasks.
 
 For the optional, default-off LeCai attendance source within the existing daily task, read
-[the candidate source and its release gates](references/enterprise-workflows.md#optional-lecai-attendance-source);
+[the optional source and its requirements](references/enterprise-workflows.md#optional-lecai-attendance-source);
 it adds no fourth workflow or schedule.
 
 ## Inspection Questionnaires

@@ -84,7 +84,7 @@ use this core Skill's approved launcher pin while owning their business workflow
 The optional `lecai` attendance source for the existing daily workflow uses the
 [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance)
 companion for local downloads and validation, together with `smedc-workflows` workflow package
-1.4.0 or a later compatible release. Launcher 0.40.0 is a candidate, not the approved pin. Confirm
+1.4.0 or a later compatible release. Requires launcher 0.40.0 or later. Confirm
 the approved Skill pin, matching service capability and current host tool discovery before use.
 
 For [local menu analysis](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析), use
