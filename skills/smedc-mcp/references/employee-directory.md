@@ -60,3 +60,36 @@ Use the existing directory tools with the same `request` envelope.
 The employee record keeps the same UID. Attendance identity and live store workforce
 permissions are checked separately. For ordinary attendance and self-service, see
 [workforce and self-service punches](workforce.md).
+
+## Incomplete records and identity issues
+
+These are candidate branches for the official launcher 0.40.0. Use them only after an approved
+launcher pin, matching service capability and the invoking host's native tool discovery expose
+the action and input fields. The current Skill pin alone does not establish availability.
+
+`query_employee_directory` `list_employees` accepts optional `includeIncomplete: true` and
+`incompleteOnly: true`. Pass `includeIncomplete: true` to `get_employee` as well. When the
+incomplete view is enabled, `departmentId` and `departmentName` may be `null`, and the record may
+carry `incomplete` and `thirdPartyEmployeeIds`. A null department means unknown or not filled; it
+does not mean group scope. Completeness is separate from active/departed status. Complete the
+record through the existing `update_employee` with its current `expectedVersion`, and a valid
+department and store scope. Re-read after the update; do not create a duplicate. SMEDC's
+maintained department remains authoritative, not a source department. `thirdPartyEmployeeIds`
+identifies external sources and is not a login account.
+
+Use `query_employee_directory` `list_identity_issues` with `{action: "list_identity_issues",
+enterpriseKey, storeId}`. The response has `issues[]`; each issue has `id`, `version`, `name`,
+`externalId`, `reason`, `days` and `employeeUid`, which may be `null`. Issues include conflicts and
+`reason: "linked"` records. Call `manage_employee_directory` `resolve_identity` with the same
+enterprise and store plus the issue `id` and current `expectedVersion`. Pass an existing
+`employeeUid` to link, or `employeeUid: null` to confirm a new person and create a pending
+employee. It returns `{employeeUid}`. Reread the issue after a version conflict and verify the
+employee.
+Do not choose by name alone or resolve outside current directory authorization; store workforce
+management permission does not add general directory editing authority.
+
+On first import an unambiguous exact same-name active match within the same enterprise and confirmed home store is linked automatically. Future imports use the scoped external ID. A person with no candidates receives a new UID with department pending. Conflicts and former employees require review.
+
+Resolving an external attendance identity leaves login-account binding, WeCom pairing, native
+self-service punch and correction approvals separate. It must not change those identities or
+their relationships. Use only synthetic records in examples.

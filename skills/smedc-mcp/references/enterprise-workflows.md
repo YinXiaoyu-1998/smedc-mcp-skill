@@ -153,6 +153,66 @@ companion adapters. Leave existing installations and schedules intact when a req
   A blocked source leaves independent branches runnable. No unapproved historical collection,
   account changes, archive restoration or second weekly schedule.
 
+<a id="optional-lecai-attendance-source"></a>
+### Optional LeCai attendance source (launcher 0.40.0 candidate)
+
+This is a candidate path for the official launcher 0.40.0, not a claim that it is live. Keep the
+approved pin already in this Skill until a later official Skill revision supplies a new approved
+one. Use it only after the matching service capability and the invoking host's native tool
+discovery expose the required source, action and input schema. Otherwise report the version or
+capability gap. Workflow package 1.4.0 or a later compatible package is required. Check the
+companion manifest, assigned installation and live capability together before setup or execution.
+
+The existing `meituan-daily-ingestion` configuration accepts optional `lecai` in its daily
+configuration. Omitting it on an update preserves the current setting. On first setup, absent means no integration and an empty `stores` list means no collection. It is
+not a shared integration: keep existing daily datasets, historical sources, task identity, local
+schedule and the original Meituan window unchanged. Do not create another task or select a
+source implicitly. The configuration uses:
+
+- `companyRef` is a stable cross-account tenant reference, distinct from `accountRef`. Do not use
+  an account name, display name or store name as its identity. `accountRef` references the
+  source login account; credentials stay on the assigned computer.
+- `stores[]` entries are `{storeId, storeName, paths, fromDay, untilDay?}`. `storeId` is the formal
+  store UUID. `paths` are exact slash-delimited parent store nodes and include descendants;
+  `untilDay` is inclusive. Multiple source nodes may resolve to one formal store. Each node has
+  one active target; overlapping parent and child nodes must not double-count.
+- `departments[]` entries are `{path, departmentId, provider}`; `provider` is `lecai` or `meituan`.
+  Multiple external departments may map to one SMEDC standard department. These mappings do not
+  override an employee's maintained SMEDC department. Hourly work is an employment type.
+
+Check capability `lecai: true` and a compatible workflow service version (1.3.0 or newer).
+A scheduled run keeps `snapshot.window` unchanged and derives optional
+`snapshot.lecaiWindow: {startDate, endDate}` from `window.endDate` minus 6 days through
+`window.endDate`, inclusive: seven Shanghai dates on the
+frozen execution date. The first and later windows follow the same rule, and a resumed run keeps
+its original dates. Only a scheduled run derives this window; manual Meituan backfills, weekly
+refreshes and older runs do not create one. Never widen, slide or backfill LeCai dates yourself.
+
+The frozen workflow action identity is
+`{kind: "attendance", companyRef, storeNames, window: {startDate, endDate}, sourceHash}`.
+`sourceHash` is the SHA-256 of the canonical normalized JSON file bytes without a trailing
+newline. Confirm that action against the snapshot and the claimed `workflowAction` returned by
+the service; never fabricate or reuse a binding. `manage_workforce` `import_external_attendance`
+is workflow-bound only: it is not a manual upload, an arbitrary historical range or a
+self-service action. Follow the [external attendance import](workforce.md#external-attendance-import)
+rules for the request, normalized input and receipt. Submit one store or a group of linked stores
+per batch with complete days. Each action spans one date inside the frozen window. An empty
+export is a gap until verified. Loan rows use
+the working store and path with `homeStoreId`, and only verified non-overlapping allocations.
+
+[`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance)
+performs the local LeCai daily statement, hourly loan statement and department attendance
+reconciliation exports. Login stays in the local browser, original workbooks stay local, and
+only the minimal normalized batch reaches the bound workflow. A download alone is not an upload.
+Use `lecaiEnabled: true` when installing the selected daily source. Install this optional companion only on explicit request; reading this section installs nothing.
+
+If LeCai preparation or transfer fails, continue the independent Meituan stages and retain the
+unfinished source scope. Do not add a schedule, silently extend authorization or recipients, or
+claim success without the final receipt. A successful import auto-confirms its workflow action;
+use `get_workflow_status` first for an uncertain result. Report per-store-day versions, changed
+and row counts without employee-level details. Preserve old snapshots and do not let a late old
+batch overwrite a newer version.
+
 ### Weekly report delivery settings
 
 Read the selected business enterprise’s weekly workflow detail.

@@ -20,6 +20,8 @@
 | 企业入驻 | [管理员 UI 入口](skills/smedc-mcp/references/tenant-onboarding.md) |
 | 业务权限与受控管理 | [业务授权](skills/smedc-mcp/references/business-authorization.md) |
 | 查询人员和部门 | [员工与业务目录](skills/smedc-mcp/references/employee-directory.md) |
+| 门店排班、考勤、人效与可选乐才来源 | [门店人事与人效](skills/smedc-mcp/references/workforce.md) |
+| 员工待补全、身份问题与纠错 | [员工与业务目录](skills/smedc-mcp/references/employee-directory.md#incomplete-records-and-identity-issues) |
 | 按 SKU 更新菜品、归属部门或删除目录行 | [菜品目录批量维护](skills/smedc-mcp/references/dish-catalog.md) |
 | 导入总部套餐、查询实际子菜销售与门店映射 | [套餐组成与销售](skills/smedc-mcp/references/combo-sales.md) |
 | 菜单来源、逐单关联、权限与版本检查 | [菜单数据与逐单关联使用条件](skills/smedc-mcp/references/menu-analysis.md) |
@@ -74,6 +76,8 @@
 维护企业全景驾驶舱（`smedc-business-analysis`）、配送台账（`smedc-delivery-ledger`）和独立美团工作流。
 新配套技能由用户选择安装。仅刷新基础 Skill 时保留已安装的配套技能；通用升级按[升级规程](skills/smedc-mcp/references/upgrade-cleanup.md)刷新本机已安装的官方配套 Skill，并处理已有官方任务及所需依赖。
 Companion 使用核心 Skill 批准的 launcher pin，并各自维护业务流程。
+
+每日任务的可选 `lecai` 考勤来源使用配套技能 [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance) 在本机下载和校验，并配合 `smedc-workflows` 工作流包 1.4.0 或后续兼容版本。官方 launcher 0.40.0 仍为候选，并非已批准的 pin；使用前确认已批准的 Skill pin、匹配的服务能力与当前宿主工具发现。
 
 [本地菜单分析](skills/smedc-mcp/references/menu-analysis.md#本地菜单分析)按交付物选择。只要 Excel 时，使用菜单分析数据准备（`smedc-restaurant-pos-cleaning`）。需要报告时，配合以下任一技能生成一份本地离线 HTML。
 

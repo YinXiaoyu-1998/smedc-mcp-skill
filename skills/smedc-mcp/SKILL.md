@@ -7,7 +7,8 @@ description: >-
   需要菜单分析数据准备、盈利结构诊断、一帅九将、SKU 精简或季度上新时，按需求找到对应的本地配套技能。
   员工要维护总部套餐、查询实际售出的套餐子菜或核对其部门归属时也使用本技能。
   用户要查看或维护企业智脑（SMEDC）门店资料（位置楼层、面积、租金或平面图附件）时也使用本技能。
-  用户要管理门店排班、核对考勤、审批补卡或本人打卡时也使用本技能。
+  用户要管理门店排班、核对考勤、审批补卡或本人打卡，查看人效、比较门店或部门时段人力，
+  配置每日任务的可选乐才考勤来源，处理员工档案待补全或身份冲突时也使用本技能。
   用户要求更新 smedc-mcp 或 smedc-mcp-skill 这个 skill 时也使用本技能。
   用户询问 SMEDC 配套分析、报表或扩展 Skill，或想在组织内分享、查找、下载、替换或撤下 Skill 时使用。
   用户查询组织保质期对照表、管理员上传物品保质期 CSV 时也使用本技能。
@@ -15,6 +16,9 @@ description: >-
   安装、检查连接、登录、退出或升级企业智脑（SMEDC）、选择企业自动任务或换电脑恢复工作流时也使用本技能。
   企业入驻资料准备、新账号业务授权与管理员 MCP 权限配置时也使用本技能；不负责创建组织、账号或处理密码。
   Also use when users ask about optional SMEDC analysis, reporting, inspection, or extension skills.
+  Also use for attendance, labor efficiency, schedule and workforce queries, the optional LeCai
+  attendance source in daily workflows (smedc-download-lecai-attendance), incomplete employee
+  records, and employee identity issues.
   Also covers updating this skill from its official GitHub source and installing, configuring,
   and authenticating the official SMEDC remote MCP
   launcher (api.smedatacenter.xyz); accesses SMEDC through the launcher only and never exposes employee
@@ -57,6 +61,11 @@ Use [employee and business directories](references/employee-directory.md) only a
 launcher discovers the tools and the operator has confirmed the matching service is available.
 Account permission calls also use the account field declared by the connected release.
 
+The candidate employee-directory branches for incomplete records and identity issues
+(`includeIncomplete`, `incompleteOnly`, `list_identity_issues`, `resolve_identity`) require the
+additional launcher 0.40.0 service and tool-discovery gates in
+[incomplete records and identity issues](references/employee-directory.md#incomplete-records-and-identity-issues).
+
 ## Monthly profit statements (release gated)
 
 For 门店利润表, use [monthly profit statements](references/profit-statements.md) and the
@@ -89,13 +98,29 @@ Verify the matching service and live grants before use. Ordinary employees need 
 inspection or admin permission. Check each store's `canWrite` before editing.
 Dynamic all-store read access never grants write access by itself.
 
-## Workforce and self-service punches
+## Workforce, Attendance Sources And Labor Efficiency (0.40.0 Candidate)
 
-For store scheduling, attendance, corrections or an employee asking to punch now, use
-[workforce and self-service punches](references/workforce.md). Confirm the connected host
-advertises the requested action and the service returns the current scope. Attendance
-identity pairing is documented under [employee directories](references/employee-directory.md).
-Dated business-day rules are maintained under [store profiles](references/store-profiles.md).
+For store scheduling, attendance corrections, an employee asking to punch now, labor-efficiency
+queries or the optional LeCai attendance source, use
+[workforce, attendance and labor efficiency](references/workforce.md). Confirm the connected host
+advertises the requested action and the service returns the current scope. Attendance identity
+pairing is documented under [employee directories](references/employee-directory.md). Dated
+business-day rules are maintained under [store profiles](references/store-profiles.md).
+
+The optional `lecai` source for the existing daily workflow and workflow package 1.4.0 or a later
+compatible package are described under
+[enterprise workflows](references/enterprise-workflows.md#optional-lecai-attendance-source).
+Launcher 0.40.0 is a candidate, not the approved pin recorded in this Skill. Use the new
+`labor_efficiency`, `import_external_attendance`, `list_identity_issues` and `resolve_identity`
+branches only after an approved launcher, a matching service and native host tool discovery
+expose the exact action and input schema. Otherwise report the version or capability gap; do not
+change the pin or bypass discovery.
+
+Labor efficiency uses the intersection of current store-workforce authorization and the required
+sales-category read grants. An administrator role does not imply data access. External attendance
+import is bound to a claimed workflow action and leaves native schedules, punches, login or WeCom
+identity, and approvals unchanged. An employee's native self-service punch remains isolated. All
+examples are synthetic.
 
 ## Enterprise Onboarding And New Account Permissions
 
@@ -147,6 +172,10 @@ Each action uses the saved business configuration and current account permission
 email is disabled, including for recovery. Installation does not activate workflows or migrate
 existing tasks.
 
+For the optional, default-off LeCai attendance source within the existing daily task, read
+[the candidate source and its release gates](references/enterprise-workflows.md#optional-lecai-attendance-source);
+it adds no fourth workflow or schedule.
+
 ## Inspection Questionnaires
 
 For inspection context, filling sheets, photos or template maintenance, follow
@@ -178,6 +207,12 @@ access; a companion owns its business-specific analysis and deliverables.
   operator choices. Ask only for unresolved decisions that materially affect the request.
   Give the recommendation, numbers and next action directly. Put methodology and exclusions
   in one collapsed end card. Omit repetitive disclaimers from reports and chat.
+- [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance)
+   downloads and validates LeCai daily attendance, hourly loan details and department attendance
+   reconciliation on the assigned computer for the optional daily-workflow `lecai` source. Use it
+   with workflow package 1.4.0 or a later compatible release. Login stays in the local browser and
+   original workbooks stay local; only the minimal normalized input goes through the workflow-bound
+   import. It is optional and installed only on an explicit request.
 - [`smedc-delivery-ledger`](https://github.com/YinXiaoyu-1998/smedc-companion-skills)
   coordinates service-generated daily ledger PDFs, ZIP download preparation, and receipt-linked
   quarantine-certificate photo operations after the archive capability is released and enabled.

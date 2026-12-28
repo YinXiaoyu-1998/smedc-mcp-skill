@@ -402,6 +402,101 @@ class SmedcSkillContractTests(unittest.TestCase):
         queries = [payload for name, payload in examples if name == "query_store_reviews" and "feedbackId" in payload]
         self.assertEqual("feedback-test-a", queries[0]["feedbackId"])
 
+    def test_attendance_labor_discovery_is_bilingual_and_candidate_gated(self) -> None:
+        metadata = self.skill_text.split("---", 2)[1]
+        for term in ("乐才", "人效", "labor efficiency", "attendance", "smedc-download-lecai-attendance"):
+            with self.subTest(term=term):
+                self.assertIn(term, metadata)
+        for term in ("考勤", "人效", "labor efficiency"):
+            self.assertIn(term, self.openai_yaml)
+        self.assertIn("launcher-package: smedc-mcp-launcher@0.39.0", metadata)
+        self.assertNotIn("smedc-mcp-launcher@0.40.0", self.skill_text)
+        for term in ("0.40.0", "candidate", "matching service", "native host tool discovery"):
+            self.assertIn(term, self.skill_text)
+        for document, term in ((self.readme_text, "labor efficiency"), (self.readme_zh_text, "人效")):
+            self.assertIn("references/workforce.md", document)
+            self.assertIn("smedc-download-lecai-attendance", document)
+            self.assertIn(term, document)
+            self.assertIn("employee-directory.md#incomplete-records-and-identity-issues", document)
+
+    def test_lecai_daily_source_is_optional_windowed_and_workflow_bound(self) -> None:
+        guide = read(SKILL_ROOT / "references" / "enterprise-workflows.md")
+        flat = " ".join(guide.split())
+        for term in (
+            "launcher 0.40.0 candidate", "not a claim that it is live",
+            "matching service capability", "native tool discovery",
+            "Workflow package 1.4.0", "later compatible package",
+            "`meituan-daily-ingestion`", "optional `lecai`", "empty `stores` list",
+            "companyRef", "accountRef", "storeName", "fromDay", "untilDay", "provider",
+            "exact slash-delimited parent store nodes", "include descendants",
+            "snapshot.window", "snapshot.lecaiWindow", "window.endDate", "minus 6 days",
+            "Only a scheduled run", "backfills", "resumed run",
+            "kind: \"attendance\"", "sourceHash",
+            "canonical normalized JSON file bytes", "trailing newline",
+            "workflowAction", "import_external_attendance", "group of linked stores",
+            "complete days", "gap", "homeStoreId", "non-overlapping",
+            "smedc-download-lecai-attendance", "get_workflow_status", "auto-confirms",
+        ):
+            with self.subTest(term=term):
+                self.assertIn(term, flat)
+
+    def test_labor_efficiency_contract_and_permission_intersection_are_documented(self) -> None:
+        guide = read(SKILL_ROOT / "references" / "workforce.md")
+        requests = [json.loads(raw)["request"] for raw in re.findall(
+            r"```json\n([\s\S]*?)\n```", guide)]
+        by_action = {payload["action"]: payload for payload in requests}
+        labor = by_action["labor_efficiency"]
+        self.assertEqual(set(labor), {
+            "action", "enterpriseKey", "storeIds", "startDate", "endDate",
+            "grain", "byDepartment", "departmentIds",
+        })
+        self.assertEqual(labor["enterpriseKey"], "demo-enterprise")
+        self.assertEqual(labor["grain"], "half_hour")
+        self.assertTrue(labor["byDepartment"])
+        for term in ("day", "half_hour", "hour", "meal", "lecai", "native",
+                     "complete", "partial", "unavailable"):
+            self.assertIn(f"`{term}`", guide)
+        for field in (
+            "storeId", "day", "departmentId", "departmentName", "bucket", "source",
+            "sales", "orders", "people", "seconds", "plannedSeconds", "unassignedSeconds",
+            "unlocatedSeconds", "unassignedSales", "salesPerHour", "ordersPerHour",
+            "salesPerPerson", "ordersPerPerson", "coverage", "warnings", "version",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(f"`{field}`", guide)
+        for phrase in ("intersection", "管理员身份不隐含数据读取权", "原生本人打卡隔离",
+                       "合成数据", "零分母", "不把 `lecai` 与 `native` 相加"):
+            self.assertIn(phrase, guide)
+
+        imported = by_action["import_external_attendance"]
+        self.assertEqual(set(imported), {"action", "enterpriseKey", "workflowAction", "file"})
+        self.assertEqual(set(imported["workflowAction"]), {
+            "workflowId", "runId", "actionId", "installationId",
+            "assignmentEpoch", "controlVersion",
+        })
+        self.assertEqual(set(imported["file"]), {"encoding", "path"})
+        self.assertEqual(imported["file"]["encoding"], "path")
+        self.assertTrue(imported["file"]["path"].startswith("/synthetic/"))
+        for phrase in ("record_workflow_action", "不含结尾换行", "receiptId", "created",
+                       "linked", "pending", "changed", "rows"):
+            self.assertIn(phrase, guide)
+
+    def test_employee_completion_and_identity_issue_contract_is_documented(self) -> None:
+        guide = read(SKILL_ROOT / "references" / "employee-directory.md")
+        flat = " ".join(guide.split())
+        for term in (
+            "includeIncomplete", "incompleteOnly", "get_employee", "update_employee",
+            "departmentId", "departmentName", "thirdPartyEmployeeIds", "incomplete",
+            "list_identity_issues", "resolve_identity", "expectedVersion",
+            "reason: \"linked\"", "employeeUid: null", "create a pending employee",
+            "login-account binding", "WeCom pairing", "native self-service punch",
+            "correction approvals", "general directory editing authority",
+            "The current Skill pin alone does not establish availability", "synthetic",
+        ):
+            with self.subTest(term=term):
+                self.assertIn(term, flat)
+        self.assertIn("## Incomplete records and identity issues", guide)
+
     def test_distributed_skill_has_no_retired_product_or_tenant_names(self) -> None:
         retired = re.compile(
             r"enterprise[- _]?hub|enterpricehub|maijia|麦家", re.IGNORECASE
