@@ -114,6 +114,7 @@
 
 - `file.encoding` 为 `path`，`file.path` 指官方 launcher 可在指定电脑读取的规范化 JSON。不要上传原表、截图、登录信息、凭据或无关个人资料，也不要把员工姓名、工号或打卡明细写进日志、摘要和通知。
 - 规范化 JSON 为 `{companyRef, observedAt, days:[{storeId, day, coverage:[{path, rows, zeroConfirmed?}], rows:[...]}]}`。`observedAt` 是带时区偏移的完整 ISO 时间。每行含 `externalId`、`name`、`path`、`actualSeconds`、`shifts`、`punches`，以及可选 `identityConflict`、`plannedSeconds`、`dueSeconds`、`status`、`locked`、`confirmed`、`attendancePath`、`employmentType`、`loan`、`homeStoreId`。`actualSeconds` 可为 `null`；`shifts` 与 `punches` 的 `start`、`end` 是带时区的完整 ISO 日期时间或 `null`。保留空端点和跨夜事实，不要发送裸 HH:mm 或改写日期。
+- 工作流包 1.4.1 起配套服务能力 1.3.1 或更新兼容版。普通日结的 `path` 保留所属部门全路径，`attendancePath` 必须是已核实的考勤部门全路径，按后者确定工作门店及节点覆盖。跨店时 `day.storeId` 为工作店，`homeStoreId` 为档案店，双方同日同批提交。普通跨店行不标为小时借调。考勤部门缺失、简称不唯一或超出有效范围时保留受影响的店日待核。页面无收档字段时，非空、范围稳定且核验完整的日结可以入库。保留锁定和员工确认状态，明确未收档的行不得提交。
 - 行的 `path` 必须是已核实的来源路径。`loan: true` 的 `day.storeId` 是实际工作店，行的 `path` 是该工作店路径，且必须提供 `homeStoreId`；只有已核实、互不重叠的借调区间才提交。不能凭推测把同一段投入在两个店都写入。
 - 每批只含同一日的一家或多家门店，借调两端一起提交。规范 JSON 最多 16 MiB、1,000 店、每店 20,000 行。launcher 自动按每块最多 768 KiB、100 店、每店 1,000 行传输，服务核齐所有分块后一次生效。不要手工拆开关联组。逐个来源根节点填写 `coverage`，行数含日结和借调。仅当该节点该日独立核实已经收档且普通日结明确零行，才允许 `zeroConfirmed: true`。部分导出、缺日、未知或未确认都不算已完成的零，也不能清空已有数据。
 - 已认领的动作身份是 `{kind: "attendance", companyRef, storeNames, window: {startDate, endDate}, sourceHash}`。`sourceHash` 是规范化 JSON 文件字节（不含结尾换行）的 SHA-256，每次运行按原轮冻结内容计算；不要另算或改写旧动作的摘要。`window` 的起止日期必须是冻结的 `snapshot.lecaiWindow` 中的同一天。

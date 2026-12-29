@@ -212,6 +212,15 @@ frozen execution date. The first and later windows follow the same rule, and a r
 its original dates. Only a scheduled run derives this window; manual Meituan backfills, weekly
 refreshes and older runs do not create one. Never widen, slide or backfill LeCai dates yourself.
 
+For an explicitly requested same-window attendance retry, use the installed workflow adapter
+(1.4.1 or later, LeCai service capability 1.3.1 or later). Its local `retryAttendanceRunId`
+identifies the latest closed scheduled run when only closure was deferred and no attendance
+actions were claimed. Never send that local option to MCP. The adapter checks the assigned
+installation, versions and original receipts, opens a separate current scheduled lease,
+and carries forward the original business observations. Keep the configured store start dates.
+Do not re-export Meituan data or resend its daily notification. If the Shanghai date has
+changed before the retry starts, use the next ordinary rolling run.
+
 The frozen workflow action identity is
 `{kind: "attendance", companyRef, storeNames, window: {startDate, endDate}, sourceHash}`.
 `sourceHash` is the SHA-256 of the canonical normalized JSON file bytes without a trailing
