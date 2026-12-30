@@ -152,6 +152,7 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
 {
   "enterpriseKey": "demo-enterprise",
   "view": "takeaway",
+  "includeDetails": true,
   "storeIds": ["00000000-0000-4000-8000-000000000011"],
   "from": "2026-12-01",
   "to": "2026-12-31",
@@ -165,11 +166,21 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
 
 对有原始销售的门店或外卖商品，设置关系时从当前查询逐条复制 `sourceVersion`，不得自行生成。先核对名称、规格、单位、直接及继承影响金额和各生效段。预览金额只反映所查范围内可能受影响的品项，不代表已核人效。来源变化时重查并对照原选择。
 
-更正或撤销某段既有关系时按 slot 从 `departmentPeriod` 或 `skuPeriod` 复制原 `version`、`effectiveFrom`、`effectiveTo` 到 `sourcePeriod`，版本锁仍传当前 `expectedVersion`。改期在顶层填写新日期，撤销带原期间非空的起止日期。只从某日起终止用 `end`。只有明确要清掉全部期间时才使用 `clearAll:true`，不能把限期撤销转为全期清空。
+更正或撤销某段既有关系时按 slot 从 `departmentPeriod` 或 `skuPeriod` 复制原 `version`、`effectiveFrom`、`effectiveTo` 到 `sourcePeriod`，版本锁仍传当前 `expectedVersion`。新日期写在对应的 `request.changes[i].effectiveFrom`、`request.changes[i].effectiveTo`，撤销时在该项带回原期间非空的起止日期。只从某日起终止用 `end`。只有明确要清掉全部期间时才使用 `clearAll:true`，不能把限期撤销转为全期清空。
 
 新增门店映射时选择明确门店和有原始销售的日期范围，最多 31 店日。预览直接使用查询返回的对象与对应版本（部门用 `version`，商品关联用 `skuVersion`）。确认时原样带回范围、变更、`previewRef` 与 `expectedVersions`，沿用同一个请求号查询未知结果。
 
-`manage_sales_attributions` 预览示例（0.41.0+，仅预演、不写入）：
+#### 区分查询窗口、正式生效期和本期试算
+
+`request.from` 与 `request.to` 只限定影响金额的查询窗口。写入期间逐项指定，包含两端营业日。省略开始日代表没有下界，省略结束日代表没有上界。两者都省略会覆盖历史和未来，不能用查询窗口代替。仅做本期试算时保持在本地，不调用确认写入。
+
+查商品或排期时使用 `includeDetails: true`。从 `departmentPeriods` 或 `skuPeriods` 选中相应修订，核对其 `segments` 的全部实际影响范围。修订版本和外层起止日用于 `sourcePeriod`，当前关系头版本用于 `expectedVersion`，两者可能不同。版本 0 为原目录默认，没有可撤的正式修订。仅从指定日期停止时用 end。清除全期只在明确授权且核对历史和未来影响后用 revoke 加 clearAll，不带 sourcePeriod 和日期。
+
+下面五组是独立的合成示例，各含预览与确认。实际调用必须使用本次返回的身份和引用。用户确认前只做预览，确认时原样复用变更，凭同一 requestId 核查未知结果。修改任一选择须重新预览。
+
+##### 仅十二月生效
+
+已存在第 1 版全期默认。十一月底和次年一月保留原归属。
 
 ```json
 {
@@ -191,20 +202,20 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
         },
         "operation": "set",
         "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 1,
         "target": {
           "kind": "department",
           "departmentId": "00000000-0000-4000-8000-000000000021"
         },
-        "reason": "合成示例：本期经确认归出品部门",
-        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "expectedVersion": 0
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-31",
+        "reason": "仅十二月调整出品部门"
       }
     ]
   }
 }
 ```
-
-`manage_sales_attributions` 确认示例（0.41.0+，用户明确确认后写入）：
 
 ```json
 {
@@ -214,9 +225,6 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
     "storeIds": ["00000000-0000-4000-8000-000000000011"],
     "from": "2026-12-01",
     "to": "2026-12-31",
-    "previewRef": "preview-synthetic-example",
-    "expectedVersions": [0],
-    "requestId": "00000000-0000-4000-8000-000000000031",
     "changes": [
       {
         "subject": {
@@ -229,15 +237,332 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
         },
         "operation": "set",
         "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 1,
         "target": {
           "kind": "department",
           "departmentId": "00000000-0000-4000-8000-000000000021"
         },
-        "reason": "合成示例：本期经确认归出品部门",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-31",
+        "reason": "仅十二月调整出品部门"
+      }
+    ],
+    "previewRef": "preview-synthetic-1",
+    "expectedVersions": [1],
+    "requestId": "00000000-0000-4000-8000-000000000031"
+  }
+}
+```
+
+##### 明确要求全期默认
+
+用户已确认包括历史和未来的全部期间。仅查十二月销售影响，不能声称已评估全年金额。
+
+```json
+{
+  "request": {
+    "action": "preview",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "set",
+        "slot": "department",
         "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "expectedVersion": 0
+        "expectedVersion": 0,
+        "target": {
+          "kind": "department",
+          "departmentId": "00000000-0000-4000-8000-000000000021"
+        },
+        "reason": "明确确认全期默认部门"
       }
     ]
+  }
+}
+```
+
+```json
+{
+  "request": {
+    "action": "confirm",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "set",
+        "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 0,
+        "target": {
+          "kind": "department",
+          "departmentId": "00000000-0000-4000-8000-000000000021"
+        },
+        "reason": "明确确认全期默认部门"
+      }
+    ],
+    "previewRef": "preview-synthetic-2",
+    "expectedVersions": [0],
+    "requestId": "00000000-0000-4000-8000-000000000032"
+  }
+}
+```
+
+##### 从十二月十五日起终止
+
+此前日期保留。终止会覆盖后续排期，先核对所有受影响段。
+
+```json
+{
+  "request": {
+    "action": "preview",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "end",
+        "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 1,
+        "effectiveFrom": "2026-12-15",
+        "reason": "从指定营业日起终止"
+      }
+    ]
+  }
+}
+```
+
+```json
+{
+  "request": {
+    "action": "confirm",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "end",
+        "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 1,
+        "effectiveFrom": "2026-12-15",
+        "reason": "从指定营业日起终止"
+      }
+    ],
+    "previewRef": "preview-synthetic-3",
+    "expectedVersions": [1],
+    "requestId": "00000000-0000-4000-8000-000000000033"
+  }
+}
+```
+
+##### 撤销十二月的指定修订
+
+原修订是第 2 版，另有后续排期使当前头版本为 3。只撤该段，按此前排期回退。
+
+```json
+{
+  "request": {
+    "action": "preview",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "revoke",
+        "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 3,
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-31",
+        "sourcePeriod": {
+          "version": 2,
+          "effectiveFrom": "2026-12-01",
+          "effectiveTo": "2026-12-31"
+        },
+        "reason": "只撤销十二月修订"
+      }
+    ]
+  }
+}
+```
+
+```json
+{
+  "request": {
+    "action": "confirm",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "revoke",
+        "slot": "department",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 3,
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-31",
+        "sourcePeriod": {
+          "version": 2,
+          "effectiveFrom": "2026-12-01",
+          "effectiveTo": "2026-12-31"
+        },
+        "reason": "只撤销十二月修订"
+      }
+    ],
+    "previewRef": "preview-synthetic-4",
+    "expectedVersions": [3],
+    "requestId": "00000000-0000-4000-8000-000000000034"
+  }
+}
+```
+
+##### 外卖商品关联到已核门店 SKU
+
+先用 view=skus 读取同店目标及 targetVersion。设置 SKU 时在 changes 项同时传来源 sourceVersion 和目标 targetVersion。逐一核对原选择、当前候选、菜名、规格、单位和换算。若换品或权限变化，停止旧提交，按现有读权重新选择。单独改部门、终止或撤销不要带 targetVersion。
+
+```json
+{
+  "request": {
+    "action": "preview",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "set",
+        "slot": "sku",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 0,
+        "targetVersion": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-31",
+        "target": {
+          "kind": "sku",
+          "scope": "store",
+          "spu": "P01",
+          "sku": "S01",
+          "spec": "标准",
+          "conversion": {
+            "numerator": 1,
+            "denominator": 1
+          }
+        },
+        "reason": "核实十二月卤蛋按个对应"
+      }
+    ]
+  }
+}
+```
+
+```json
+{
+  "request": {
+    "action": "confirm",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
+    "changes": [
+      {
+        "subject": {
+          "kind": "takeaway",
+          "source": "meituan",
+          "storeId": "00000000-0000-4000-8000-000000000011",
+          "channel": "美团外卖",
+          "code": "001",
+          "spec": "标准份"
+        },
+        "operation": "set",
+        "slot": "sku",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedVersion": 0,
+        "targetVersion": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-31",
+        "target": {
+          "kind": "sku",
+          "scope": "store",
+          "spu": "P01",
+          "sku": "S01",
+          "spec": "标准",
+          "conversion": {
+            "numerator": 1,
+            "denominator": 1
+          }
+        },
+        "reason": "核实十二月卤蛋按个对应"
+      }
+    ],
+    "previewRef": "preview-synthetic-5",
+    "expectedVersions": [0],
+    "requestId": "00000000-0000-4000-8000-000000000035"
   }
 }
 ```

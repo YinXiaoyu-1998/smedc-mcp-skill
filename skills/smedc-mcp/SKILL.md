@@ -443,6 +443,11 @@ do not grant read access, and a legacy catalog value does not restore a revoked 
 
 ## Sales Attributions (0.41.0+, Service And Tool Discovery Gated)
 
+Use each change's effective dates for the intended interval. The query window only
+controls the preview amount. Select both the source and the target version before
+linking a SKU. See the [five worked examples](references/menu-analysis.md#区分查询窗口正式生效期和本期试算).
+Keep unconfirmed judgments in this analysis only.
+
 `query_sales_attributions` and `manage_sales_attributions` with `preview` and `confirm` branches
 are 0.41.0+ candidate tools. Use them only when the connected approved launcher, matching
 service and native host tool discovery expose the exact tool, action branch and input schema;

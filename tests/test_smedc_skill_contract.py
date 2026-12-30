@@ -641,7 +641,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertEqual(query["enterpriseKey"], "demo-enterprise")
         self.assertEqual(query["view"], "takeaway")
         self.assertEqual(set(query), {
-            "enterpriseKey", "view", "storeIds", "from", "to", "search", "limit",
+            "enterpriseKey", "view", "storeIds", "from", "to", "search", "limit", "includeDetails",
         })
         self.assertTrue(1 <= len(query["storeIds"]) <= 31)
         self.assertTrue(1 <= query["limit"] <= 100)
@@ -651,7 +651,30 @@ class SmedcSkillContractTests(unittest.TestCase):
 
         manages = [block["request"] for block in blocks
                    if "request" in block and block["request"].get("action") in {"preview", "confirm"}]
-        self.assertEqual(len(manages), 2)
+        self.assertIs(query["includeDetails"], True)
+        self.assertEqual(len(manages), 10)
+        examples = {}
+        for a,b in zip(manages[::2], manages[1::2]):
+            self.assertEqual((a["action"],b["action"]), ("preview","confirm"))
+            self.assertEqual({k:v for k,v in a.items() if k != "action"},
+                             {k:v for k,v in b.items() if k in a and k!="action"})
+            self.assertNotIn("effectiveFrom", a)
+            self.assertNotIn("effectiveTo", a)
+            change, = a["changes"]
+            self.assertEqual(b["expectedVersions"],[change["expectedVersion"]])
+            examples[change["reason"]] = change
+        monthly, permanent, stop, undo, mapped = examples.values()
+        self.assertEqual((monthly["effectiveFrom"],monthly["effectiveTo"]),("2026-12-01","2026-12-31"))
+        self.assertNotIn("effectiveFrom",permanent)
+        self.assertNotIn("effectiveTo",permanent)
+        self.assertEqual((stop["operation"],stop["effectiveFrom"]),("end","2026-12-15"))
+        self.assertEqual(undo["operation"],"revoke")
+        self.assertEqual(undo["sourcePeriod"],dict(version=2,effectiveFrom=monthly["effectiveFrom"],
+                                                     effectiveTo=monthly["effectiveTo"]))
+        self.assertEqual(mapped["slot"],"sku")
+        self.assertRegex(mapped["targetVersion"],r"^[0-9a-f]{64}$")
+        self.assertNotIn("targetVersion",mapped["target"])
+        self.assertNotIn("改期在顶层",menu)
         preview = next(block for block in manages if block["action"] == "preview")
         confirm = next(block for block in manages if block["action"] == "confirm")
         self.assertEqual(set(preview), {"action", "enterpriseKey", "changes","storeIds","from","to"})
@@ -669,7 +692,7 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertTrue(1 <= len(confirm["previewRef"]) <= 128)
         change = preview["changes"][0]
         self.assertEqual(set(change), {
-            "subject", "operation", "slot", "target", "reason", "expectedVersion", "sourceVersion",
+            "subject", "operation", "slot", "target", "reason", "expectedVersion", "sourceVersion", "effectiveFrom", "effectiveTo",
         })
         self.assertRegex(change["sourceVersion"], r"^[a-f0-9]{64}$")
         self.assertEqual(change["subject"]["kind"], "takeaway")
