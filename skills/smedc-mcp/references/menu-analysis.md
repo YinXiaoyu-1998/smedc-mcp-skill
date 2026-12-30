@@ -166,7 +166,7 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
 
 对有原始销售的门店或外卖商品，设置关系时从当前查询逐条复制 `sourceVersion`，不得自行生成。先核对名称、规格、单位、直接及继承影响金额和各生效段。预览金额只反映所查范围内可能受影响的品项，不代表已核人效。来源变化时重查并对照原选择。
 
-更正或撤销某段既有关系时按 slot 从 `departmentPeriod` 或 `skuPeriod` 复制原 `version`、`effectiveFrom`、`effectiveTo` 到 `sourcePeriod`，版本锁仍传当前 `expectedVersion`。新日期写在对应的 `request.changes[i].effectiveFrom`、`request.changes[i].effectiveTo`，撤销时在该项带回原期间非空的起止日期。只从某日起终止用 `end`。只有明确要清掉全部期间时才使用 `clearAll:true`，不能把限期撤销转为全期清空。
+更正或撤销某段既有关系时按 slot 从 `departmentPeriods` 或 `skuPeriods` 选定修订并复制原 `version`、`effectiveFrom`、`effectiveTo` 到 `sourcePeriod`，版本锁仍传当前 `expectedVersion`。新日期写在对应的 `request.changes[i].effectiveFrom`、`request.changes[i].effectiveTo`，撤销时在该项带回原期间非空的起止日期。只从某日起终止用 `end`。只有明确要清掉全部期间时才使用 `clearAll:true`，不能把限期撤销转为全期清空。
 
 新增门店映射时选择明确门店和有原始销售的日期范围，最多 31 店日。预览直接使用查询返回的对象与对应版本（部门用 `version`，商品关联用 `skuVersion`）。确认时原样带回范围、变更、`previewRef` 与 `expectedVersions`，沿用同一个请求号查询未知结果。
 
