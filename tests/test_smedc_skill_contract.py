@@ -511,9 +511,11 @@ class SmedcSkillContractTests(unittest.TestCase):
         page = contributions[0]
         self.assertEqual(set(page), {
             "action", "enterpriseKey", "storeIds", "startDate", "endDate",
-            "grain", "byDepartment", "departmentIds", "resultRef", "metricRef", "cursor",
+            "grain", "byDepartment", "departmentIds", "resultRef", "metricRef",
         })
         self.assertNotIn("version", page)
+        self.assertRegex(page["resultRef"], r"^[a-f0-9]{64}$")
+        self.assertRegex(page["metricRef"], r"^[a-f0-9]{64}$")
         for key in ("enterpriseKey", "storeIds", "startDate", "endDate",
                     "grain", "byDepartment", "departmentIds"):
             self.assertEqual(page[key], versioned[key])
@@ -636,25 +638,28 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertEqual(query["enterpriseKey"], "demo-enterprise")
         self.assertEqual(query["view"], "takeaway")
         self.assertEqual(set(query), {
-            "enterpriseKey", "view", "storeIds", "from", "to", "search", "limit", "cursor",
+            "enterpriseKey", "view", "storeIds", "from", "to", "search", "limit",
         })
         self.assertTrue(1 <= len(query["storeIds"]) <= 31)
         self.assertTrue(1 <= query["limit"] <= 100)
         self.assertLessEqual(query["from"], query["to"])
         self.assertLessEqual(len(query["search"]), 255)
-        self.assertLessEqual(len(query["cursor"]), 256)
+        self.assertNotIn("cursor", query)
 
         manages = [block["request"] for block in blocks
                    if "request" in block and block["request"].get("action") in {"preview", "confirm"}]
         self.assertEqual(len(manages), 2)
         preview = next(block for block in manages if block["action"] == "preview")
         confirm = next(block for block in manages if block["action"] == "confirm")
-        self.assertEqual(set(preview), {"action", "enterpriseKey", "changes"})
+        self.assertEqual(set(preview), {"action", "enterpriseKey", "changes","storeIds","from","to"})
         self.assertEqual(set(confirm), {
-            "action", "enterpriseKey", "previewRef", "expectedVersions", "requestId", "changes",
+            "action", "enterpriseKey", "previewRef", "expectedVersions", "requestId", "changes","storeIds","from","to",
         })
         self.assertEqual(preview["enterpriseKey"], confirm["enterpriseKey"])
         self.assertEqual(preview["changes"], confirm["changes"])
+        for field in ("storeIds","from","to"):
+            self.assertEqual(preview[field], confirm[field])
+            self.assertEqual(preview[field], query[field])
         self.assertTrue(1 <= len(preview["changes"]) <= 100)
         self.assertTrue(1 <= len(confirm["expectedVersions"]) <= 100)
         self.assertRegex(confirm["requestId"], r"^[0-9a-f-]{36}$")

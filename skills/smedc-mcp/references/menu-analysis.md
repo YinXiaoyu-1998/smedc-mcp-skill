@@ -35,7 +35,7 @@
 - 准备技能使用 `python3 scripts/prepare.py --config CONFIG.json --output NEW_DIR [--excel]`。单独整理时加 `--excel`，交付可跳转的工作簿和离线核对页。为报告准备时保留本次清单、单店 `facts.json` v1 与匹配的 `trace.json`。核对金额、规格和去重桌次时，从报告中的数字逐层查看授权原始记录。
 - 所选报告技能使用 `python3 scripts/build_report.py --facts FACTS.json --output OUT.html [--answers ANSWERS.json]`。输入为该店本轮已核验的事实文件。没有回答文件时省略 `--answers`。只交付所选的一份离线 HTML。不要从另一个技能目录导入私有代码，也不向外发送资料。
 
-新分析使用 `menuAnalysis.version=2`。把本轮经验证的 `authorizationScope` 和 `storeScope` 原样传入准备配置，核对 files 中的 sourceStoreName、mapping 和当前正式门店。模拟的两份快照须具有同一授权与门店标识。旧版 v1 缺稳定身份，仅限隔离的归档对照。领取关联包时 launcher 持内部短时票据逐份重新鉴权，下载结束前再核验；禁止转交票据或自行拼接下载地址。独立原件下载仍使用原短时链接。换身份或权限变更后重新核权取数。每次传答案都从本轮 facts 带入 enterprise、store、start、end、fingerprint，并保留同目录的 manifest.json。
+已发现并支持 v3 的环境使用 `menuAnalysis.version=3`；此前已发布的兼容环境使用 `menuAnalysis.version=2`。把本轮经验证的 `authorizationScope` 和 `storeScope` 原样传入准备配置，核对 files 中的 sourceStoreName、mapping 和当前正式门店。模拟的两份快照须具有同一授权与门店标识。旧版 v1 缺稳定身份，仅限隔离的归档对照。领取关联包时 launcher 持内部短时票据逐份重新鉴权，下载结束前再核验；禁止转交票据或自行拼接下载地址。独立原件下载仍使用原短时链接。换身份或权限变更后重新核权取数。每次传答案都从本轮 facts 带入 enterprise、store、start、end、fingerprint，并保留同目录的 manifest.json。
 
 ### 换报告前复核
 
@@ -95,15 +95,17 @@
 }
 ```
 
-- 仅直接下载 `item_sales` 可传 `menuAnalysis`。省略整个选项只取原分区。可选 `asOf` 是带时区的 ISO 时间，省略取服务当前时刻。它限制观测证据，不恢复旧分区、已删除的目录行或已归档的成本卡。查询当天新导出的门店菜单不能替代过去的观测。
+- 仅直接下载 `item_sales` 可传 `menuAnalysis`。省略整个选项只取原分区。可选 `asOf` 是带时区的 ISO 时间，省略取服务当前时刻。它限制观测证据，不恢复旧分区、已删除的目录行或已归档的成本卡。v3 可选到晚于销售日但在截止时间之内的最近观测，保留实际观测日。
 - `version: 2` 是 0.33.0 起的兼容分支，旧 v1/v2 结果保持可读；`version: 3` 为 0.41.0+ 候选分支，仅在匹配服务与宿主工具发现确认后使用。请求版本号和交付文件版本号分别核验，不能把 v2 结果解释成 v3 新口径。
 - 关联请求最多 31 个门店日，起止日均计入，日期跨度也不能超过 31 天。按店或日期拆成互不重叠的范围，保持同一截止时刻并逐段复核。五类新分区只走 `direct`，不带 `comboAttribution`、`requestId`、`waitSeconds` 或下载幂等键。单独取核销按事件日，门店菜单与门店成本卡按观测日。
 - 检查 MCP `isError` 和返回状态。核对 `localDirectory` 下 manifest.json、`files`、`partitionCount`、`totalRowCount`、每份字节数、SHA-256 和实际行数。逐文件读 `menuCoverage.datePolicy`、`complete` 与 `observedAt`，按上海时区解释。完整事件日优先于同日尾段，不能重复相加。缺少店日不当作零。
-- 关联文件取返回的 `menuAnalysis.file`，launcher 已验证字节数和摘要。交给其他程序前再核对 `byteSize`、`checksumSha256`、`rowCount`（含清单在内的 JSONL 行数）、`schemaVersion: 2`、`rules: menu-relations.v2`、`fingerprint` 和 `asOf`。首条 `manifest` 的版本、规则、指纹、截止时刻、企业、门店、日期、时区与输入文件摘要须和本次请求及原分区一致。兼容新增字段，缺少必需字段或遇到不支持的版本、规则、哈希不符时停止使用相关结果。
+- 关联文件取返回的 `menuAnalysis.file`，launcher 已验证字节数和摘要。v2 交给其他程序前再核对 `byteSize`、`checksumSha256`、`rowCount`（含清单在内的 JSONL 行数）、`schemaVersion: 2`、`rules: menu-relations.v2`、`fingerprint` 和 `asOf`。首条 `manifest` 的版本、规则、指纹、截止时刻、企业、门店、日期、时区与输入文件摘要须和本次请求及原分区一致。兼容新增字段，缺少必需字段或遇到不支持的版本、规则、哈希不符时停止使用相关结果。
 - v3 关联文件同样核对 `byteSize`、`checksumSha256`、`rowCount`（含首条 manifest 的 JSONL 行数）、`fingerprint` 和 `asOf`，并核对 `schemaVersion: 3`、`rules: menu-relations.v3`。每份来源在清单只登记一次，明细逐行引用各自选中的菜单和成本（可来自不同层级、不同日期），并携带外卖单头核单结果、独立部门归属及关系版本。篡改行号、重复引用、遗漏行、跨店引用、过期清单必须拒绝；缺少必需字段、未知格式或不支持的版本/规则/哈希时停止使用相关结果。
 - `MENU_RANGE_LIMIT` 时缩小范围。`MENU_SOURCE_CHANGED` 时重新核对权限、覆盖并领取。`MENU_INTEGRITY_ERROR` 时停止消费并报告。`MENU_COVERAGE_UNAVAILABLE`、`MENU_UNAVAILABLE` 或 `MENU_ACCESS_DENIED` 时分别检查来源、服务和当前权限。不把失败当成空数据。仅保留本次已获准的本地文件，按[分区下载](partition-downloads.md)处理共享引用和清理。权限变化后不得复用旧结果代替新的授权检查，已下载的副本需要在本地处理。
 
 ## 理解关联证据
+
+v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.menuRef`、`item.costRef`、`menuDelta`、`costDelta`、`orderMatch` 和 `attribution`。外卖单头见 `takeawayOrder`。不要用一个店日的第一份菜单或成本覆盖其他行。以下表格说明兼容格式。
 
 按 JSONL 的 `kind` 区分记录。只返回本次请求有权读取的事实与状态，不代替用户作经营决策。
 
@@ -117,7 +119,7 @@
 | `coupon`                    | 消费与撤销保持独立，按 `order`、`orderDate`、`reversed` 和 `effective` 核对归属。同单多券不能放大金额。跨午夜重号、找不到原消费或匹配歧义时保留未决，不按邻近时间猜测，不披露券码。                                            |
 | `quality`                   | 逐店日核对 `itemRows`、订单数、匹配状态分布与来源摘要。订单、核销和配方各按自身粒度使用，不能与品项展开相乘。菜品销售和套餐销售汇总只用于对账。                                                                                |
 
-核对 v2 的 zeroCoverage。只有 active 的完整数据集检查可作完整零日，尾段按截止时刻处理，冲突需复核。跨批以 eventId 去重核销，按同一截止核对消费、撤销和余额。清单包含必要前驱和后继观测，真正超限时先按门店再按日期拆分，统一 asOf。销售、菜单与配方产出单位分别检查，主料标志和制作时间用于核查原料和工时。
+核对 v2 与 v3 的 zeroCoverage。只有 active 的完整数据集检查可作完整零日，尾段按截止时刻处理，冲突需复核。跨批以 eventId 去重核销，按同一截止核对消费、撤销和余额。清单包含必要前驱和后继观测，真正超限时先按门店再按日期拆分，统一 asOf。销售、菜单与配方产出单位分别检查，主料标志和制作时间用于核查原料和工时。
 
 ### 最近可用日与取数时点（0.41.0+）
 
@@ -152,13 +154,14 @@
   "from": "2026-12-01",
   "to": "2026-12-31",
   "search": "卤蛋",
-  "limit": 50,
-  "cursor": "opaque-cursor-from-previous-page"
+  "limit": 50
 }
 ```
 
 - `manage_sales_attributions` 接收 `{request:{action:"preview"或"confirm",enterpriseKey,changes,...}}`。`preview` 与 `confirm` 都必填 `enterpriseKey`、`changes`（1–100 项，仅稳定身份与用户选定目标，不用展示名当身份），可选 `storeIds`（1–31 个门店 UUID）、`from`/`to`。`confirm` 还必须带 `previewRef`（1–128 字符）、`expectedVersions`（1–100 个非负整数）和 UUID 形式的 `requestId`，并重传同一组变更；`preview` 不写入、不产生关系。
 - 每个 `changes` 项按 `attributionChangeSchema`：`subject`、`operation`（`set`/`end`/`revoke`）、`slot`（`department`/`sku`）、可选 `target`、可选 `effectiveFrom`/`effectiveTo`、非空 `reason`（1–512 字符）和 `expectedVersion`。`subject` 的 `kind` 为 `standard`（source、code、sku、entryId）、`store`（source、storeId、code、channel=`店内销售`、可选 spec）、`takeaway`（source、storeId、code、channel=`美团外卖`/`京东秒送`/`淘宝闪购`、可选 spec、shopId、variantId）或 `kitchen`（source、storeId、code、channel=店内销售或外卖渠道）；`source` 当前契约为 `meituan`，商品编码为 1–255 字符且不得首尾空白或 `--`，ID 为 UUID。`target` 为 `department`（departmentId）、`excluded`（不参与产出）或 `sku`（scope=`store`/`enterprise`、sku、spu、可选 spec、entryId，以及可选换算 conversion `{numerator,denominator}`）；`set` 必须提供与 `slot` 同类的 target，`end`/`revoke` 不带 target 且 `end` 要 `effectiveFrom`、不得带 `effectiveTo`，`sku` slot 仅适用于 `takeaway` 主体，企业级 SKU 目标须带 `entryId` 且门店级不得带，起止日期须有效且 `from <= to`。无效字段或未知分支按校验错误处理，不重试原样请求。
+
+新增门店映射时选择明确门店和有原始销售的日期范围，最多 31 店日。预览直接使用查询返回的对象与对应版本（部门用 `version`，商品关联用 `skuVersion`）。确认时原样带回范围、变更、`previewRef` 与 `expectedVersions`，沿用同一个请求号查询未知结果。
 
 `manage_sales_attributions` 预览示例（0.41.0+，仅预演、不写入）：
 
@@ -167,6 +170,9 @@
   "request": {
     "action": "preview",
     "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
     "changes": [
       {
         "subject": {
@@ -198,6 +204,9 @@
   "request": {
     "action": "confirm",
     "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "from": "2026-12-01",
+    "to": "2026-12-31",
     "previewRef": "preview-synthetic-example",
     "expectedVersions": [0],
     "requestId": "00000000-0000-4000-8000-000000000031",
@@ -227,7 +236,7 @@
 
 上述两个归属工具只在已批准且更新的 launcher、匹配服务部署和宿主原生工具发现都露出对应工具、操作分支与输入 schema 时调用；缺少工具或分支时报告能力缺口，不改安装 pin 0.40.0，不直接请求 HTTP 或绕过服务授权。
 
-### 店内菜单分析的取舍
+### 旧版 v1/v2 店内菜单分析的取舍
 
 旧版 v2 仅纳入店内销售的单品与套餐子菜，按营业日开始前可证实的门店快照、SPU、规格与唯一 SKU 关联，不跨店推断或用当前卡补写历史；v3 按最近可用日规则选择同店及适用总部/集团资料，默认店内范围仍保持不变，外卖保留在原件中并默认排除，仅在本次明确要求外卖分析且已有授权时另列外卖指标。各门店适用同一规则。
 
