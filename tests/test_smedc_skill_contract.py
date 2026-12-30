@@ -541,6 +541,9 @@ class SmedcSkillContractTests(unittest.TestCase):
         for term in ("includeRecipeRefs", "menuEvidence", "rateBases.sales", "rateBases.orders"):
             self.assertIn(term,guide)
         self.assertNotIn("菜品销售的部门归属只认企业智脑菜品库", guide)
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        for term in ("覆盖率都只读", "不创建候选记录", "新会话重新取证", "剔除已生效"):
+            self.assertIn(term, menu)
         self.assertNotIn("0.41.0 已发布", guide)
         self.assertNotIn("0.41.0 已发布", self.skill_text)
 
