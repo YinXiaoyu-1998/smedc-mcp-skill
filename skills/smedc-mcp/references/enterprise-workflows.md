@@ -212,10 +212,22 @@ frozen execution date. The first and later windows follow the same rule, and a r
 its original dates. Only a scheduled run derives this window; manual Meituan backfills, weekly
 refreshes and older runs do not create one. Never widen, slide or backfill LeCai dates yourself.
 
+Workflow package 1.4.2 requires service capability 1.3.2 for LeCai. On the same assigned
+installation, pause local triggers, reconcile actions and retain the previous lock and originals
+before upgrading. Refresh readiness and the directory. A still-open 1.4.1 scheduled daily run
+with a frozen LeCai window can resume on 1.4.2 even after midnight. Keep its run ID, dates,
+observation time and receipts. Revalidate the retained original locally before considering
+another export. Never resubmit confirmed batches or change an in-flight file.
+
+A verified export format or totals failure may finish as `[attendance:file]` partial with files
+retained only after all independent work and action reconciliation. Missing or damaged files,
+unknown outcomes and transport failures still require reconciliation. Let the next ordinary
+window recheck overlapping dates and report any dates that aged out.
+
 For an explicitly requested same-window attendance retry, use the installed workflow adapter
 (1.4.1 or later, LeCai service capability 1.3.1 or later). Its local `retryAttendanceRunId`
-identifies the latest closed scheduled run when only closure was deferred and no attendance
-actions were claimed. Never send that local option to MCP. The adapter checks the assigned
+identifies the latest closed scheduled run when only closure was deferred (or only a file
+deferral on 1.4.2 with capability 1.3.2 or later) and no attendance actions were claimed. Never send that local option to MCP. The adapter checks the assigned
 installation, versions and original receipts, opens a separate current scheduled lease,
 and carries forward the original business observations. Keep the configured store start dates.
 Do not re-export Meituan data or resend its daily notification. If the Shanghai date has
