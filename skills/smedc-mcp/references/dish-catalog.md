@@ -96,6 +96,47 @@ selection, diffs, or added/removed/discontinued status across snapshots.
 source or snapshot list; zero rows with an authorized catalog resource means the current catalog is
 empty.
 
+## Sales-analysis menu selection and independent attribution (0.41.0+ gated)
+
+The current-state behavior above is unchanged: `query_structured_dataset` for `dish_catalog`
+is not a historical snapshot selector and its maintenance semantics do not change. The
+following candidate behavior applies only to sales analysis through `menuAnalysis.version=3`
+after an approved launcher 0.41.0 or newer, matching service rollout and native host tool
+discovery expose that version and branch. Otherwise report the version or capability gap and
+keep the 0.40.0 install pin; do not claim these branches are live.
+
+- Each sales row resolves menu identity independently from cost selection. Select the nearest
+  available day to the sales business day by Shanghai natural-day distance: search both
+  directions, choose the earlier date on equal distance, and choose the latest successful
+  observation before frozen `asOf` when several observations share a day. There is no maximum
+  lookback. Exhaust all readable same-store snapshots first, then use independently authorized
+  headquarters current and history for the same enterprise; store and headquarters category
+  grants are separate. No store permission does not prove the store has no data, and group
+  reads never use another store's dedicated records.
+- Archiving, revoked access, explicit non-applicability and reused product codes cannot be
+  bypassed through older snapshots. Equal-distance or same-time conflicting candidates,
+  same-name different specifications, a combo sharing a single-dish name, or several different
+  valid same-day recipes keep the sale and remain unresolved instead of arbitrarily choosing one.
+  The frozen `asOf` cutoff fixes which records participated in one fetch; later uploads or
+  corrections do not rewrite that extraction, while current authorization is always checked
+  again and revoked access stops old cache use.
+- Department attribution is independent of the legacy `department_name` field on headquarters
+  catalog rows. Store product, takeaway product, standard SKU and output-department defaults
+  are separate scoped relations; one sale is attributed once. Confirmed same-store
+  same-platform product and necessary-specification relations are reusable for that exact
+  identity in later periods, while other stores or platforms do not inherit them. Agent
+  investigation of similar names, aliases, specifications, units or price/snapshot differences
+  is a current-period local judgment only and is not written to the service automatically.
+- `query_sales_attributions` (read: top-level `{enterpriseKey, view, ...}`) and
+  `manage_sales_attributions` (wrapped `{request:{action:"preview"|"confirm",enterpriseKey,changes,...}}`;
+  `confirm` additionally carries `previewRef`, `expectedVersions` and `requestId`) are
+  0.41.0+ discovery-gated tools. Follow the exact change fields and constraints in the
+  [sales attribution contract](menu-analysis.md) and the connected tool schema. Preview has no write side effects; confirmation requires explicit user selection,
+  rechecks current permission, target state, version and scope, and returns the same receipt on
+  replay. Admin management does not grant read access, and writing requires current admin and
+  category readiness. Revocation or correction stops future reuse and keeps an audit trail;
+  the legacy catalog field still showing an old value does not revive a revoked relation.
+
 ## Handle a rejected batch
 
 Use the reported field to interpret zero-based `rowIndexes`. For row validation these identify entries in `rows` (up to 50). Composition validation can instead identify the entry in `compositions`. Map indexes to the submitted batch before identifying a source record.

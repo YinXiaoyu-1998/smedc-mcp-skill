@@ -78,6 +78,14 @@ For cost-card original uploads, directory lookup, same-name disambiguation, loca
 analysis, archive/restore and cleanup, read [cost cards](references/cost-cards.md).
 Verify the matching service rollout and explicit tenant category configuration before use;
 package installation or tool discovery alone does not establish readiness.
+Current cost-card directory and CSV downloads remain current-state queries with no date selector.
+The sales-analysis selection below is the 0.41.0+ candidate branch (matching service and native
+host tool discovery gated, not enabled by the 0.40.0 pin). For sales analysis, v3 menu evidence
+selects each row's cost card independently by the nearest
+available day: exhaust usable same-store cards across periods before group current/history and
+provably applicable enterprise-general cards, using bidirectional day distance with the earlier
+date on equal distance and the latest successful observation before frozen `asOf`. Store cards
+and group cards keep independent category grants; admin management does not grant read access.
 
 ## Store Reviews (Published Launcher, Service Gated)
 
@@ -115,6 +123,27 @@ This Skill installs launcher 0.40.0. Use the new
 branches only after an approved launcher, a matching service and native host tool discovery
 expose the exact action and input schema. Otherwise report the version or capability gap; do not
 change the pin or bypass discovery.
+
+Existing `query_workforce` requests remain valid, including `labor_efficiency` without a
+`version` field. The 0.41.0+ candidate `labor_efficiency` request with `version: 2` returns
+`resultRef` and `rows[].metricRef`; `action: "labor_contributions"` uses the same scope
+parameters without `version` plus `resultRef`, `metricRef` and `cursor` for permission-checked
+pagination. Use these only when an approved launcher 0.41.0 or newer, a matching service and
+native host tool discovery expose the exact version, action and input schema; otherwise report
+the version or capability gap and keep the 0.40.0 install pin. Summary read access does not grant
+employee-detail read access: without the existing employee-detail permission, stop at the
+readable summary and never fabricate or embed personal rows. Reauthorize before each page;
+revocation, forged or cross-scope references, or source version changes stop old cursors from
+continuing. See [workforce, attendance and labor efficiency](references/workforce.md).
+
+Reports and chat state judgments and actions without restating numbers already shown in tables
+or adding template disclaimers. Every business number is a drilldown entry that expands layer
+by layer from formula or aggregation to authorized source rows and returns to the same scope;
+stop at the readable summary when detail permission is absent and never embed unauthorized
+personal or hidden rows in HTML, scripts, caches or hidden workbook sheets. Put necessary fact
+gaps (「事实缺口」), methodology and exclusions once in a single default-collapsed（默认折叠） drawer at
+the end of the report, or omit it when unnecessary; never repeat them in every card, metric or
+footer.
 
 Labor efficiency uses the intersection of current store-workforce authorization and the required
 sales-category read grants. An administrator role does not imply data access. External attendance
@@ -205,8 +234,13 @@ access; a companion owns its business-specific analysis and deliverables.
   Before reusing any SMEDC evidence, recheck live permissions and source versions.
   Let the agent assess product roles and propose actions using available evidence. Honor
   operator choices. Ask only for unresolved decisions that materially affect the request.
-  Give the recommendation, numbers and next action directly. Put methodology and exclusions
-  in one collapsed end card. Omit repetitive disclaimers from reports and chat.
+  Give the recommendation, numbers and next action directly. Do not restate numbers already
+  shown in a table or add template disclaimers in reports, chat, email or exports. Every
+  business number is a drilldown entry that expands layer by layer to authorized source rows
+  and returns to the same scope; when detail permission is absent, stop at the readable summary
+  and never embed unauthorized personal or hidden rows in HTML, scripts, caches or hidden
+  workbook sheets. Put necessary fact gaps (「事实缺口」), methodology and exclusions once in a
+  single default-collapsed drawer at the end of the report, or omit it when unnecessary.
 - [`smedc-download-lecai-attendance`](https://github.com/YinXiaoyu-1998/smedc-companion-skills/tree/main/skills/smedc-download-lecai-attendance)
   downloads and validates LeCai daily attendance, hourly loan details and department attendance
   reconciliation on the assigned computer for the optional daily-workflow `lecai` source. Use it
@@ -371,9 +405,25 @@ Workflow actions, partial coupon windows and store cost cards always use v1. Ord
 authorized reads and the existing manual catalog and cost-card operations retain their
 own release requirements.
 
+The existing `menuAnalysis.version=2` contract remains readable. `menuAnalysis.version=3` is a
+0.41.0+ candidate that adds per-line menu and cost references, authorized takeaway dual-number
+verification and independent department attribution. Use it only when an approved launcher
+0.41.0 or newer, the matching service rollout and native host tool discovery expose that exact
+version and input branch; the current install pin stays 0.40.0 and these notes do not claim the
+service has launched. Otherwise report the version or capability gap. For each v3 sales row,
+menu identity and cost are selected independently by nearest available day to the sales
+business day: exhaust same-store records first before applicable headquarters/group current and
+history, bidirectional with the earlier date on equal distance and the latest successful
+observation before frozen `asOf`. This frozen data cutoff does not extend live permissions;
+revocation still stops old results, and v1/v2 behavior and report scopes remain unchanged.
+
 ## Combo composition, sales and store confirmations
 
 For 总部套餐, actual combo item sales, department attribution or store-specific name confirmations, use the [manual combo catalog and sales guide](references/combo-sales.md). Check connected capabilities before applying the workflow.
+Existing combo mapping tools keep their `combo_sales` scope and permissions. Independent
+same-store same-platform product and specification confirmations are reusable for that exact
+identity; another store or platform does not inherit them. New independent attribution tools
+are separate 0.41.0+ discovery branches described below and do not broaden combo permissions.
 
 ## Dish Catalog Batch Writes
 
@@ -381,6 +431,44 @@ To create or replace SKU rows, assign departments, replace a combo composition, 
 read the [dish catalog batch guide](references/dish-catalog.md) before calling `upsert_dish_catalog`.
 It covers full-row replacement, permanent deletion, limits and recovery after an unknown outcome.
 For a two-sheet headquarters workbook, use the [workbook import procedure](references/combo-sales.md#管理员手动录入).
+`query_structured_dataset` remains current-state only for manual maintenance and is not a
+historical snapshot query. Sales analysis v3 (the same 0.41.0+ service and native-host-tool-discovery
+gated branch) selects same-store dish snapshots before applicable
+headquarters current and history by nearest available day and freezes `asOf`; department
+attribution is independent of the legacy `department_name` field. Admin management and writes
+do not grant read access, and a legacy catalog value does not restore a revoked relation.
+
+## Sales Attributions (0.41.0+, Service And Tool Discovery Gated)
+
+`query_sales_attributions` and `manage_sales_attributions` with `preview` and `confirm` branches
+are 0.41.0+ candidate tools. Use them only when the connected approved launcher, matching
+service and native host tool discovery expose the exact tool, action branch and input schema;
+otherwise report the version or capability gap and keep the 0.40.0 install pin.
+
+- `query_sales_attributions` is a top-level strict object `{enterpriseKey, view, ...}` with
+  required `enterpriseKey` and `view` (`pending`, `products`, `kitchens`, `takeaway`, `history`,
+  `receipt` or `skus`); optional `storeIds` (1–31 formal store UUIDs), `from`/`to` ISO dates,
+  `search` (255 characters maximum), `limit` (1–100), `cursor` and UUID `requestId`.
+- `manage_sales_attributions` wraps `{request: {action: "preview"|"confirm", enterpriseKey,
+  changes, ...}}`, with optional `storeIds`, `from` and `to`. `preview` requires `changes`
+  (1–100 entries) and writes nothing. `confirm` additionally requires `previewRef`,
+  `expectedVersions` (1–100 nonnegative integers) and UUID `requestId`, and resends the same
+  changes. Each change carries a stable `subject`, `operation` (`set`, `end` or `revoke`),
+  `slot` (`department` or `sku`), optional `target` and effective dates, a nonblank `reason`
+  and `expectedVersion`; exact constraints are in the reference.
+
+Preview has no write side effects. Write only after explicit user confirmation; confirmation
+rechecks current permissions, target state, version and scope, and repeating the request
+returns the same receipt. Batch changes touch only explicitly selected objects. Agent
+investigation of similar dish names, aliases, specifications or price and snapshot differences
+is a current-period local judgment only: it is not written to the service automatically, does
+not use amount-majority attribution, and only an explicit confirmation persists a stable
+relation. Revocation or correction takes effect for subsequent results and keeps an audit
+trail; old compatible dish-catalog values cannot revive a revoked relation, and revoked read
+access cannot be bypassed with old cache or manifests. Admin management and project-private
+management flows do not imply business read access; reads require current category grants,
+confidentiality and store/enterprise scope. Read the
+[menu sources and independent attribution](references/menu-analysis.md) before use.
 
 ## Shelf-Life Catalog
 

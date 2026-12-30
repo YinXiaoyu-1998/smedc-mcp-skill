@@ -41,3 +41,13 @@
 套餐组成沿用本企业集团级 `dish_catalog` 授权。套餐子菜销售使用「菜品销售」(`dishes`) 的密级和同门店授权。管理员只需配置一份菜品销售权限。按部门解析还使用获准读取的菜品目录、门店映射和同店 `dishes` 关联菜名。
 
 门店映射读取需要该企业目录及该店子菜销售两项授权，修改还需有效管理员身份。输入精确的 `enterpriseName`、`storeName`、`sourceName`、`specification` 和 `operation`。`specification` 为 null 表示该菜名的全部规格，空字符串表示明确无规格。确认时传 `operation.kind = confirm`、`basis` 和目标（`kind = sku` 配 `skuId`，或 `kind = department` 配 `departmentId`）；只在用户已确认目标时写入。更正同一身份用新的确认，撤销传 `operation.kind = revoke`。再次下载即可按当前确认读取。
+
+## 独立销售归属与确认复用（0.41.0+，服务和工具发现门控）
+
+现有 `query_combo_sale_mappings` / `update_combo_sale_mapping` 的 `combo_sales` 语义、来源、门店和权限范围不变，不把它们扩成外卖或全商品归属接口，也不从套餐名称映射推导外卖商品归属。以下独立销售归属为 0.41.0+ 候选能力，仅在已批准 launcher 0.41.0 或更新兼容版、匹配服务部署和宿主原生工具发现露出对应工具、分支和输入 schema 时使用；否则报告版本或能力缺口，保留安装 pin 0.40.0，不声称已上线。
+
+- `query_sales_attributions` 是只读查询，顶层严格对象为 `{enterpriseKey, view, ...}`（`view` 为 `pending`、`products`、`kitchens`、`takeaway`、`history`、`receipt` 或 `skus`，可带 `storeIds`、`from`/`to`、`search`、`limit`、`cursor`、`requestId`）；`manage_sales_attributions` 为 `{request:{action:"preview"|"confirm",enterpriseKey,changes,...}}`，`confirm` 另带 `previewRef`、`expectedVersions`、`requestId`。字段约束、稳定主体和 target 规则见[归属工具契约](menu-analysis.md)及已连接工具 schema；缺失字段或分支按校验或能力缺口处理。
+- 同店同平台商品及必要规格（如有可靠平台店铺或稳定变体标识再细分）确认后可复用：后续期间只对同一组织、企业、正式门店、平台、原始商品编码与规格自动生效；其他门店或平台同名商品不继承。编码复用、同码多规格或同名多部门不得用旧规则扩大匹配，需按可靠标识细分或保留待核。一个外卖商品可只确认部门、只关联菜品或两者都维护，单位换算另行核实；映射只决定部门，不决定配方份数。
+- 套餐子菜销售的菜品身份与成本也按最近可用日各自独立选择：先穷尽同店可用资料，再查适用集团当前与历史；同层前后双向查找，等距选较早日期，同日取 `asOf` 前最后一次成功观测，取数时点冻结。套餐头与已核实实际子项不重复计量，旧报告的渠道范围不变。
+- 预览不写入。只有用户明确选择对象、目标和适用范围后才调用 `confirm` 写入；确认时重新核验当前权限、目标状态、关系版本和范围，过期预览须刷新，重复提交返回同一回执，批量只处理明确选择的对象。管理员管理权不隐含经营数据读取权，写入和读取分别按当前类别、密级、企业与门店授权核验。
+- Agent 主动核对相似菜名、别名、规格、单位和前后快照的判断仅用于本期本地分析与复算，保留理由、反证和影响金额，不自动写入服务端或后台候选表；只有明确确认后才持久化。正式确认的关系不得按金额多数改写，也不与本地建议重复计算。撤销或更正立即影响后续口径并保留审计，旧菜品库兼容值不得让已撤销关系复活；撤权后旧缓存和旧清单不能代替重新授权。
