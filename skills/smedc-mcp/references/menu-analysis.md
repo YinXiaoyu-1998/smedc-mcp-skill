@@ -132,6 +132,8 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
 - **取数时点冻结。** `asOf` 限定这一次能看到的资料集合：只纳入截止时刻前已经存在且成功的观测/发布/导入，同一截止点重复取数结果稳定。截止后补采、新增更近快照、换卡、改归属或撤权不会改写已保存的冻结结果；新的一次取数使用新的 `asOf` 重新选择，已保存报告重开仍按当时资料解释。冻结只针对资料时点，不延长读取权限：每次查询、交付和翻页仍按当前授权重新核验，撤权后停止使用旧缓存和旧清单，不能以历史结果绕过当前权限。
 - 关联证据逐行标明选中的来源层级（同店或总部/集团）、当前或历史、有效观测日、距营业日的有符号天数、选择原因、版本引用及必要单位换算，保留对当次原件的受权追溯。菜单与成本命中不同日期时按各自引用解释；只有实际存在且获准读取的叶子可进入报告。
 
+使用邻近日期配方时说明估计依据和有符号的天数。若前后可用卡的差异可能影响菜单调整或排班建议，主动用两种已核配方复算，找出结论是否翻转。无需用户选择取数算法。同码异品或不同份量不能只凭编码套价。销售结构、退赠后的品项收入和理论配方毛利分别解释，退款不证明材料已退回。
+
 ### 外卖双号、独立归属与确认复用（0.41.0+）
 
 仅在服务与宿主工具发现确认 `menuAnalysis.version=3` 及对应归属分支后使用以下规则；v2 旧报告的店内默认范围不变。
@@ -160,6 +162,10 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
 
 - `manage_sales_attributions` 接收 `{request:{action:"preview"或"confirm",enterpriseKey,changes,...}}`。`preview` 与 `confirm` 都必填 `enterpriseKey`、`changes`（1–100 项，仅稳定身份与用户选定目标，不用展示名当身份），可选 `storeIds`（1–31 个门店 UUID）、`from`/`to`。`confirm` 还必须带 `previewRef`（1–128 字符）、`expectedVersions`（1–100 个非负整数）和 UUID 形式的 `requestId`，并重传同一组变更；`preview` 不写入、不产生关系。
 - 每个 `changes` 项按 `attributionChangeSchema`：`subject`、`operation`（`set`/`end`/`revoke`）、`slot`（`department`/`sku`）、可选 `target`、可选 `effectiveFrom`/`effectiveTo`、非空 `reason`（1–512 字符）和 `expectedVersion`。`subject` 的 `kind` 为 `standard`（source、code、sku、entryId）、`store`（source、storeId、code、channel=`店内销售`、可选 spec）、`takeaway`（source、storeId、code、channel=`美团外卖`/`京东秒送`/`淘宝闪购`、可选 spec、shopId、variantId）或 `kitchen`（source、storeId、code、channel=店内销售或外卖渠道）；`source` 当前契约为 `meituan`，商品编码为 1–255 字符且不得首尾空白或 `--`，ID 为 UUID。`target` 为 `department`（departmentId）、`excluded`（不参与产出）或 `sku`（scope=`store`/`enterprise`、sku、spu、可选 spec、entryId，以及可选换算 conversion `{numerator,denominator}`）；`set` 必须提供与 `slot` 同类的 target，`end`/`revoke` 不带 target 且 `end` 要 `effectiveFrom`、不得带 `effectiveTo`，`sku` slot 仅适用于 `takeaway` 主体，企业级 SKU 目标须带 `entryId` 且门店级不得带，起止日期须有效且 `from <= to`。无效字段或未知分支按校验错误处理，不重试原样请求。
+
+对有原始销售的门店或外卖商品，设置关系时从当前查询逐条复制 `sourceVersion`，不得自行生成。先核对名称、规格、单位、直接及继承影响金额和各生效段。预览金额只反映所查范围内可能受影响的品项，不代表已核人效。来源变化时重查并对照原选择。
+
+更正或撤销某段既有关系时按 slot 从 `departmentPeriod` 或 `skuPeriod` 复制原 `version`、`effectiveFrom`、`effectiveTo` 到 `sourcePeriod`，版本锁仍传当前 `expectedVersion`。改期在顶层填写新日期，撤销带原期间非空的起止日期。只从某日起终止用 `end`。只有明确要清掉全部期间时才使用 `clearAll:true`，不能把限期撤销转为全期清空。
 
 新增门店映射时选择明确门店和有原始销售的日期范围，最多 31 店日。预览直接使用查询返回的对象与对应版本（部门用 `version`，商品关联用 `skuVersion`）。确认时原样带回范围、变更、`previewRef` 与 `expectedVersions`，沿用同一个请求号查询未知结果。
 
@@ -190,6 +196,7 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
           "departmentId": "00000000-0000-4000-8000-000000000021"
         },
         "reason": "合成示例：本期经确认归出品部门",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expectedVersion": 0
       }
     ]
@@ -227,6 +234,7 @@ v3 先按门店和营业日建立 `source.reference` 索引，逐行取 `item.me
           "departmentId": "00000000-0000-4000-8000-000000000021"
         },
         "reason": "合成示例：本期经确认归出品部门",
+        "sourceVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "expectedVersion": 0
       }
     ]

@@ -530,6 +530,9 @@ class SmedcSkillContractTests(unittest.TestCase):
                      "metricRef", "native host tool discovery", "默认折叠", "事实缺口"):
             with self.subTest(skill_term=term):
                 self.assertIn(term, self.skill_text)
+        for term in ("includeRecipeRefs", "menuEvidence", "rateBases.sales", "rateBases.orders"):
+            self.assertIn(term,guide)
+        self.assertNotIn("菜品销售的部门归属只认企业智脑菜品库", guide)
         self.assertNotIn("0.41.0 已发布", guide)
         self.assertNotIn("0.41.0 已发布", self.skill_text)
 
@@ -666,8 +669,9 @@ class SmedcSkillContractTests(unittest.TestCase):
         self.assertTrue(1 <= len(confirm["previewRef"]) <= 128)
         change = preview["changes"][0]
         self.assertEqual(set(change), {
-            "subject", "operation", "slot", "target", "reason", "expectedVersion",
+            "subject", "operation", "slot", "target", "reason", "expectedVersion", "sourceVersion",
         })
+        self.assertRegex(change["sourceVersion"], r"^[a-f0-9]{64}$")
         self.assertEqual(change["subject"]["kind"], "takeaway")
         self.assertEqual(change["subject"]["source"], "meituan")
         self.assertIn(change["subject"]["channel"], {"美团外卖", "京东秒送", "淘宝闪购"})

@@ -9,7 +9,7 @@ category grant and that enterprise's group scope, and admins have no read bypass
 ## Batch inputs
 
 - `enterpriseName`: exact registered enterprise of the current organization.
-- `rows`: rows to create or replace. Omitted nullable fields are cleared by default. Required fields are `spuId`, `skuId`, `dishName`, `brandName`, `baseCategoryName`,
+- `rows`: rows to create or replace. Omitted nullable fields other than departmentName are cleared by default. Required fields are `spuId`, `skuId`, `dishName`, `brandName`, `baseCategoryName`,
   `level1CategoryCode`, `salePrice`; nullable fields are `level2CategoryCode`,
   `specificationName`, `dishAlias`, `departmentName`.
 - `dishType` on a row: `single` or `combo`. Omitting it retains the existing type.
@@ -21,7 +21,7 @@ category grant and that enterprise's group scope, and admins have no read bypass
 Rows, compositions and removals together total 1–1000 entries; the whole request is at most 16 MiB UTF-8 JSON. A batch is
 atomic. Duplicate `skuId` values, one SKU in both `rows` and `removeSkuIds`, or more than 1000
 entries are rejected before any side effect. Preserve source text verbatim: do not trim, change
-case/full-width forms, or rewrite values. Omit or send null to clear a nullable field; an empty
+case/full-width forms, or rewrite values. Omit or send null to clear an optional catalog value other than departmentName. An empty
 string is preserved as empty text. `salePrice` must be a plain decimal string with at most 14
 integer and 6 fractional digits; zero is valid, and the service canonicalizes it without rounding
 (for example `018.50` becomes `18.5`).
@@ -38,7 +38,12 @@ Length limits: `spuId` and `skuId` 128; `dishName` 512; `brandName`, `baseCatego
 2. Use only the exact `name` of an item whose `status` is `active`. Do not guess, trim, translate,
    create, or restore a department; a missing or retired name fails the whole batch.
 3. The service resolves the name to the stable department ID. Reads show the current name, so a
-   rename needs no catalog rewrite. A retired department stays readable on existing rows. For an ordinary reassignment, select an active name or explicitly clear the assignment.
+   rename needs no catalog rewrite. A retired department stays readable on existing rows. A new SKU may start with an active department. For an existing identity,
+   omission or null retains its department. A catalog refresh cannot revoke an assignment, change
+   its effective period or revive a superseded value. On `DISH_CATALOG_ATTRIBUTION_REQUIRED`, keep
+   the catalog edit separate and follow the [independent assignment guide](menu-analysis.md).
+   Use `query_sales_attributions` and the reviewed `manage_sales_attributions` preview and confirm
+   for department changes, corrections or revocations.
 
 ## Submit and verify
 
@@ -49,7 +54,7 @@ Length limits: `spuId` and `skuId` 128; `dishName` 512; `brandName`, `baseCatego
    first query the current rows (`sku_id`, required fields and `department_name`) and compare
    locally; a submitted row replaces the full stored row, so include every required field and every
    retained nullable value.
-4. Resolve department names from the active directory. For an existing SKU, retain the verified assignment unless the employee requests a change. Clear the department only for an explicitly unassigned row.
+4. Resolve department names from the active directory. For an existing SKU omit departmentName when refreshing prices or composition, including after a revocation.
 5. Call `upsert_dish_catalog` with at most 1000 entries per batch. Do not silently drop rows to fit;
    split into ordered batches and tell the employee that each batch commits independently.
 6. Report `{received, created, updated, unchanged, removed}`. `unchanged` means the content and
@@ -72,7 +77,7 @@ Length limits: `spuId` and `skuId` 128; `dishName` 512; `brandName`, `baseCatego
       "specificationName": "标准份",
       "salePrice": "18.50",
       "dishAlias": "肉夹馍",
-      "departmentName": "烧烤部"
+      "departmentName": null
     }
   ],
   "removeSkuIds": ["SKU-0999"],

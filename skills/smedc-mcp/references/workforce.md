@@ -80,7 +80,7 @@
 - `storeIds` 只传当前已授权的正式门店 UUID。`startDate` 和 `endDate` 为包含端点的日期；`grain` 为 `day`、`half_hour`、`hour` 或 `meal`。`byDepartment` 控制是否按标准部门返回，`departmentIds` 可选地收窄部门。网页和员工 MCP 使用同一查询和结果口径。
 - 响应包含 `action: "labor_efficiency"`、`rows`、`totals`、`nextCursor` 和 `warnings`。每次最多 31 天、93 个店日，逐页按同一条件传 `cursor`，不重复累加 `totals`。每行包含 `storeId`、`day`、`departmentId`、`departmentName`、`bucket`、`source`、`sales`、`orders`、`people`、`seconds`、`plannedSeconds`、`unassignedSeconds`、`unlocatedSeconds`、`unassignedSales`、`salesPerHour`、`ordersPerHour`、`salesPerPerson`、`ordersPerPerson`、`coverage`、`warnings` 和 `version`。`bucket` 为 `day` 或服务返回的时间标签；`source` 为 `lecai` 或 `native`；`coverage` 为 `complete`、`partial` 或 `unavailable`。
 - `seconds` 和 `people` 全部未知时为 `null`。部分可核实时显示已知小计，`unknownPeople` 单列未知人数或人日。真实零按零显示。筛选部门时，`unassigned: true` 的待归属金额和工时另列，不加入选中部门合计。
-- 菜品销售的部门归属只认企业智脑菜品库。按营业日核对菜品编码和规格，无法在授权范围内确认时标为待归属，保留在整店合计中。请核对菜品库的读取权限、匹配情况和部门信息。乐才的部门建议仅用于补全员工档案。
+- 在支持独立归属的服务上，按营业日取门店例外、外卖映射和标准部门关系。仅未接管的目录行沿用原归属，撤销后不得用旧目录值补回。按营业日核对菜品编码和规格，无法在授权范围内确认时标为待归属，保留在整店合计中。请核对菜品库的读取权限、匹配情况和部门信息。乐才的部门建议仅用于补全员工档案。
 - 每个店日只采用一种工时来源，不把 `lecai` 与 `native` 相加，也不在所选来源缺失时改用另一方。`plannedSeconds` 是计划工时，不能代替 `seconds`。`seconds`、可定位区间、`unassignedSeconds`、`unlocatedSeconds`、`unassignedSales` 与 `sales`、`orders` 分别解释；`null` 表示未知或不可计算，不能当零，零分母也不产生 0 人效。不要用平均比率倒推合计、均摊缺卡或做完整排名；沿用返回的 `version`、`warnings` 和覆盖说明可比性。
 - 查询前、提交前以及把结果交付给员工或写入报告前，都要复核当前权限。人效使用**当前门店人事授权与所需销售类别授权的交集**（intersection）；管理员身份不隐含数据读取权。无权门店不得进入查询、合计、警告或差额。撤权或出现旧游标后，重新读取并丢弃旧结果，也不从其他权限推断无权内容。
 - 本查询只返回授权汇总，不提供个人考勤明细。外部考勤、乐才和人效计算不得伪造、回写或修改原生班表、原生打卡或审批。**原生本人打卡隔离**：员工的 `punch`、`mine` 和补卡仍使用原本人绑定及原审批关系；外部身份匹配不改变登录账号、企微配对、本人打卡或审批。
@@ -89,7 +89,11 @@
 
 ### 人效版本 2 与贡献下探（0.41.0+，服务和工具发现门控）
 
-旧请求继续保留：不传 `version` 的 `labor_efficiency` 仍按 0.40.0 起的原口径和原响应字段解释，不向旧请求追加未知字段。以下为 0.41.0+ 候选契约，只有官方 launcher 0.41.0 或更新兼容版、匹配的服务能力（matching service）和宿主原生工具发现（native host tool discovery）都确认所需 action、版本与输入分支后才可使用；缺少时报告版本或能力缺口，保留安装 pin 0.40.0，不改 pin、不绕过发现、不声称已上线。
+旧请求继续保留：不传 `version` 的 `labor_efficiency` 保留 0.40.0 起的响应字段。新版服务对兼容查询和新版查询使用相同的生效归属。旧环境必须注明版本，不跨版本直接比较。在能力齐备时，专项、周报、月报均显式选择版本 2。以下为 0.41.0+ 候选契约，只有官方 launcher 0.41.0 或更新兼容版、匹配的服务能力（matching service）和宿主原生工具发现（native host tool discovery）都确认所需 action、版本与输入分支后才可使用；缺少时报告版本或能力缺口，保留安装 pin 0.40.0，不改 pin、不绕过发现、不声称已上线。
+
+新版合计及混合部门小计的 `rateBases.sales` 和 `rateBases.orders` 分别提供可配对的 `numerator`、`seconds`、`people`、纳入单元数 `units` 与未纳入数 `excludedUnits`。原始金额保留供对账。解释人效时使用对应指标的实际分子和工时，核实为零的营业时段保留工时，缺考勤不能补零。跨期只比较同一组实际可比的门店及餐段，单列样本变化。归属说明业务收入记在哪个部门，不能代替实际制作、接待或打包工作量。
+
+计算人时配方毛利时，确认工具发现支持 `includeRecipeRefs`，在按部门的版本 2 汇总及每页贡献请求都传 `includeRecipeRefs: true`。用销售行的 `menuEvidence` 核对归属依据和版本、SPU、SKU、换算、`menuRef`、`costRef`，同时核对正式门店、营业日、原行和 `orderRef`。配方引用只取授权范围内的可用卡。缺失或冲突时先核查资料修订，保留可复算的销售和工时。仅查销售人效时省略此字段。
 
 新版汇总在同一范围和权限下显式传 `version: 2`：
 

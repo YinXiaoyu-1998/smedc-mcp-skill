@@ -427,9 +427,12 @@ are separate 0.41.0+ discovery branches described below and do not broaden combo
 
 ## Dish Catalog Batch Writes
 
-To create or replace SKU rows, assign departments, replace a combo composition, or remove SKUs,
+To create or replace SKU rows, replace a combo composition, or remove SKUs,
 read the [dish catalog batch guide](references/dish-catalog.md) before calling `upsert_dish_catalog`.
 It covers full-row replacement, permanent deletion, limits and recovery after an unknown outcome.
+For a change to an existing sales assignment use the attribution query, preview and confirmation
+below. Preserve the source version and original department or SKU interval on corrections.
+Omitting departmentName or sending null on a catalog refresh never revokes an assignment.
 For a two-sheet headquarters workbook, use the [workbook import procedure](references/combo-sales.md#管理员手动录入).
 `query_structured_dataset` remains current-state only for manual maintenance and is not a
 historical snapshot query. Sales analysis v3 (the same 0.41.0+ service and native-host-tool-discovery
