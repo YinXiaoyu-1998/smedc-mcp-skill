@@ -449,8 +449,7 @@ otherwise report the version or capability gap and keep the 0.40.0 install pin.
   required `enterpriseKey` and `view` (`pending`, `products`, `kitchens`, `takeaway`, `history`,
   `receipt` or `skus`); optional `storeIds` (1–31 formal store UUIDs), `from`/`to` ISO dates,
   `search` (255 characters maximum), `limit` (1–100), `cursor` and UUID `requestId`.
-- `manage_sales_attributions` wraps `{request: {action: "preview"|"confirm", enterpriseKey,
-  changes, ...}}`, with optional `storeIds`, `from` and `to`. `preview` requires `changes`
+- `manage_sales_attributions` wraps `{request: {action: "preview"|"confirm", enterpriseKey, changes, ...}}`, with optional `storeIds`, `from` and `to`. `preview` requires `changes`
   (1–100 entries) and writes nothing. `confirm` additionally requires `previewRef`,
   `expectedVersions` (1–100 nonnegative integers) and UUID `requestId`, and resends the same
   changes. Each change carries a stable `subject`, `operation` (`set`, `end` or `revoke`),
