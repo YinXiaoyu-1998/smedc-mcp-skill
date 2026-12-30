@@ -507,8 +507,16 @@ class SmedcSkillContractTests(unittest.TestCase):
         })
         contributions = [payload for payload in requests
                          if payload["action"] == "labor_contributions"]
-        self.assertEqual(len(contributions), 1)
-        page = contributions[0]
+        self.assertEqual(len(contributions), 2)
+        page, extended = contributions
+        self.assertTrue(page["byDepartment"])
+        self.assertEqual(extended, {**page, "includeAttributionEvidence": True})
+        for term in ("0.42.0+", "includeAttributionEvidence", "attributionEvidence"):
+            self.assertIn(term, guide)
+            self.assertIn(term, self.skill_text)
+        for term in ("relationState", "orderState", "sourceIdentityRef", "candidateRefs",
+                     "policyVersion", "name_difference", "revoked", "suppressed", "不写回"):
+            self.assertIn(term, guide)
         self.assertEqual(set(page), {
             "action", "enterpriseKey", "storeIds", "startDate", "endDate",
             "grain", "byDepartment", "departmentIds", "resultRef", "metricRef",

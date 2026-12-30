@@ -136,6 +136,13 @@ readable summary and never fabricate or embed personal rows. Reauthorize before 
 revocation, forged or cross-scope references, or source version changes stop old cursors from
 continuing. See [workforce, attendance and labor efficiency](references/workforce.md).
 
+For department investigations, request `includeAttributionEvidence: true` only on
+`labor_contributions` with `byDepartment: true` when the 0.42.0+ launcher, matching service
+and native discovery support that branch. Keep the flag fixed through pagination. Check
+`attributionEvidence` against the same store and source row. Keep trial judgments local,
+separate from confirmed assignments, order eligibility and recipe identity. Never save a
+relationship as a side effect of analysis.
+
 Reports and chat state judgments and actions without restating numbers already shown in tables
 or adding template disclaimers. Every business number is a drilldown entry that expands layer
 by layer from formula or aggregation to authorized source rows and returns to the same scope;

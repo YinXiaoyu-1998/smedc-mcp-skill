@@ -136,6 +136,30 @@
 }
 ```
 
+**调查部门归属（候选 0.42.0+）。** 仅在官方 launcher、服务和宿主原生工具发现都支持该分支时，对上面的部门明细请求增加 `includeAttributionEvidence: true`。保持 `byDepartment: true`，汇总请求不传此字段。换模式时从首页重取，后续各页保持相同选项。只查部门无需配方或成本权限。缺少该能力时沿用可用的普通明细或旧版汇总，明确哪些判断无法验证。
+
+```json
+{
+  "request": {
+    "action": "labor_contributions",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-03",
+    "grain": "half_hour",
+    "byDepartment": true,
+    "includeAttributionEvidence": true,
+    "departmentIds": ["00000000-0000-4000-8000-000000000021"],
+    "resultRef": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "metricRef": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
+```
+
+- 先核对销售行的 `attributionEvidence.policyVersion`、`sourceIdentityRef` 和来源行。依照 `relationState`、`reasonCodes` 区分未配置、仅名称差异（`name_difference`）、硬冲突、排除、已撤销（`revoked`）和受限（`suppressed`）。仅按授权返回的 `menuRef`、`candidateRefs` 和 `candidates` 逐项核验。缺证时不推断被隐藏的部门。
+- 对大额未解项主动查同店菜单、目录、同店同日已归属销售和反例。单靠相似名称或档口多数不足以改派。展示名差异需稳定商品身份和独立佐证。同码换品、规格冲突、撤销或受限不得从旧关系继承，独立有效的正式部门按服务原值保留。
+- 分开核实 `orderState` 与部门线索。退款待核、单头不唯一或未完成时不补销售和单量。没有正工时则保留可核销售，停算对应比率。按同一原行只计一次，正式值与本期试算分别报告。部门判断不推导 SKU 或成本，分析不写回。只有用户另行确认长期关系后，才走正式维护流程。
+
 - 必须先取得同范围、同权限、同计算版本的汇总引用，再按权分页领取该指标的贡献页。每页返回直接组成、完整合计、当前页小计、后续游标和受权叶子引用；首屏只展示必要的直接组成，完整合计取服务返回或按去重规则核平，不把分页小计相加冒充完整合计。再次翻页原样传回同一范围、`resultRef`、`metricRef` 及上页返回的游标，不跨指标、结果或范围复用游标。每页最多 500 行，同次人效仍受 31 日、93 店日限制；不得拆批规避授权或拼接不完整授权，跨批人日和订单无法去重时只列可证小计。
 - **汇总读权与明细读权分开。** 汇总权限相同不代表可读个人贡献。只有确实拥有既有员工明细授权时才返回员工贡献；无权时终止在可读汇总，不用姓名、员工档案、排班或估算补造考勤，也不在 HTML、脚本、缓存、导出或工作簿隐藏页放入越权员工行。销售叶子和成本叶子各自核验本身类别权限，缺一项只影响依赖它的指标，不用无权侧数据推算。
 - **按权分页与失效。** 服务把当前用户、范围、计算版本和权限绑定到引用；切换用户、伪造或跨范围引用、翻页前撤权、来源或归属版本变化都不能继续旧页。取每页前重新鉴权，撤权后立即停用旧游标并丢弃受影响缓存；资料变化时提示刷新对应指标，拒绝把不同版本混入同一结果。重算或改归属后返回新的可下探结果，旧摘要不能拼接新证据。
