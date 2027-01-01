@@ -303,14 +303,20 @@ class SmedcSkillContractTests(unittest.TestCase):
             r"`(\w+)` —[^\n]*\n\n```json\n([\s\S]+?)\n```", guide)]
         self.assertEqual([name for name, _ in examples], [
             "describe_structured_dataset_coverage", "download_structured_partitions",
-            "upload_structured_dataset", "upload_structured_dataset"])
-        coverage, download, upload, bulk = [example for _, example in examples]
+            "download_structured_partitions", "upload_structured_dataset",
+            "upload_structured_dataset"])
+        coverage, download, download_v3, upload, bulk = [example for _, example in examples]
         self.assertEqual(set(coverage), {"dataset", "enterpriseName", "storeNameContains"})
         self.assertEqual(set(download), set(coverage) | {"mode", "delivery", "startDate", "endDate", "menuAnalysis"})
+        self.assertEqual(set(download_v3), set(coverage) | {"mode", "delivery", "startDate", "endDate", "menuAnalysis"})
         self.assertEqual({key: download[key] for key in coverage}, coverage)
+        self.assertEqual({key: download_v3[key] for key in coverage}, coverage)
         self.assertEqual((download["dataset"], download["mode"], download["delivery"]),
                          ("item_sales", "range", "direct"))
+        self.assertEqual((download_v3["dataset"], download_v3["mode"], download_v3["delivery"]),
+                         ("item_sales", "range", "direct"))
         self.assertEqual(download["menuAnalysis"], {"version": 2, "asOf": "2026-12-18T06:00:00+08:00"})
+        self.assertEqual(download_v3["menuAnalysis"], {"version": 3, "asOf": "2026-12-18T06:00:00+08:00"})
         self.assertEqual(set(upload), {"dataset", "enterpriseName", "startDate", "endDate",
                                        "idempotencyKey", "file", "menuSource"})
         for key in ("dataset", "enterpriseName", "startDate", "endDate"):
@@ -448,7 +454,10 @@ class SmedcSkillContractTests(unittest.TestCase):
         requests = [json.loads(raw)["request"] for raw in re.findall(
             r"```json\n([\s\S]*?)\n```", guide)]
         by_action = {payload["action"]: payload for payload in requests}
-        labor = by_action["labor_efficiency"]
+        labor_requests = [payload for payload in requests if payload["action"] == "labor_efficiency"]
+        legacy = [payload for payload in labor_requests if "version" not in payload]
+        self.assertEqual(len(legacy), 1)
+        labor = legacy[0]
         self.assertEqual(set(labor), {
             "action", "enterpriseKey", "storeIds", "startDate", "endDate",
             "grain", "byDepartment", "departmentIds",
@@ -483,6 +492,234 @@ class SmedcSkillContractTests(unittest.TestCase):
         for phrase in ("record_workflow_action", "不含结尾换行", "receiptId", "created",
                        "linked", "pending", "changed", "rows", "zeroConfirmed", "16 MiB"):
             self.assertIn(phrase, guide)
+
+    def test_labor_efficiency_v2_and_contributions_are_discovery_gated_and_permission_paginated(self) -> None:
+        guide = read(SKILL_ROOT / "references" / "workforce.md")
+        requests = [json.loads(raw)["request"] for raw in re.findall(
+            r"```json\n([\s\S]*?)\n```", guide)]
+        labor_v2 = [payload for payload in requests
+                    if payload["action"] == "labor_efficiency" and payload.get("version") == 2]
+        self.assertEqual(len(labor_v2), 1)
+        versioned = labor_v2[0]
+        self.assertEqual(set(versioned), {
+            "action", "version", "enterpriseKey", "storeIds", "startDate", "endDate",
+            "grain", "byDepartment", "departmentIds",
+        })
+        contributions = [payload for payload in requests
+                         if payload["action"] == "labor_contributions"]
+        self.assertEqual(len(contributions), 2)
+        page, extended = contributions
+        self.assertTrue(page["byDepartment"])
+        self.assertEqual(extended, {**page, "includeAttributionEvidence": True})
+        for term in ("0.42.0+", "includeAttributionEvidence", "attributionEvidence"):
+            self.assertIn(term, guide)
+            self.assertIn(term, self.skill_text)
+        for term in ("relationState", "orderState", "sourceIdentityRef", "candidateRefs",
+                     "policyVersion", "name_difference", "revoked", "suppressed", "不写回"):
+            self.assertIn(term, guide)
+        self.assertEqual(set(page), {
+            "action", "enterpriseKey", "storeIds", "startDate", "endDate",
+            "grain", "byDepartment", "departmentIds", "resultRef", "metricRef",
+        })
+        self.assertNotIn("version", page)
+        self.assertRegex(page["resultRef"], r"^[a-f0-9]{64}$")
+        self.assertRegex(page["metricRef"], r"^[a-f0-9]{64}$")
+        for key in ("enterpriseKey", "storeIds", "startDate", "endDate",
+                    "grain", "byDepartment", "departmentIds"):
+            self.assertEqual(page[key], versioned[key])
+        for term in ("0.41.0+", "matching service", "native host tool discovery", "匹配的服务能力",
+                     "宿主原生工具发现", "旧请求", "resultRef", "metricRef", "labor_contributions",
+                     "按权分页", "汇总读权与明细读权分开", "终止在可读汇总", "翻页前撤权",
+                     "重新鉴权", "不把分页小计相加", "31 日", "93 店日", "500 行",
+                     "未舍入", "默认折叠", "「事实缺口」抽屉"):
+            with self.subTest(term=term):
+                self.assertIn(term, guide)
+        for term in ("0.40.0", "0.41.0+", "version: 2", "labor_contributions", "resultRef",
+                     "metricRef", "native host tool discovery", "默认折叠", "事实缺口"):
+            with self.subTest(skill_term=term):
+                self.assertIn(term, self.skill_text)
+        for term in ("includeRecipeRefs", "menuEvidence", "rateBases.sales", "rateBases.orders"):
+            self.assertIn(term,guide)
+        self.assertNotIn("菜品销售的部门归属只认企业智脑菜品库", guide)
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        for term in ("覆盖率都只读", "不创建候选记录", "新会话重新取证", "剔除已生效"):
+            self.assertIn(term, menu)
+        self.assertNotIn("0.41.0 已发布", guide)
+        self.assertNotIn("0.41.0 已发布", self.skill_text)
+
+    def test_nearest_available_menu_and_cost_selection_freezes_as_of(self) -> None:
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        dish = read(SKILL_ROOT / "references" / "dish-catalog.md")
+        cost = read(SKILL_ROOT / "references" / "cost-cards.md")
+        for term in (
+            "0.41.0+", "匹配服务部署", "宿主原生工具发现", "保留 0.40.0 安装 pin",
+            "最近可用日", "每条销售按实际销售门店和营业日分别选择菜品身份与成本",
+            "前后双向查找", "距离相同选较早一天", "同日多次观测取 `asOf` 之前最后一次成功观测",
+            "菜品先穷尽同企业同正式门店全部可读快照", "同店穷尽后才查", "集团历史与当前",
+            "企业通用卡", "不把他店专用卡给本店", "取数时点冻结",
+            "只纳入截止时刻前已经存在且成功的观测/发布/导入", "不虚构今天或建档日",
+            "单位配方成本 = 含税合计成本 ÷ 加工份数", "同一张卡多行原料只计一次",
+        ):
+            with self.subTest(menu_term=term):
+                self.assertIn(term, menu)
+        for term in ("0.41.0+", "current-state", "same-store", "equal distance",
+                     "earlier date", "frozen `asOf`", "headquarters current and history"):
+            with self.subTest(dish_term=term):
+                self.assertIn(term, dish)
+        for term in ("0.41.0+", "current-state", "same-store", "equal distance",
+                     "earlier date", "frozen `asOf`", "group history and current",
+                     "Never another store's dedicated card", "enterprise-general"):
+            with self.subTest(cost_term=term):
+                self.assertIn(term, cost)
+
+    def test_menu_v3_line_references_takeaway_dual_numbers_and_independent_attribution(self) -> None:
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        skill = self.skill_text
+        for term in (
+            "menuAnalysis.version=3", "schemaVersion: 3", "menu-relations.v3",
+            "逐行引用", "每份来源在清单只登记一次", "篡改行号", "跨店引用", "过期清单",
+            "外卖订单号和收银订单号", "外卖订单号唯一命中时优先", "只算一次", "不选第一行",
+            "一条销售只归属一次", "同店同平台商品及规格确认可复用",
+            "不自动写入服务端或后台候选表", "仅用于本期本地复算和解释",
+            "预览不写入", "调用 `confirm` 写入",
+            "query_sales_attributions", "manage_sales_attributions",
+            "顶层严格对象为 `{enterpriseKey, view, ...}`",
+            "`{request:{action:\"preview\"或\"confirm\",enterpriseKey,changes,...}}`",
+            "previewRef", "expectedVersions", "requestId", "attributionChangeSchema",
+            "subject", "operation", "slot", "target", "effectiveFrom", "effectiveTo",
+            "reason", "expectedVersion", "conversion", "excluded", "numerator", "denominator",
+            "店内销售", "美团外卖", "京东秒送", "淘宝闪购", "from <= to",
+            "旧菜品库兼容字段仍显示原值不代表独立关系仍有效",
+            "已撤销的关系不得从旧读路径复活", "撤权后重新查询只读取当前允许内容",
+            "管理员管理权也不隐含业务读取权",
+        ):
+            with self.subTest(term=term):
+                self.assertIn(term, menu)
+        for term in ("0.41.0+", "smedc-mcp-launcher@0.40.0", "query_sales_attributions",
+                     "manage_sales_attributions", "preview", "confirm", "matching service",
+                     "native host tool discovery", "per-line", "frozen `asOf`"):
+            with self.subTest(skill_term=term):
+                self.assertIn(term, skill)
+        for reference in ("combo-sales", "dish-catalog", "cost-cards"):
+            guide = read(SKILL_ROOT / "references" / f"{reference}.md")
+            for term in ("0.41.0+", "query_sales_attributions", "manage_sales_attributions",
+                         "preview", "confirm", "schema"):
+                with self.subTest(reference=reference, term=term):
+                    self.assertIn(term, guide)
+
+    def test_attribution_confirmation_and_revocation_boundaries_preserve_private_management_boundary(self) -> None:
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        combo = read(SKILL_ROOT / "references" / "combo-sales.md")
+        dish = read(SKILL_ROOT / "references" / "dish-catalog.md")
+        cost = read(SKILL_ROOT / "references" / "cost-cards.md")
+        for term in ("预览不写入", "重复提交返回同一回执", "只处理明确勾选对象",
+                     "保留审计", "Agent 主动查证相似菜名仅限本期", "不按金额多数强行归属",
+                     "不复制整笔销售到多个部门"):
+            with self.subTest(menu_term=term):
+                self.assertIn(term, menu)
+        self.assertIn("combo_sales", combo)
+        self.assertIn("现有 `query_combo_sale_mappings`", combo)
+        self.assertIn("不把它们扩成外卖或全商品归属接口", combo)
+        self.assertIn("`combo_sales` 语义、来源、门店和权限范围不变", combo)
+        for term in ("independent", "legacy `department_name`", "Admin management does not grant read access"):
+            with self.subTest(dish_term=term):
+                self.assertIn(term, dish)
+        for term in ("current-state", "independent category grants", "admin", "does not grant read access"):
+            with self.subTest(cost_term=term):
+                self.assertIn(term, " ".join(cost.split()))
+
+    def test_reports_drill_down_without_repeating_numbers_or_disclaimers(self) -> None:
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        workforce = read(SKILL_ROOT / "references" / "workforce.md")
+        for document in (menu, workforce):
+            for term in ("不逐行复述", "模板化免责声明", "默认折叠", "「事实缺口」抽屉",
+                         "整份", "只在", "逐层", "未舍入", "越权"):
+                with self.subTest(term=term):
+                    self.assertIn(term, document)
+        self.assertIn("不逐行复述", menu)
+        self.assertIn("默认收起", menu)
+        for term in ("Do not restate numbers", "template disclaimers", "default-collapsed",
+                     "事实缺口", "layer by layer", "drilldown"):
+            with self.subTest(skill_term=term):
+                self.assertIn(term, self.skill_text)
+
+    def test_sales_attribution_contract_examples_match_discovery_schema(self) -> None:
+        menu = read(SKILL_ROOT / "references" / "menu-analysis.md")
+        blocks = [json.loads(raw) for raw in re.findall(r"```json\n([\s\S]*?)\n```", menu)]
+        queries = [block for block in blocks if "view" in block and "request" not in block]
+        self.assertEqual(len(queries), 1)
+        query = queries[0]
+        self.assertEqual(query["enterpriseKey"], "demo-enterprise")
+        self.assertEqual(query["view"], "takeaway")
+        self.assertEqual(set(query), {
+            "enterpriseKey", "view", "storeIds", "from", "to", "search", "limit", "includeDetails",
+        })
+        self.assertTrue(1 <= len(query["storeIds"]) <= 31)
+        self.assertTrue(1 <= query["limit"] <= 100)
+        self.assertLessEqual(query["from"], query["to"])
+        self.assertLessEqual(len(query["search"]), 255)
+        self.assertNotIn("cursor", query)
+
+        manages = [block["request"] for block in blocks
+                   if "request" in block and block["request"].get("action") in {"preview", "confirm"}]
+        self.assertIs(query["includeDetails"], True)
+        self.assertEqual(len(manages), 10)
+        examples = {}
+        for a,b in zip(manages[::2], manages[1::2]):
+            self.assertEqual((a["action"],b["action"]), ("preview","confirm"))
+            self.assertEqual({k:v for k,v in a.items() if k != "action"},
+                             {k:v for k,v in b.items() if k in a and k!="action"})
+            self.assertNotIn("effectiveFrom", a)
+            self.assertNotIn("effectiveTo", a)
+            change, = a["changes"]
+            self.assertEqual(b["expectedVersions"],[change["expectedVersion"]])
+            examples[change["reason"]] = change
+        monthly, permanent, stop, undo, mapped = examples.values()
+        self.assertEqual((monthly["effectiveFrom"],monthly["effectiveTo"]),("2026-12-01","2026-12-31"))
+        self.assertNotIn("effectiveFrom",permanent)
+        self.assertNotIn("effectiveTo",permanent)
+        self.assertEqual((stop["operation"],stop["effectiveFrom"]),("end","2026-12-15"))
+        self.assertEqual(undo["operation"],"revoke")
+        self.assertEqual(undo["sourcePeriod"],dict(version=2,effectiveFrom=monthly["effectiveFrom"],
+                                                     effectiveTo=monthly["effectiveTo"]))
+        self.assertEqual(mapped["slot"],"sku")
+        self.assertRegex(mapped["targetVersion"],r"^[0-9a-f]{64}$")
+        self.assertNotIn("targetVersion",mapped["target"])
+        self.assertNotIn("改期在顶层",menu)
+        preview = next(block for block in manages if block["action"] == "preview")
+        confirm = next(block for block in manages if block["action"] == "confirm")
+        self.assertEqual(set(preview), {"action", "enterpriseKey", "changes","storeIds","from","to"})
+        self.assertEqual(set(confirm), {
+            "action", "enterpriseKey", "previewRef", "expectedVersions", "requestId", "changes","storeIds","from","to",
+        })
+        self.assertEqual(preview["enterpriseKey"], confirm["enterpriseKey"])
+        self.assertEqual(preview["changes"], confirm["changes"])
+        for field in ("storeIds","from","to"):
+            self.assertEqual(preview[field], confirm[field])
+            self.assertEqual(preview[field], query[field])
+        self.assertTrue(1 <= len(preview["changes"]) <= 100)
+        self.assertTrue(1 <= len(confirm["expectedVersions"]) <= 100)
+        self.assertRegex(confirm["requestId"], r"^[0-9a-f-]{36}$")
+        self.assertTrue(1 <= len(confirm["previewRef"]) <= 128)
+        change = preview["changes"][0]
+        self.assertEqual(set(change), {
+            "subject", "operation", "slot", "target", "reason", "expectedVersion", "sourceVersion", "effectiveFrom", "effectiveTo",
+        })
+        self.assertRegex(change["sourceVersion"], r"^[a-f0-9]{64}$")
+        self.assertEqual(change["subject"]["kind"], "takeaway")
+        self.assertEqual(change["subject"]["source"], "meituan")
+        self.assertIn(change["subject"]["channel"], {"美团外卖", "京东秒送", "淘宝闪购"})
+        self.assertEqual(change["operation"], "set")
+        self.assertEqual(change["slot"], "department")
+        self.assertEqual(change["target"]["kind"], "department")
+        self.assertTrue(change["reason"].strip())
+        self.assertGreaterEqual(change["expectedVersion"], 0)
+        self.assertEqual(confirm["expectedVersions"], [change["expectedVersion"]])
+        for term in ("view", "pending", "products", "kitchens", "takeaway", "history",
+                     "receipt", "skus", "expectedVersion", "previewRef", "expectedVersions",
+                     "requestId", "storeIds", "search", "limit", "cursor"):
+            with self.subTest(term=term):
+                self.assertIn(term, menu)
 
     def test_employee_completion_and_identity_issue_contract_is_documented(self) -> None:
         guide = read(SKILL_ROOT / "references" / "employee-directory.md")

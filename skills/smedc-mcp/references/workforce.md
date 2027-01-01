@@ -80,10 +80,91 @@
 - `storeIds` 只传当前已授权的正式门店 UUID。`startDate` 和 `endDate` 为包含端点的日期；`grain` 为 `day`、`half_hour`、`hour` 或 `meal`。`byDepartment` 控制是否按标准部门返回，`departmentIds` 可选地收窄部门。网页和员工 MCP 使用同一查询和结果口径。
 - 响应包含 `action: "labor_efficiency"`、`rows`、`totals`、`nextCursor` 和 `warnings`。每次最多 31 天、93 个店日，逐页按同一条件传 `cursor`，不重复累加 `totals`。每行包含 `storeId`、`day`、`departmentId`、`departmentName`、`bucket`、`source`、`sales`、`orders`、`people`、`seconds`、`plannedSeconds`、`unassignedSeconds`、`unlocatedSeconds`、`unassignedSales`、`salesPerHour`、`ordersPerHour`、`salesPerPerson`、`ordersPerPerson`、`coverage`、`warnings` 和 `version`。`bucket` 为 `day` 或服务返回的时间标签；`source` 为 `lecai` 或 `native`；`coverage` 为 `complete`、`partial` 或 `unavailable`。
 - `seconds` 和 `people` 全部未知时为 `null`。部分可核实时显示已知小计，`unknownPeople` 单列未知人数或人日。真实零按零显示。筛选部门时，`unassigned: true` 的待归属金额和工时另列，不加入选中部门合计。
-- 菜品销售的部门归属只认企业智脑菜品库。按营业日核对菜品编码和规格，无法在授权范围内确认时标为待归属，保留在整店合计中。请核对菜品库的读取权限、匹配情况和部门信息。乐才的部门建议仅用于补全员工档案。
+- 在支持独立归属的服务上，按营业日取门店例外、外卖映射和标准部门关系。仅未接管的目录行沿用原归属，撤销后不得用旧目录值补回。按营业日核对菜品编码和规格，无法在授权范围内确认时标为待归属，保留在整店合计中。请核对菜品库的读取权限、匹配情况和部门信息。乐才的部门建议仅用于补全员工档案。
 - 每个店日只采用一种工时来源，不把 `lecai` 与 `native` 相加，也不在所选来源缺失时改用另一方。`plannedSeconds` 是计划工时，不能代替 `seconds`。`seconds`、可定位区间、`unassignedSeconds`、`unlocatedSeconds`、`unassignedSales` 与 `sales`、`orders` 分别解释；`null` 表示未知或不可计算，不能当零，零分母也不产生 0 人效。不要用平均比率倒推合计、均摊缺卡或做完整排名；沿用返回的 `version`、`warnings` 和覆盖说明可比性。
 - 查询前、提交前以及把结果交付给员工或写入报告前，都要复核当前权限。人效使用**当前门店人事授权与所需销售类别授权的交集**（intersection）；管理员身份不隐含数据读取权。无权门店不得进入查询、合计、警告或差额。撤权或出现旧游标后，重新读取并丢弃旧结果，也不从其他权限推断无权内容。
 - 本查询只返回授权汇总，不提供个人考勤明细。外部考勤、乐才和人效计算不得伪造、回写或修改原生班表、原生打卡或审批。**原生本人打卡隔离**：员工的 `punch`、`mine` 和补卡仍使用原本人绑定及原审批关系；外部身份匹配不改变登录账号、企微配对、本人打卡或审批。
+
+<a id="labor-evidence-traces"></a>
+
+### 人效版本 2 与贡献下探（0.41.0+，服务和工具发现门控）
+
+旧请求继续保留：不传 `version` 的 `labor_efficiency` 保留 0.40.0 起的响应字段。新版服务对兼容查询和新版查询使用相同的生效归属。旧环境必须注明版本，不跨版本直接比较。在能力齐备时，专项、周报、月报均显式选择版本 2。以下为 0.41.0+ 候选契约，只有官方 launcher 0.41.0 或更新兼容版、匹配的服务能力（matching service）和宿主原生工具发现（native host tool discovery）都确认所需 action、版本与输入分支后才可使用；缺少时报告版本或能力缺口，保留安装 pin 0.40.0，不改 pin、不绕过发现、不声称已上线。
+
+新版合计及混合部门小计的 `rateBases.sales` 和 `rateBases.orders` 分别提供可配对的 `numerator`、`seconds`、`people`、纳入单元数 `units` 与未纳入数 `excludedUnits`。原始金额保留供对账。解释人效时使用对应指标的实际分子和工时，核实为零的营业时段保留工时，缺考勤不能补零。跨期只比较同一组实际可比的门店及餐段，单列样本变化。归属说明业务收入记在哪个部门，不能代替实际制作、接待或打包工作量。
+
+计算人时配方毛利时，确认工具发现支持 `includeRecipeRefs`，在按部门的版本 2 汇总及每页贡献请求都传 `includeRecipeRefs: true`。用销售行的 `menuEvidence` 核对归属依据和版本、SPU、SKU、换算、`menuRef`、`costRef`，同时核对正式门店、营业日、原行和 `orderRef`。配方引用只取授权范围内的可用卡。缺失或冲突时先核查资料修订，保留可复算的销售和工时。仅查销售人效时省略此字段。
+
+逐项读取 `metricCoverage.sales` 和 `metricCoverage.orders` 的 `state`、`reasons`、`unlocated`。同一档口的时刻差异只影响可能涉及的时段。跨桶未定位金额和单量不能逐桶相加，上一级范围应独立查询。只使用双方均有可比证据的指标和实际样本，文字、图表与驾驶舱沿用同一结论。旧回包无法确定时仅列已核小计，不据此推断涨跌。已知退菜即使缺 SKU 或单位也要保留负向收入，无法核定耗料时不将正向配方子集作为整档毛利或排名依据。
+
+新版汇总在同一范围和权限下显式传 `version: 2`：
+
+```json
+{
+  "request": {
+    "action": "labor_efficiency",
+    "version": 2,
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-03",
+    "grain": "half_hour",
+    "byDepartment": true,
+    "departmentIds": ["00000000-0000-4000-8000-000000000021"]
+  }
+}
+```
+
+- `version: 2` 响应在原有字段外返回 `resultRef` 和 `rows[].metricRef`。引用绑定本次企业、门店、日期、粒度、部门选择、计算版本、请求人和当时权限；固定结果版本与摘要，不把旧格式结果解释成新口径。后续补查、更换归属或来源版本变化后重新取汇总，不复用过期引用。
+
+下探某个指标的直接贡献使用 `action: "labor_contributions"`，范围参数与本次汇总相同但不带 `version`，另带 `resultRef`、`metricRef`。首批省略 `cursor`，后续使用返回的 `nextCursor`。下例中的引用只示范格式，实际使用时必须原样传回本次汇总的引用。
+
+```json
+{
+  "request": {
+    "action": "labor_contributions",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-03",
+    "grain": "half_hour",
+    "byDepartment": true,
+    "departmentIds": ["00000000-0000-4000-8000-000000000021"],
+    "resultRef": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "metricRef": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
+```
+
+**调查部门归属（候选 0.42.0+）。** 仅在官方 launcher、服务和宿主原生工具发现都支持该分支时，对上面的部门明细请求增加 `includeAttributionEvidence: true`。保持 `byDepartment: true`，汇总请求不传此字段。换模式时从首页重取，后续各页保持相同选项。只查部门无需配方或成本权限。缺少该能力时沿用可用的普通明细或旧版汇总，明确哪些判断无法验证。
+
+```json
+{
+  "request": {
+    "action": "labor_contributions",
+    "enterpriseKey": "demo-enterprise",
+    "storeIds": ["00000000-0000-4000-8000-000000000011"],
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-03",
+    "grain": "half_hour",
+    "byDepartment": true,
+    "includeAttributionEvidence": true,
+    "departmentIds": ["00000000-0000-4000-8000-000000000021"],
+    "resultRef": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "metricRef": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
+```
+
+- 先核对销售行的 `attributionEvidence.policyVersion`、`sourceIdentityRef` 和来源行。依照 `relationState`、`reasonCodes` 区分未配置、仅名称差异（`name_difference`）、硬冲突、排除、已撤销（`revoked`）和受限（`suppressed`）。仅按授权返回的 `menuRef`、`candidateRefs` 和 `candidates` 逐项核验。缺证时不推断被隐藏的部门。
+- 对大额未解项主动查同店菜单、目录、同店同日已归属销售和反例。单靠相似名称或档口多数不足以改派。展示名差异需稳定商品身份和独立佐证。同码换品、规格冲突、撤销或受限不得从旧关系继承，独立有效的正式部门按服务原值保留。
+- 分开核实 `orderState` 与部门线索。退款待核、单头不唯一或未完成时不补销售和单量。没有正工时则保留可核销售，停算对应比率。按同一原行只计一次，正式值与本期试算分别报告。部门判断不推导 SKU 或成本，分析不写回。只有用户另行确认长期关系后，才走正式维护流程。
+
+- 必须先取得同范围、同权限、同计算版本的汇总引用，再按权分页领取该指标的贡献页。每页返回直接组成、完整合计、当前页小计、后续游标和受权叶子引用；首屏只展示必要的直接组成，完整合计取服务返回或按去重规则核平，不把分页小计相加冒充完整合计。再次翻页原样传回同一范围、`resultRef`、`metricRef` 及上页返回的游标，不跨指标、结果或范围复用游标。每页最多 500 行，同次人效仍受 31 日、93 店日限制；不得拆批规避授权或拼接不完整授权，跨批人日和订单无法去重时只列可证小计。
+- **汇总读权与明细读权分开。** 汇总权限相同不代表可读个人贡献。只有确实拥有既有员工明细授权时才返回员工贡献；无权时终止在可读汇总，不用姓名、员工档案、排班或估算补造考勤，也不在 HTML、脚本、缓存、导出或工作簿隐藏页放入越权员工行。销售叶子和成本叶子各自核验本身类别权限，缺一项只影响依赖它的指标，不用无权侧数据推算。
+- **按权分页与失效。** 服务把当前用户、范围、计算版本和权限绑定到引用；切换用户、伪造或跨范围引用、翻页前撤权、来源或归属版本变化都不能继续旧页。取每页前重新鉴权，撤权后立即停用旧游标并丢弃受影响缓存；资料变化时提示刷新对应指标，拒绝把不同版本混入同一结果。重算或改归属后返回新的可下探结果，旧摘要不能拼接新证据。
+- 按 `hoursVisible` 判断能否显示人员贡献。为 false 时，`total.seconds` 可以核对整组工时，`subtotal.seconds` 为 null，明细中没有 `hours`。贡献页中的员工明细采用本报告员工代号、实际工作店日、当时部门、日结实际核算秒数或有效时段交集、来源版本和受权叶子引用；跨店支援按实际工作店一次计入，零工时不挤入其他日期。销售叶子保留门店、营业日、渠道、归属版本、来源摘要和原始行号，成本另查已授权的菜单 v3，用同店同日的销售原行引用关联单位换算、配方和同卡原料引用，明细与汇总取同一有效单元。日结与打卡推算不强行拼平。
+- 报告和对话直接给判断、关键数字与行动，不逐行复述表格已有数字，不写模板化免责声明。每个业务数字（含合计、比率、图表与建议目标）都是入口，逐层点开到计算式、有效单元和受权原始记录后再返回原结论；实际值来自同一证据引用，层内用未舍入输入计算、展示时才舍入，不从已舍入比率倒推。没有明细权限的层级停在可读汇总。必要的事实缺口只在整份报告末尾一个默认折叠的「事实缺口」抽屉出现一次，不需要时省略；不在每张卡、指标或页脚重复。
 
 <a id="external-attendance-import"></a>
 

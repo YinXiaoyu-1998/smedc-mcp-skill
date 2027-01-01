@@ -95,6 +95,57 @@ Cost-card coverage uses `accessMode: "catalog_query"`, `metadataPolicy: "none"`,
 per-source card/item-row counts. It includes only currently authorized unarchived directory cards,
 not original input totals. An optional exact `enterpriseName` narrows this readable coverage.
 
+## Sales-analysis cost selection (0.41.0+ service and tool discovery gated)
+
+The current-state directory, `download_cost_cards` selectors and CSV behavior above stay
+unchanged: this tool has no date selector, and a new revision is not a historical snapshot of a
+prior query. Sales analysis through `menuAnalysis.version=3` uses the following candidate rule
+only after an approved launcher 0.41.0 or newer, matching service rollout and native host tool
+discovery expose that version and branch. Otherwise report the version or capability gap and
+keep the 0.40.0 install pin; do not claim these branches are live.
+
+- Each sales row selects its cost card independently from menu selection. Choose the nearest
+  available day to the sales business day by Shanghai calendar-day distance: search both
+  directions, choose the earlier date on equal distance, and choose the latest successful
+  observation before frozen `asOf` for several same-day observations. There is no maximum
+  lookback. Exhaust usable same-store SPU/SKU cards across all periods first; only after the
+  same-store search is exhausted consult group history and current cards explicitly applicable
+  to this store, then an enterprise-general card only when it is provably applicable to this
+  store. Never another store's dedicated card, and an early unsplit group card with an empty
+  store field is not automatically enterprise-general: verify its original applicable stores.
+  Missing, unconfigured, explicitly deleted, non-positive-cost or unknown-period cards keep
+  searching other same-store periods and do not cancel calculation because a later recipe or
+  price changed; with no valid cost, keep the sale, department and other metrics and mark no
+  valid cost.
+- The unit recipe cost is the tax-included total cost divided by processing servings, with a
+  card's multiple ingredient rows counted once rather than summed as separate totals. Zero
+  cost needs explicit business evidence and is not inferred from an unconfigured or placeholder
+  row; menu estimates are corroboration only. A unit mismatch such as "串" and "10 串装"
+  needs a confirmed conversion; multiple recipes are disambiguated by applicable store,
+  specification and proven relations. Do not infer a final store recipe or silently mix units.
+- The frozen `asOf` cutoff determines which existing published/imported cards participated in
+  one fetch; later uploads, archive/restore, revocations or corrections do not rewrite that
+  saved extraction. A new fetch with a later cutoff can select differently. Freezing data does
+  not extend permissions: reauthorize on every query, delivery and page, and stop using old
+  manifests or cache after revocation. Store cards and group cards retain independent category
+  grants; all-store read access does not grant group card access, and admin management does
+  not grant read access. Current directory or CSV downloads must not be used to backfill a
+  historical selection without the menu-evidence manifest and selected card reference.
+- Department attribution is independent of the legacy catalog `department_name` value. A
+  confirmed same-store same-platform product and necessary-specification relation is reusable
+  for that exact identity in later periods, while other stores or platforms do not inherit it.
+  Agent investigation of similar names, specifications or unit differences stays a
+  current-period local judgment and is not written to the service automatically. Preview of
+  `manage_sales_attributions` writes nothing; `confirm` requires explicit user selection and
+  rechecks current permission, target state, version and scope, with replay returning the same
+  receipt. Revocation or correction stops future reuse and keeps audit history; an old legacy
+  catalog field value does not revive a revoked relation. `query_sales_attributions` is a
+  top-level strict `{enterpriseKey, view, ...}` query and `manage_sales_attributions` wraps
+  `{request:{action:"preview"|"confirm",enterpriseKey,changes,...}}` (`confirm` also needs
+  `previewRef`, `expectedVersions` and `requestId`); both are 0.41.0+ discovery-gated tools.
+  Follow the exact change fields and constraints in the [sales attribution contract](menu-analysis.md)
+  and the connected tool schema.
+
 ## Download one complete CSV per card
 
 `download_cost_cards` accepts exactly these optional selectors:
