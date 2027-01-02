@@ -78,9 +78,55 @@ Configuration changes use `prepare_enterprise_workflow_change` and `save_enterpr
 server previews plus expected configuration/integration/control versions. Read the matching schemas.
 The companion owns the bounded installation, lease, action, recovery and migration recipes.
 
+### Codex daily recovery (release gated)
+
+Update the existing assigned task and its locked companion together. Workflow 1.5.0 or a
+compatible later 1.x package supports both independent Goal tools and execution in the
+current chat, including Persistent mode. Keep the actual task model and supported reasoning
+setting. A missing standalone Goal API does not require another scheduler or a second chat.
+A paused or conflicting Goal or an explicit tool rejection still needs reconciliation.
+
+With the approved launcher (0.40.0 or later), opt in to the existing `lecaiAware: true`
+status projection. On service capability 1.4.0 or later, the first `get_workflow_status`
+page can include `dailyCatchUp` for the assigned, enabled daily Codex task. Use the
+[companion daily loop](https://github.com/YinXiaoyu-1998/smedc-companion-skills/blob/main/skills/smedc-workflows/references/invocation.md#每日定时逐轮追赶)
+for scheduled runs and an explicit Run now of that task.
+
+1. Resume the unfinished scheduled run with its original snapshot and receipts. Daily
+   snapshots from 1.4.2 or later can resume on a compatible newer 1.x installation
+   starting at 1.5.0 with the matching service. Never move a lease to a second computer.
+2. Follow the first status page's `dailyCatchUp` and recheck after each verified finish.
+   On two cross-day recoveries without additional confirmed actions, the service returns
+   `yieldDaily: true`. Save the session and use `deferStalledDaily` to reconcile receipts
+   and finish with retained evidence. Never start more source actions on a yielded run.
+   Read back `finishedAt` before releasing the lock. Progress on the same Shanghai
+   date does not count as another failed recovery.
+3. Process `dates` in order. With `prioritizeTarget: true`, handle yesterday first.
+   Reuse `targetRunId` even for failed, partial and uncertain results. Report its actual
+   outcome. A date in both `dates` and `deferredDates` has independent work alongside
+   blocked writes. Use only `snapshot.catchUp.remaining` for historical days.
+   Use the existing single-day scheduled start. The service revalidates the scope.
+   Never replay an uncertain write. A separate manual backfill requires its confirmed preview.
+4. Historical catch-up covers full-day Meituan sources only. Keep weekly checks,
+   temporary redemption cutoffs and the seven-day LeCai review in the normal run.
+   For the previous full coupon day reuse only `snapshot.reusedCouponStores`.
+   Confirm actual published store-days, verified zero observations and complete receipt
+   reconciliation. Submission filters and a success label alone cannot prove coverage.
+   Use `finishDailyRun` for daily closure. If a response was lost, read back the run
+   and any `zeroConflicts` before deciding how to finish. Do not send the conflicting zero again.
+5. If the plan is absent, only resume and check yesterday. A midnight change can end a
+   batch with dates still outstanding. Report `remainingDates`, deferred writes and attendance
+   outside the rolling window. Stop on lost control, lease, permission or unverified finish.
+
+The plan covers the current uninterrupted schedule and authorization period within the
+90-day run retention range. A new assignment, restart after pause, schedule change or
+change in the daily collection scope begins a new period. Saving unchanged settings or
+changing notifications preserves the backlog. Each scheduled date has its own run and
+follows the saved notification rules. Reviews, weekly reports and WorkBuddy keep their schedules.
+
 ### Paged daily ingestion summaries (release gated)
 
-Use the companion's `recordSummary`, `closeRun` and `readSummary` on a compatible host.
+Use the companion's `recordSummary`, daily `finishDailyRun` (which uses `closeRun`) and `readSummary` on a compatible host.
 Check for the published launcher 0.37.0 or later and matching service support before using
 `summaryBatch` or `summaryPage`. A single summary request still accepts at most 100 observations
 and unresolved items combined and 262144 bytes of UTF-8 JSON. A larger summary is one snapshot
@@ -146,7 +192,7 @@ companion adapters. Leave existing installations and schedules intact when a req
   and then the central action. A zero-row source requires real `observed_zero` evidence and
   `evidenceHash`. Use the companion's `menu-zero` result for the bound `zeroSource`, including
   account, ERP name, date, actual filters and completeness. A partial window only covers its tail.
-  A response containing `zeroConflicts` keeps the run open. Recheck the exact source before explicit
+  A response containing `zeroConflicts` keeps the run open. The daily loop may finish with retained incomplete observations and a needs-attention result. Recheck the exact source before explicit
   confirmation. Never copy a conflict hash automatically or re-upload to force replacement.
   A verified final action/job publication remains usable after the original job details expire.
   Retain pending originals. Clean up only the matching confirmed file and hash.
@@ -205,11 +251,11 @@ discoveredAt, stores: [{code, path, departments}]}`. Use the same observed UTC t
   Sales attribution uses only the authorized SMEDC dish catalog. Report unmatched sales separately.
 
 Check capability `lecai: true` and a compatible workflow service version (1.3.0 or newer).
-A scheduled run keeps `snapshot.window` unchanged and derives optional
+A regular scheduled run for yesterday keeps `snapshot.window` unchanged and derives optional
 `snapshot.lecaiWindow: {startDate, endDate}` from `window.endDate` minus 6 days through
 `window.endDate`, inclusive: seven Shanghai dates on the
 frozen execution date. The first and later windows follow the same rule, and a resumed run keeps
-its original dates. Only a scheduled run derives this window; manual Meituan backfills, weekly
+its original dates. Only a scheduled run for yesterday derives this window. Scheduled Meituan catch-up days, manual backfills, weekly
 refreshes and older runs do not create one. Never widen, slide or backfill LeCai dates yourself.
 
 Workflow package 1.4.2 requires service capability 1.3.2 for LeCai. On the same assigned
@@ -230,6 +276,9 @@ identifies the latest closed scheduled run when only closure was deferred (or on
 deferral on 1.4.2 with capability 1.3.2 or later) and no attendance actions were claimed. Never send that local option to MCP. The adapter checks the assigned
 installation, versions and original receipts, opens a separate current scheduled lease,
 and carries forward the original business observations. Keep the configured store start dates.
+On recovery use the frozen `snapshot.attendanceRetrySourceRunId` to restore the
+original scope and validated observations. For older snapshots reconcile the original
+deferral and verify the retry has no business actions before proceeding.
 Do not re-export Meituan data or resend its daily notification. If the Shanghai date has
 changed before the retry starts, use the next ordinary rolling run.
 
