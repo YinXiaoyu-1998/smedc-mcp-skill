@@ -95,28 +95,38 @@ for scheduled runs and an explicit Run now of that task.
 1. Resume the unfinished scheduled run with its original snapshot and receipts. Daily
    snapshots from 1.4.2 or later can resume on a compatible newer 1.x installation
    starting at 1.5.0 with the matching service. Never move a lease to a second computer.
-2. Process the server's ordered `dates` one day at a time, then the ordinary
-   `expectedWindow` for yesterday. Recheck the plan after each verified finish. Use
-   `manage_workflow_run` with the existing single-day scheduled start. The server
-   rechecks the date and freezes missing store sets in `snapshot.catchUp.remaining`.
-   Never derive authority from a local date list. If the plan is absent, only resume
-   and check yesterday. A separate manual backfill still requires its confirmed preview.
-3. Historical catch-up covers full-day Meituan sources only. Keep weekly checks,
+2. Follow the first status page's `dailyCatchUp` and recheck after each verified finish.
+   On two cross-day recoveries without additional confirmed actions, the service returns
+   `yieldDaily: true`. Save the session and use `deferStalledDaily` to reconcile receipts
+   and finish with retained evidence. Never start more source actions on a yielded run.
+   Read back `finishedAt` before releasing the lock. Progress on the same Shanghai
+   date does not count as another failed recovery.
+3. Process `dates` in order. With `prioritizeTarget: true`, handle yesterday first.
+   Reuse `targetRunId` even for failed, partial and uncertain results. Report its actual
+   outcome. A date in both `dates` and `deferredDates` has independent work alongside
+   blocked writes. Use only `snapshot.catchUp.remaining` for historical days.
+   Use the existing single-day scheduled start. The service revalidates the scope.
+   Never replay an uncertain write. A separate manual backfill requires its confirmed preview.
+4. Historical catch-up covers full-day Meituan sources only. Keep weekly checks,
    temporary redemption cutoffs and the seven-day LeCai review in the normal run.
-   Preserve unresolved evidence, including zero conflicts. Close a date-specific failure
-   truthfully and continue independent dates. Do not retry `deferredDates` in the same
-   Shanghai day or repeat an uncertain write. Stop on lost control, lease, permission or
-   unverified finish. Report all gaps together, including attendance outside the rolling window.
+   For the previous full coupon day reuse only `snapshot.reusedCouponStores`.
+   Confirm actual published store-days, verified zero observations and complete receipt
+   reconciliation. Submission filters and a success label alone cannot prove coverage.
+   Use `finishDailyRun` for daily closure. If a response was lost, read back the run
+   and any `zeroConflicts` before deciding how to finish. Do not send the conflicting zero again.
+5. If the plan is absent, only resume and check yesterday. A midnight change can end a
+   batch with dates still outstanding. Report `remainingDates`, deferred writes and attendance
+   outside the rolling window. Stop on lost control, lease, permission or unverified finish.
 
 The plan covers the current uninterrupted schedule and authorization period within the
 90-day run retention range. A new assignment, restart after pause, schedule change or
-new configuration or integration begins a new period. Each scheduled date has its own
-run and follows the saved notification rules. This does not change reviews, weekly reports
-or WorkBuddy scheduling.
+change in the daily collection scope begins a new period. Saving unchanged settings or
+changing notifications preserves the backlog. Each scheduled date has its own run and
+follows the saved notification rules. Reviews, weekly reports and WorkBuddy keep their schedules.
 
 ### Paged daily ingestion summaries (release gated)
 
-Use the companion's `recordSummary`, `closeRun` and `readSummary` on a compatible host.
+Use the companion's `recordSummary`, daily `finishDailyRun` (which uses `closeRun`) and `readSummary` on a compatible host.
 Check for the published launcher 0.37.0 or later and matching service support before using
 `summaryBatch` or `summaryPage`. A single summary request still accepts at most 100 observations
 and unresolved items combined and 262144 bytes of UTF-8 JSON. A larger summary is one snapshot
@@ -266,6 +276,9 @@ identifies the latest closed scheduled run when only closure was deferred (or on
 deferral on 1.4.2 with capability 1.3.2 or later) and no attendance actions were claimed. Never send that local option to MCP. The adapter checks the assigned
 installation, versions and original receipts, opens a separate current scheduled lease,
 and carries forward the original business observations. Keep the configured store start dates.
+On recovery use the frozen `snapshot.attendanceRetrySourceRunId` to restore the
+original scope and validated observations. For older snapshots reconcile the original
+deferral and verify the retry has no business actions before proceeding.
 Do not re-export Meituan data or resend its daily notification. If the Shanghai date has
 changed before the retry starts, use the next ordinary rolling run.
 
